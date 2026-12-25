@@ -162,7 +162,7 @@ export function startMbRead(doc = globalThis.document, { watch = watchDom, setti
             let a = null; try { a = P.allText(undefined, cap); } catch { a = null; }
             const lim = a ? (P.overModel?.(a.text) || 0) : 0;
             if (lim) warn(`채팅 전체가 지금 연결의 모델 한도(약 ${big(lim)} 토큰)를 넘을 수 있어요 — ${P.fillLine('all', a)}. 막지는 않아요. 넘치면 모델이 앞부분을 못 볼 수 있으니 「기억 요약」 이나 상한을 써 보세요.`, 15000);
-            if (a && (a.summarized || a.cut || a.dropped)) warn(`미리 알려요: 채팅 전체가 요청 1회 상한(약 ${big(cap)} 토큰)을 넘어요 — ${P.fillLine('all', a)}. 원문을 다 넣으려면 블루레몬 설정 › 채팅 › 미트볼 문구의 「채팅 전체: 요청 1회 상한」을 올려요(0 = 없음).`, 15000);
+            if (a && (a.summarized || a.cut || a.dropped)) warn(`미리 알려요: 채팅 전체가 요청 1회 상한(약 ${big(cap)} 토큰)을 넘어요 — ${P.fillLine('all', a)}. 원문을 다 넣으려면 소다팝 설정 › 채팅 › 미트볼 문구의 「채팅 전체: 요청 1회 상한」을 올려요(0 = 없음).`, 15000);
         }
         (async () => {
             if (usualPick === sel.value) { if (P.onceLevel()) await P.endOnce({ force: true, quiet: true }); host = null; return; }   // 평소 값으로 다시 고름 — 거둬요

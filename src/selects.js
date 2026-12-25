@@ -296,7 +296,7 @@ function tryOpen(sel, anchor = null) {
     try {
         open(sel, anchor);
     } catch (error) {
-        console.warn('[블루 레몬에이드] 고르기 목록을 못 그림 — OS 목록으로', error);
+        console.warn('[소다팝] 고르기 목록을 못 그림 — OS 목록으로', error);
         close();
         return false;
     }

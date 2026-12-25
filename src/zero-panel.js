@@ -37,6 +37,6 @@ export function markZeroOff(root, s) {
         }
     }
     const section = root.querySelector('.salty-sec');
-    if (section && !section.querySelector('.bl-zero-banner')) section.insertAdjacentHTML('afterbegin', `<p class="salty-note bl-zero-banner" role="note"><b>블루레몬에이드 제로</b> — 모양만 켜져 있어요. 회색 칸은 제로에서 불러오지 않는 기능이에요(값은 그대로 보관). 테마 › 기타 설정 › 사용 모드에서 바꿔요.</p>`);
+    if (section && !section.querySelector('.bl-zero-banner')) section.insertAdjacentHTML('afterbegin', `<p class="salty-note bl-zero-banner" role="note"><b>소다팝 제로</b> — 모양만 켜져 있어요. 회색 칸은 제로에서 불러오지 않는 기능이에요(값은 그대로 보관). 테마 › 기타 설정 › 사용 모드에서 바꿔요.</p>`);
     return marked;
 }

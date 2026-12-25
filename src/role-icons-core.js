@@ -180,5 +180,5 @@ export function buildRoleCss(map, picks) {
     }
     if (!rules.length) return '';
     const tokens = Object.entries(ROLE_TOKENS).map(([k, v]) => `${k}:${v}`).join(';');
-    return `/* Blue Lemonade 단추 아이콘 (설정 › 테마 › 단추 아이콘) */\n:root{${tokens}}\n${rules.join('\n')}\n`;
+    return `/* 소다팝 단추 아이콘 (설정 › 테마 › 단추 아이콘) */\n:root{${tokens}}\n${rules.join('\n')}\n`;
 }

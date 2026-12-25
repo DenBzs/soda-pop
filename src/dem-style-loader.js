@@ -98,7 +98,7 @@ export async function prepareDemStyleSheets(sheets, options = {}) {
         return ok;
     } catch (error) {
         const reason = String(error?.message || error);
-        if (!warnings.has(reason)) { warnings.add(reason); console.warn('[블루레몬에이드] 데우스 꾸밈을 받지 못했어요. 기존 시트를 유지하고 다음 설정 적용 때 다시 시도해요.', reason); }
+        if (!warnings.has(reason)) { warnings.add(reason); console.warn('[소다팝] 데우스 꾸밈을 받지 못했어요. 기존 시트를 유지하고 다음 설정 적용 때 다시 시도해요.', reason); }
         return false;
     }
 }

@@ -17,7 +17,7 @@ export const STORAGE_VERSION = 1;
 
 /** 화면에 보이는 고정 주인 차례 — 다른 확장은 저장 공간 다리에 올린 owner 로 묶음이 생긴다(dynamicOwners) */
 export const OWNERS = Object.freeze([
-    { id: 'blue-lemonade', label: '블루 레몬에이드', folder: 'soda-pop' },
+    { id: 'blue-lemonade', label: '소다팝', folder: 'soda-pop' },
     { id: 'sillytavern', label: '실리태번 · 기타', folder: '' },
 ]);
 const extraOwners = new Map();   // 다리에 올린 확장의 주인 id → 이름표
@@ -259,7 +259,7 @@ export function recentLines(rows, { limit = 5 } = {}) {
 
 /** 진단 복사 글 — 판 · 켜진 기능 · 저장 공간 합계 · 오류(가린 글). 키 · 채팅 글 · 주소 없음 */
 export function buildDiagReport({ when = new Date(), versions = [], features = [], storage = null, errors = [], env = {}, requests = null } = {}) {
-    const lines = [`[블루 레몬에이드 진단] ${new Date(when).toISOString().slice(0, 16).replace('T', ' ')}`];
+    const lines = [`[소다팝 진단] ${new Date(when).toISOString().slice(0, 16).replace('T', ' ')}`];
     lines.push(`화면 ${env.width || '?'}×${env.height || '?'} · 손가락 ${env.coarse ? '예' : '아니오'} · 실리태번 ${env.st || '?'}`);
     lines.push('', '— 확장 판');
     for (const v of versions) lines.push(`${v.label} ${v.version || '없음'}${v.enabled === false ? ' (꺼짐)' : ''}`);

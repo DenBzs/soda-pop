@@ -231,7 +231,7 @@ async function startAddonsOnce(layers){
             failed.set(id,'기존 단독 확장이 켜져 있어 테마 쪽은 대기 중이에요. 둘 중 하나를 끄고 새로고침해 주세요.');
             if(PRIVATE_ADDONS[id])waiting.add(id);   // 8.3.0 카드에 「옛 단독 확장 끄기」
             if(id==='words'){s.addons.words=false;saveSettings();}
-            globalThis.toastr?.warning(`${names[id]}: ${failed.get(id)}`,'Blue Lemonade');continue;
+            globalThis.toastr?.warning(`${names[id]}: ${failed.get(id)}`,'소다팝');continue;
         }
         if(id==='words')continue;
         loading.add(id);ids.push(id);

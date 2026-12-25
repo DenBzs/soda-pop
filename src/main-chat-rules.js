@@ -93,13 +93,13 @@ export function startMainChatRules() {
         const name = event_types?.CHAT_COMPLETION_SETTINGS_READY;
         if (!name) return;
         eventSource.on(name, (data) => {
-            try { stripClaude5Sampling(data); } catch (error) { console.warn('[블루 레몬에이드] 본채팅 Claude 5 규칙', error); }
+            try { stripClaude5Sampling(data); } catch (error) { console.warn('[소다팝] 본채팅 Claude 5 규칙', error); }
             try { mainGate.settingsReady(data, stackOrigin(new Error().stack, OWN_FOLDER)); } catch { /* v3 본채팅 문지기 — 알림만 빠진다 */ }
         });
         watchMainReplies();   // 6.4.x 본채팅 Google 답의 끝 이유 알림
         listenMainGate(eventSource, event_types);   // v3 본채팅 문지기 (생성 창 · 헬퍼 창 · 본문 표)
         started = true;
     } catch (error) {
-        console.warn('[블루 레몬에이드] 본채팅 Claude 5 규칙을 켜지 못했어요', error);
+        console.warn('[소다팝] 본채팅 Claude 5 규칙을 켜지 못했어요', error);
     }
 }

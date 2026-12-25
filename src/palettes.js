@@ -1,7 +1,7 @@
 // 팔레트. 화이트/나이트 바탕을 공유하고 형광펜과 포인트색으로 구분한다. 시작할 때는 블루 레몬에이드 밤 · 낮 두 벌만 — 나머지는 palette-data.js.
 export const PALETTES = {
     salt: {
-        label: '블루 레몬에이드 · 화이트', desc: '하늘빛 흰 종이 · 파란 형광펜', mode: 'light', bg: '#F9FCFF', surface: '#FDFEFF', raised: '#E5F1FF', text: '#222D3A', dialogue: '#141E2A', em: '#336FA6', strong: '#2264A5', muted: '#566B83', faint: '#62758B', danger: '#E23B2E', accent: '#2477D3', pop: '#398EE8', marker: 'rgba(62, 177, 255, 0.27)', gold: 'rgba(255, 226, 60, 0.62)', line: 'rgba(31, 50, 71, 0.07)', shadow: 'rgba(35, 62, 92, 0.12)',
+        label: '소다팝 · 화이트', desc: '하늘빛 흰 종이 · 파란 형광펜', mode: 'light', bg: '#F9FCFF', surface: '#FDFEFF', raised: '#E5F1FF', text: '#222D3A', dialogue: '#141E2A', em: '#336FA6', strong: '#2264A5', muted: '#566B83', faint: '#62758B', danger: '#E23B2E', accent: '#2477D3', pop: '#398EE8', marker: 'rgba(62, 177, 255, 0.27)', gold: 'rgba(255, 226, 60, 0.62)', line: 'rgba(31, 50, 71, 0.07)', shadow: 'rgba(35, 62, 92, 0.12)',
     },
     night: {
         label: '블루 아워', desc: '푸른 밤 · 파란 형광펜 · 레몬 강조', mode: 'dark', bg: '#141F2E', surface: '#1C293B', raised: '#28384D', text: '#DBE2EB', dialogue: '#F3F7FC', em: '#A4C7ED', strong: '#FFE873', muted: '#ABBACE', faint: '#8596AD', danger: '#FF6F62', accent: '#93C9FF', pop: '#FFE873', marker: 'rgba(96, 169, 255, 0.35)', gold: 'rgba(255, 232, 115, 0)', line: 'rgba(184, 201, 224, 0.08)', shadow: 'rgba(0, 0, 0, 0.6)',
@@ -18,7 +18,7 @@ for (const [id, palette] of Object.entries(PALETTES)) {
     for (const key of surfaceKeys) palette[key] = base[key];
     palette.desc = `${markerNames[id]} 형광펜`;
 }
-PALETTES.night.label = '블루 레몬에이드 · 나이트';
+PALETTES.night.label = '소다팝 · 나이트';
 // Default surface tint: white 0.5%, charcoal 1%. The editor can increase each independently.
 for (const palette of Object.values(PALETTES)) {
     const dark = palette.mode === 'dark', amount = dark ? .01 : .005;
@@ -30,7 +30,7 @@ for (const palette of Object.values(PALETTES)) {
 }
 
 // 1.0.0 다른 에이드 11벌 · 커스텀: 색 정의는 palette-data.js(시작 그래프 밖, ensurePalettes 로 받아 아래 둘에 채움). 시작 때는 id 목록으로 저장값을 검사하고 기억해 둔 계산값으로 먼저 칠해요
-export const PALETTE_FAMILIES = { blue: { label: '블루 레몬에이드', sample: '블루 레몬', light: 'salt', dark: 'night' } };
+export const PALETTE_FAMILIES = { blue: { label: '소다팝', sample: '소다팝', light: 'salt', dark: 'night' } };
 const FAMILY_IDS = ['lemon', 'black', 'melon', 'grapefruit', 'peach', 'lavender', 'strawberry', 'mint', 'orange', 'wood', 'watermelon', 'custom'];
 const lightId = f => ({ black: 'black-light', custom: 'custom-light' })[f] || f, darkId = f => ({ black: 'black', custom: 'custom-night' })[f] || `${f}-night`;
 export const PALETTE_MODES = Object.fromEntries([['salt', 'light'], ['night', 'dark'], ...FAMILY_IDS.flatMap(f => [[lightId(f), 'light'], [darkId(f), 'dark']])]);

@@ -24,7 +24,7 @@ const rows = [
  ['image','frame','장식 액자 사용','장식 액자 사용'],
  ['image','frame','에셋 장식 액자','사진 액자 프리셋 보관함 저장 그림','장식 액자'],
  ['prompt','deus','데우스 빠른 설정','데우스 2.5 V3 솔라 Sola QR 퀵리플라이 옵션 프리셋 토글 선택 한글화 빠른 토글'],
- ['prompt','sola','솔라 카드 스타일','솔라 Sola 상태창 카드 원작 블루레몬 테마 모양 접기 색 글꼴','상태창 글자'],
+ ['prompt','sola','솔라 카드 스타일','솔라 Sola 상태창 카드 원작 소다팝 테마 모양 접기 색 글꼴','상태창 글자'],
  ['prompt','fruit','과일 계열 (과일 · 야한과일 · 청과)','과일 과일계열 야한과일 涩果 청과 青果 과일의 마음 QR 퀵리플라이 꾸미기 스크립트 글꼴 줄바꿈 버튼 한글화 출처'],
  ['prompt','fruit','캐릭터 이름 연동','캐릭터 이름 연동 프롬프트 정규식 자동 켜기 끄기 기본 짝 채팅 프리셋 대사 색상','캐릭터 이름 연동'],
  ['extensions','prompt','한글화 패널','실리태번 헬퍼 데우스 샤진 거문고 솔라 Sola 한글화 프리셋 월드인포 봇카드 페르소나 설명 정규식 번역 제목 검색 사용방법'],
@@ -45,7 +45,7 @@ const rows = [
  ['theme','backup','설정 일부 잠그기','잠금 유지 스타일 프리셋 글꼴 크기 문단 여백 색 프로필'],
  ['chat','screen','날씨 글 읽기 우선','가독성 보호 자동 그림자 날씨 농도'],
  ['theme','changes','변경한 설정·항목별 복원','변경 내역 기본값 다른 바꾼 설정 목록 초기화 원래대로 항목 하나만 되돌리기 복원 실수'],
- ['theme','palette','테마 색과 밝기','배경 진하기 테마색 농도 차콜 색감 퍼센트 0.5% 1% 20% 팔레트 화이트 나이트 밝은 어두운 다크모드 라이트모드 블루 레몬 피치 복숭아 자몽 라벤더 딸기 민트 오렌지 우드 갈색 수박 초록 빨강 커스텀 테마 선택 자동 기준 기기 다크 모드 나이트 시작 화이트 시작'],
+ ['theme','palette','테마 색과 밝기','배경 진하기 테마색 농도 차콜 색감 퍼센트 0.5% 1% 20% 팔레트 화이트 나이트 밝은 어두운 다크모드 라이트모드 소다팝 피치 복숭아 자몽 라벤더 딸기 민트 오렌지 우드 갈색 수박 초록 빨강 커스텀 테마 선택 자동 기준 기기 다크 모드 나이트 시작 화이트 시작'],
  ['theme','icons','단추 아이콘','아이콘 단추 바꾸기 닫기 엑스 되돌리기 다시 실행 찾기 검색 돋보기 전체 화면 작은 창 목록 더 보기 추가 확인 이전 다음 뒤로 처음 값 내 그림 PNG SVG WebP 이모지 글자 Font Awesome 폰트어썸 상단 서랍 연결 API 프리셋 AI 응답 설정 고급 서식 월드 인포 사용자 설정 배경 확장 페르소나 캐릭터 입력줄 옵션 메뉴 요술봉 보내기 이어 쓰기 대신 쓰기 멈춤 전개 지시 깃털 보내기 번역 말풍선 화면에서 고르기 내 단추 확장 단추 메시지 단추'],
  ['theme','colors','테마 세부 색','바탕 배경 종이 카드 포인트 강조 형광펜 글자색 색깔 변경 색상 투명 색 고치기'],
  ['theme','styles','스타일 저장·공유','프리셋 스타일 저장 불러오기 삭제 이름 변경 공유 코드 내보내기 가져오기 캐릭터별 연결 자동 적용 소설책 메신저 되돌리기'],
@@ -69,10 +69,10 @@ const rows = [
  ['chat','screen','QR 접기 단추','퀵리플라이 접기 펴기 숨기기 토글 단추 줄 접힘 간이 바 토글','','chat.qrFold'],
  ['chat','screen','하위 목록 단추에 세트 이름','퀵리플라이 QR 세트 이름 ⋮ 하위 목록 묶음','','chat.qrCtxNames'],
  ['chat','screen','채팅 화면·아이콘','아이콘 선 기본 배경 이미지 비치기 채팅 바탕 농도 불투명 투명 메시지 버튼 고정 꺼내기 번역 버튼 점 세 개 메뉴 고르기 목록 팝업 색 고르기 팝업 모델 프리셋 선택창'],
- ['chat','screen','새로고침 화면','새로고침 시작 로딩 레몬 로고 뇌 splash', '새로고침 화면'],
- ['chat','screen','탭 아이콘','탭 아이콘 파비콘 favicon 레몬 로고 ST 브라우저 홈 화면 바로가기 앱 아이콘', '탭 아이콘'],
+ ['chat','screen','새로고침 화면','새로고침 시작 로딩 소다팝 레몬 로고 뇌 splash', '새로고침 화면'],
+ ['chat','screen','탭 아이콘','탭 아이콘 파비콘 favicon 소다팝 레몬 로고 ST 브라우저 홈 화면 바로가기 앱 아이콘', '탭 아이콘'],
  ['image','layout','미리보기 확대·축소·이동','미리보기 예시 확대 축소 돋보기 배율 원래 크기 초기 크기 이동 드래그 핀치 손가락 줌 높이 가변 크기 손잡이 한줄 넓게 늘리기 줄이기 기본 높이'],
- ['chat','screen','레몬 로딩 화면','새로고침 시작 로딩 화면 레몬 로고 뇌 켜기 끄기 splash','','chat.lemonLoader'],
+ ['chat','screen','소다팝 로딩 화면','새로고침 시작 로딩 화면 소다팝 레몬 로고 뇌 켜기 끄기 splash','','chat.lemonLoader'],
  ['chat','screen','페르소나 입력창 높이 2배','페르소나 본문 설명 입력창 입력칸 세로 높이 길게 두 배 2배', '', 'chat.personaTall'],
  ['chat','screen','채팅 입력창 숨기기','채팅 입력칸 입력창 텍스트 글 쓰는 칸 숨기기 없애기 끄기 단추만 버튼만 보내기 빠른 답장 퀵 리플라이 QR 입력줄', '', 'chat.hideSendTextarea'],
  ['chat','screen','원어 대사 뒤 영어 풀이 접기','원어 대사 일본어 대사 영어 풀이 번역 두 번 같은 말 겹침 중복 기울임 따옴표 접기 숨기기 gloss duplicate translation', '', 'chat.glossFold'],
@@ -95,10 +95,10 @@ const rows = [
  ['chat','screen','미트볼 영어 저장 전환 바로 하기','미트볼 상태창 한국어로 저장된 칸 영어 저장 바꾸기 전환 확인 창 팝업 묻지 않고 바로 자동 네 meatball english save convert confirm','','chat.mbAutoEn'],
  ['chat','screen','미트볼 지도 층별 보기','미트볼 상태창 지도 층 층별 건물 지하 천국 지옥 위 아래 꺾인 선 floor building basement map meatball','','chat.mbMapFloors'],
  ['chat','screen','눈 감긴 답은 미트볼 상태에서 빼기','미트볼 상태창 눈 감긴 숨긴 메시지 답 빼기 제외 인물 호감 장소 시간 반영 안 되게 숨김 meatball hidden message exclude','','chat.mbHiddenSync'],
- ['chat','screen','미트볼 문구: 블루레몬 추천','미트볼 상태창 문구 프롬프트 프리셋 추천 다시 생성 재생성 채팅 반영 700자 최근 답 본문 마지막 답 전체 토큰 meatball prompt preset recent','','chat.mbPrompt'],
- ['chat','screen','미트볼 문구: 마지막 답 앞의 메시지 수','미트볼 문구 블루레몬 추천 최근 답 여러 개 마지막 답 앞의 메시지 수 몇 개 meatball prompt recent count','','chat.mbPromptCount'],
- ['chat','screen','미트볼 문구: 채팅 전체 요청 1회 상한','미트볼 문구 블루레몬 추천 채팅 전체 요청 1회 상한 토큰 한도 줄이기 meatball prompt all cap limit','','chat.mbPromptCap'],
- ['chat','screen','미트볼 문구: 앞 메시지마다 읽을 글자 수','미트볼 문구 블루레몬 추천 최근 답 여러 개 앞 메시지마다 읽을 글자 수 몇 자 토큰 meatball prompt recent chars','','chat.mbPromptChars'],
+ ['chat','screen','미트볼 문구: 소다팝 추천','미트볼 상태창 문구 프롬프트 프리셋 추천 다시 생성 재생성 채팅 반영 700자 최근 답 본문 마지막 답 전체 토큰 meatball prompt preset recent','','chat.mbPrompt'],
+ ['chat','screen','미트볼 문구: 마지막 답 앞의 메시지 수','미트볼 문구 소다팝 추천 최근 답 여러 개 마지막 답 앞의 메시지 수 몇 개 meatball prompt recent count','','chat.mbPromptCount'],
+ ['chat','screen','미트볼 문구: 채팅 전체 요청 1회 상한','미트볼 문구 소다팝 추천 채팅 전체 요청 1회 상한 토큰 한도 줄이기 meatball prompt all cap limit','','chat.mbPromptCap'],
+ ['chat','screen','미트볼 문구: 앞 메시지마다 읽을 글자 수','미트볼 문구 소다팝 추천 최근 답 여러 개 앞 메시지마다 읽을 글자 수 몇 자 토큰 meatball prompt recent chars','','chat.mbPromptChars'],
  ['chat','screen','미트볼 상태창 편의 기능','미트볼 상태창 편의 기능 설정 찾기 검색 맨 위로 단추 끄기 meatball helpers find top','','chat.mbHelpers'],
  ['chat','screen','날씨 따라가기: 상태창','상태창 미트볼 상태창 달력 오늘 날씨 따라가기 트래커 따라 비 눈 맑음 날씨 효과 연결 meatball weather','','chat.weatherFollowMeatball'],
  ['chat','screen','날씨 · 내 메시지 비침','날씨 내 메시지 농도 비침 비치기 내 말 위 날씨','','chat.weatherBubble'],
@@ -145,8 +145,8 @@ const rows = [
  ['prompt','deus','데우스 감정 대사 효과','데우스 expressive dialogue 감정 대사 효과 애니메이션 움직임 외침 떨림 빛 색 흐름 무지개 애니메이션 줄이기 절전 기기설정 무시 효과 살리기 색 흐름을 어디에','감정 대사 효과'],
  ['chat','screen','트래커 날씨 연결','데우스 트래커 날씨 비 눈 채팅 뒤 효과 자동 연결 트래커 날씨로 날씨 효과','날씨'],   // 1.0.0 중복 정리: 채팅 › 화면 › 날씨의 「트래커」 하나로
  // 1.7.3 미트볼 맞춤 스위치 — 표 끝에(같은 점수면 먼저 있던 줄이 위) · 1.7.4 테마 설정 창에서 빼고 확장 탭의 레몬 탭으로 옮겼어요 — 옛 이름 · 별칭 그대로 두고 길만 「@mb」(그 탭) · 「@mb:열쇠」(그 줄)
- ['chat','screen','미트볼 맞춤','미트볼 맞춤 스위치 켜고 끄기 전부 끄기 전부 켜기 원작 그대로 화면만 바꾸는 것 데이터를 고치는 것 화면 보호 데이터 보호 교정 meatball toggle 블루레몬 레몬 탭 확장 탭','미트볼 맞춤','@mb'],
- ['chat','screen','원작 그대로 보기 (이 기기)','미트볼 원작 그대로 보기 레몬 단추 맞춤 화면 끄기 정리한 보기 meatball raw view','원작 그대로 보기 (이 기기)','@mb:raw'],
+ ['chat','screen','미트볼 맞춤','미트볼 맞춤 스위치 켜고 끄기 전부 끄기 전부 켜기 원작 그대로 화면만 바꾸는 것 데이터를 고치는 것 화면 보호 데이터 보호 교정 meatball toggle 소다팝 레몬 탭 확장 탭','미트볼 맞춤','@mb'],
+ ['chat','screen','원작 그대로 보기 (이 기기)','미트볼 원작 그대로 보기 소다팝 단추 맞춤 화면 끄기 정리한 보기 meatball raw view','원작 그대로 보기 (이 기기)','@mb:raw'],
  ...MB_SWITCHES.filter(sw => !sw.setting).map(sw => ['chat','screen',`미트볼 맞춤: ${sw.name}`,`미트볼 맞춤 켜고 끄기 원작 그대로 ${sw.words}`,sw.name,`@mb:${sw.key}`]),   // 1.7.3 미트볼 맞춤 스위치(src/mb-switch.js 표 한 곳)
 ];
 for (const [sub, name, alias] of [['profile','캐릭터','캐릭터 봇 상대'],['user-profile','내','내 나 유저 사용자 페르소나']]) {
@@ -247,7 +247,7 @@ const crumb=(tab,sub)=>{const m=mergedOf(tab,sub);return tabs[tab]+' › '+(m?`$
 export const SEARCH_ENTRIES = rows.map(([tab,sub,title,aliases,anchor='',path=''],id)=>{
  const words=[...new Set(normalize(title+' '+aliases).split(' '))];
  const titleWords=normalize(title).split(' ');
- return {id,tab,sub,title,anchor,path,breadcrumb:isLemonPath(path)?'확장 › 미트볼 상태창 › 블루레몬':crumb(tab,sub),words,compact:words.join(''),
+ return {id,tab,sub,title,anchor,path,breadcrumb:isLemonPath(path)?'확장 › 미트볼 상태창 › 소다팝':crumb(tab,sub),words,compact:words.join(''),
   titleCho:chosung(titleWords.join('')),cho:words.map(chosung),jamoWords:words.map(jamo),titleJamo:titleWords.map(jamo),titleKeys:titleWords.map(keystrokes),wordKeys:words.map(keystrokes),titleTyped:keystrokes(titleWords.join('')),titleAll:jamo(titleWords.join(''))};
 });
 // NFKC 가 ㅂ(호환 자모)을 첫소리 자모(U+1100~)로 바꿔 놓으므로 되돌린다 — 6.9.5 치는 중에 홀로 남은 모음(U+1161~) · 받침(U+11A8~)도

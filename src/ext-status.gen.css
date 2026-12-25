@@ -219,7 +219,7 @@ box-sizing: border-box;
 :where(:root:not([data-bl-mb-off~="controls"])) > body.salty .ss-scope .ss-colorf > span { overflow-wrap: anywhere; }
 :where(:root:not([data-bl-mb-off~="controls"])) > body.salty .ss-scope.ss-tw [data-creset] { margin-top: var(--bl-s2, 8px); background: var(--salty-control); border-color: var(--salty-line); }
 :where(:root:not([data-bl-mb-off~="dialog"])) > body.salty dialog.ss-dlg .popup-content > :is(.ss-root, .ss-panel > .ss-root) { background: transparent; }
-:where(:root:not([data-bl-mb-off~="palette"])) > body.salty .ss-scope .ss-swatches::after { content: '지금은 블루레몬에이드의 낮 · 밤 색을 따라가서 여기서 색을 고를 수 없어요. 색 판 · 색 직접 고르기는 블루레몬에이드를 끄면 이 자리에 다시 나와요.'; grid-column: 1 / -1; font-size: var(--bl-ts-meta, 13px); color: var(--salty-muted); line-height: 1.45; }
+:where(:root:not([data-bl-mb-off~="palette"])) > body.salty .ss-scope .ss-swatches::after { content: '지금은 소다팝의 낮 · 밤 색을 따라가서 여기서 색을 고를 수 없어요. 색 판 · 색 직접 고르기는 소다팝을 끄면 이 자리에 다시 나와요.'; grid-column: 1 / -1; font-size: var(--bl-ts-meta, 13px); color: var(--salty-muted); line-height: 1.45; }
 html:not(#bl-pill-off):where(:not([data-bl-mb-off~="drawer"])) body.salty #rm_extensions_block #ss-settings .inline-drawer-header > b { display: block; white-space: nowrap; }
 html:not(#bl-pill-off):where(:not([data-bl-mb-off~="drawer"])) body.salty #rm_extensions_block #ss-settings .inline-drawer-header > b::first-letter { margin-inline-end: 5px; }
 html:not(#bl-pill-off):where(:not([data-bl-mb-off~="drawer"])) body.salty #rm_extensions_block #ss-settings .inline-drawer-header > b > small {

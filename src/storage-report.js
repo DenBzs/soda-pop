@@ -139,7 +139,7 @@ async function clearRequests() {
 export function storageReport() {
     const item = (id, label, measured, note = '') => ({ id, label, count: measured.count, bytes: measured.bytes, ...(note ? { note } : {}) });
     return {
-        id: 'blue-lemonade', owner: 'blue-lemonade', label: 'Blue Lemonade',
+        id: 'blue-lemonade', owner: 'blue-lemonade', label: '소다팝',
         async measure() {
             const names = await dbNames();
             return { items: [

@@ -260,7 +260,7 @@ function settleLegacy() {
     const tell = !mv.noticed;
     mv.noticed = true;   // 기록을 먼저 남기고 알림(다시 안 떠요)
     saveSettings();
-    if (tell) globalThis.toastr?.info(unmovedText(left.length), 'Blue Lemonade', { timeOut: 12000, extendedTimeOut: 4000 });
+    if (tell) globalThis.toastr?.info(unmovedText(left.length), '소다팝', { timeOut: 12000, extendedTimeOut: 4000 });
     refresh();
 }
 /** 옮기지 못한 옛 열쇠 수(순수 · 옛 판 시험용): 켜 둔 옛 열쇠 중 켜기 스위치가 있는 창에 짝지어지지 않은 것 */

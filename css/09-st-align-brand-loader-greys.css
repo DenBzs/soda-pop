@@ -96,13 +96,13 @@ body.salty #right-nav-panel:not(#salty-none) .scrollableInner:where(:not(.scroll
      .bwr- 다시쓰기 · .llmt- 번역 · .bl- 블루 레몬에이드)는
      공통 클래스가 빠진 판을 위한 방어용
      (북마크 .cg-version 과 .eh-version-foot 은 알약이 아니라 창 아래 한 줄 글이라 그대로) */
-body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .fa-lemon {
-  color: var(--salty-lemon, var(--bl-fb-e9be00)); /* 상표 레몬은 팔레트의 brand (없으면 레몬색) — 상태색 --bl-lemon 과 따로 (4.1.2) */
+body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .bl-soda-mark {
+  color: var(--salty-soda, var(--bl-fb-e9be00)); /* 상표 레몬은 팔레트의 brand (없으면 레몬색) — 상태색 --bl-lemon 과 따로 (4.1.2) */
   --bl-glyph-y: .06em; /* 11-17 관문 빚 .02em → .06em: 레몬이 글자 · 출처 단추(ⓒ)보다 0.41px 위(둘 다 0.41 아래)라 0.6px 더 내려요(.046em 에서 아직 0.22 위 — 리그) · 1.6.0 .045em → .02em(아래 출처 단추 줄 설명) · 1.5.2 레몬 그림은 제 글자 칸 가운데보다 0.045em 위에 그려져 있어요 — 옆 출처 단추 그림과 잉크 가운데 차 −0.81 → −0.13px(폰 384 · PC 1280) */
 }
 /* 1.5.7 그 밀기는 그림(::before)에만 — 상자(i 24px)를 밀면 머리줄(b) 형제 상자 묶음이 0.7px 아래로 늘어 알약 · 출처 단추가 「한 줄 가운데」에서 −1.15 · −0.7px 로 재졌어요.
    레몬 그림은 가로로 넓어 잉크 높이가 옆 그림(출처 원 · 다른 확장 아이콘)의 83% 라 그림만 1.15배(관문 「아이콘 잉크 높이」 0.9 ~ 1.1) — 상자 · 간격은 그대로 */
-body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .fa-lemon::before { display: inline-block; translate: 0 var(--bl-glyph-y, 0); scale: 1.15; }
+body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .bl-soda-mark::before { display: inline-block; translate: 0 var(--bl-glyph-y, 0); scale: 1.15; }
 /* 1.6.0 머리줄 「한 줄 형제 잉크 세로 가운데」: 레몬 덩어리가 글자보다 0.43px 아래 · 출처 단추(ⓒ 원)가 0.31px 위라 둘 사이가 0.75px 였어요(디자인 관문 폰 384 밤 · 낮 · 기준 0.25).
    레몬 밀기를 0.7px → 0.3px 로 줄이고 출처 단추는 그림만 0.2px 내려 셋을 글자 가운데로 모아요 — 상자 · 간격 · 누를 자리는 그대로 */
 body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .bl-copyright > .bl-copyright-icon { translate: 0 .2px; }
@@ -184,10 +184,10 @@ body.salty.salty-lemon-loader #loader.splash-screen .splash-logo {
   filter: none !important;
 }
 body.salty.salty-lemon-loader.salty-light #loader.splash-screen .splash-logo {
-  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23E9BE00' transform='translate(0 448) scale(1 -1)' d='M448 352Q447 379 429 397Q411 415 384 416Q374 416 365 413Q348 407 330 404Q311 400 294 404Q237 418 180 399Q124 379 80 336Q37 292 17 236Q-2 179 12 122Q16 105 12 86Q9 68 3 51Q0 42 0 32Q1 5 19 -13Q37 -31 64 -32Q74 -32 83 -29Q100 -23 118 -20Q137 -16 154 -20Q211 -34 268 -15Q324 5 368 48Q411 92 431 148Q450 205 436 262Q432 279 436 298Q439 316 445 333Q448 342 448 352ZM213 321Q171 308 139 277Q108 245 95 203Q90 190 76 193Q62 198 65 212Q80 262 117 299Q154 336 204 351Q218 354 223 340Q226 326 213 321Z'/%3E%3C/svg%3E");
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%233E9FE6' transform='translate(0 448) scale(1 -1)' d='M206 318L230 390Q236 410 257 412L330 416Q350 416 351 396Q351 376 332 375L268 371L250 318ZM64 318L384 318Q410 318 410 292Q410 266 384 266L64 266Q38 266 38 292Q38 318 64 318ZM62 242L386 242L358 10Q352 -32 310 -32L138 -32Q96 -32 90 10ZM196 148C196 163 183 176 168 176C153 176 140 163 140 148C140 133 153 120 168 120C183 120 196 133 196 148ZM300 92C300 113 283 130 262 130C241 130 224 113 224 92C224 71 241 54 262 54C283 54 300 71 300 92ZM200 34C200 45 191 54 180 54C169 54 160 45 160 34C160 23 169 14 180 14C191 14 200 23 200 34Z'/%3E%3C/svg%3E");
 }
 body.salty.salty-lemon-loader.salty-dark #loader.splash-screen .splash-logo {
-  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23FFE973' transform='translate(0 448) scale(1 -1)' d='M448 352Q447 379 429 397Q411 415 384 416Q374 416 365 413Q348 407 330 404Q311 400 294 404Q237 418 180 399Q124 379 80 336Q37 292 17 236Q-2 179 12 122Q16 105 12 86Q9 68 3 51Q0 42 0 32Q1 5 19 -13Q37 -31 64 -32Q74 -32 83 -29Q100 -23 118 -20Q137 -16 154 -20Q211 -34 268 -15Q324 5 368 48Q411 92 431 148Q450 205 436 262Q432 279 436 298Q439 316 445 333Q448 342 448 352ZM213 321Q171 308 139 277Q108 245 95 203Q90 190 76 193Q62 198 65 212Q80 262 117 299Q154 336 204 351Q218 354 223 340Q226 326 213 321Z'/%3E%3C/svg%3E");
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%238FD0FF' transform='translate(0 448) scale(1 -1)' d='M206 318L230 390Q236 410 257 412L330 416Q350 416 351 396Q351 376 332 375L268 371L250 318ZM64 318L384 318Q410 318 410 292Q410 266 384 266L64 266Q38 266 38 292Q38 318 64 318ZM62 242L386 242L358 10Q352 -32 310 -32L138 -32Q96 -32 90 10ZM196 148C196 163 183 176 168 176C153 176 140 163 140 148C140 133 153 120 168 120C183 120 196 133 196 148ZM300 92C300 113 283 130 262 130C241 130 224 113 224 92C224 71 241 54 262 54C283 54 300 71 300 92ZM200 34C200 45 191 54 180 54C169 54 160 45 160 34C160 23 169 14 180 14C191 14 200 23 200 34Z'/%3E%3C/svg%3E");
 }
 /* 글: 지역화된 한 줄은 감추고 브랜드 이름을 영어로 (제목 눈금) + 아래 보조 한 줄 */
 body.salty.salty-lemon-loader #loader.splash-screen .splash-message {

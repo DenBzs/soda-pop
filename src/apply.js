@@ -68,7 +68,7 @@ function lightShades(textColor) {
 function logoUrl(color) {
     const [r, g, b] = parseColor(color);
     // 속찬 레몬 — panel.js MARK · 스플래시(surfaces:loader)와 똑같은 path (윤곽이 네 곳에서 같아야 함)
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'><path fill='rgb(${r},${g},${b})' transform='translate(0 448) scale(1 -1)' d='M448 352Q447 379 429 397Q411 415 384 416Q374 416 365 413Q348 407 330 404Q311 400 294 404Q237 418 180 399Q124 379 80 336Q37 292 17 236Q-2 179 12 122Q16 105 12 86Q9 68 3 51Q0 42 0 32Q1 5 19 -13Q37 -31 64 -32Q74 -32 83 -29Q100 -23 118 -20Q137 -16 154 -20Q211 -34 268 -15Q324 5 368 48Q411 92 431 148Q450 205 436 262Q432 279 436 298Q439 316 445 333Q448 342 448 352ZM213 321Q171 308 139 277Q108 245 95 203Q90 190 76 193Q62 198 65 212Q80 262 117 299Q154 336 204 351Q218 354 223 340Q226 326 213 321Z'/></svg>`;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'><path fill='rgb(${r},${g},${b})' transform='translate(0 448) scale(1 -1)' d='M206 318L230 390Q236 410 257 412L330 416Q350 416 351 396Q351 376 332 375L268 371L250 318ZM64 318L384 318Q410 318 410 292Q410 266 384 266L64 266Q38 266 38 292Q38 318 64 318ZM62 242L386 242L358 10Q352 -32 310 -32L138 -32Q96 -32 90 10ZM196 148C196 163 183 176 168 176C153 176 140 163 140 148C140 133 153 120 168 120C183 120 196 133 196 148ZM300 92C300 113 283 130 262 130C241 130 224 113 224 92C224 71 241 54 262 54C283 54 300 71 300 92ZM200 34C200 45 191 54 180 54C169 54 160 45 160 34C160 23 169 14 180 14C191 14 200 23 200 34Z'/></svg>`;
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 function alpha(color, a) {
@@ -532,7 +532,8 @@ export function applyAll() {
         '--salty-toast-success': mix(pal.accent, pal.surface, 0.10),
         // 로고 레몬은 두 테마 다 노란색 (스플래시 · 서랍 머리 레몬과 같은 값). 뒤에 판은 깔지 않음
         '--salty-lemon': pal.brand || (mode === 'dark' ? '#FFE973' : '#E9BE00'),
-        '--salty-logo': logoUrl(pal.brand || (mode === 'dark' ? '#FFE973' : '#E9BE00')),
+        '--salty-soda': pal.brand || (mode === 'dark' ? '#8FD0FF' : '#3E9FE6'),
+        '--salty-logo': logoUrl(pal.brand || (mode === 'dark' ? '#8FD0FF' : '#3E9FE6')),
     });
     // 그림자 5단(--bl-e1~e5) · 버튼 면: 팔레트 그림자색에서 계산 (그림자색을 바꾸면 따라감, color-mix 없이)
     const [sr, sg, sb, sa] = parseColor(pal.shadow);

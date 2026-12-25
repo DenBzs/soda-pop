@@ -4,7 +4,7 @@
 const LIMIT = 20, KEY = Symbol.for('blue-lemonade.diag-errors');
 const base = new URL('../', import.meta.url).pathname;
 // 6.7.5 내장 애드온은 제 이름표로 남긴다 ([LLM Translator] · [TTS] …) — 오류 객체 없이 글만 남기면 경로로도 못 알아봐 빠졌다
-const MINE = /Blue Lemonade|blue-lemonade|블루\s?레몬에이드|^\[(?:LLM Translator|TTS|캐릭터 에셋|북마크|메모|모델 등록|모델 전환|전개 지시|성능 보조|다시 쓰기)\]/i;
+const MINE = /소다팝|Blue Lemonade|blue-lemonade|블루\s?레몬에이드|^\[(?:LLM Translator|TTS|캐릭터 에셋|북마크|메모|모델 등록|모델 전환|전개 지시|성능 보조|다시 쓰기)\]/i;
 
 /** 주소는 같은 서버의 경로만 남기고(물음표 뒤는 버림) 나머지는 <주소>, 키 · 토큰처럼 긴 글자는 <가림> */
 export function scrub(text) {

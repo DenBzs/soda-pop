@@ -989,10 +989,10 @@ export function createTrFill(mb, { doc = globalThis.document, toast = globalThis
         if (!sent && !r?.sent) return;
         const n = done + (r?.done ?? 0), bad = failed + (r?.failed ?? 0);
         try {
-            if (n) toast?.success?.(`화면에 영어로 남던 글 ${n}개도 번역했어요.`, 'Blue Lemonade', { timeOut: 3000 });
-            else if (bad) toast?.warning?.('이어 번역 요청이 안 됐어요(번역기 오류 · 답 꼴이 달라요). 번역 단추를 다시 누르면 한 번 더 보내요.', 'Blue Lemonade', { timeOut: 5000 });
-            else if (kept) toast?.info?.(`번역할 영어 문장이 없어요 — 이름 · 기호 ${kept}개는 그대로 두었어요.`, 'Blue Lemonade', { timeOut: 4000 });
-            else toast?.info?.('이번에는 번역기가 영어 그대로 돌려줬어요. 번역 단추를 다시 누르면 한 번 더 보내요.', 'Blue Lemonade', { timeOut: 5000 });
+            if (n) toast?.success?.(`화면에 영어로 남던 글 ${n}개도 번역했어요.`, '소다팝', { timeOut: 3000 });
+            else if (bad) toast?.warning?.('이어 번역 요청이 안 됐어요(번역기 오류 · 답 꼴이 달라요). 번역 단추를 다시 누르면 한 번 더 보내요.', '소다팝', { timeOut: 5000 });
+            else if (kept) toast?.info?.(`번역할 영어 문장이 없어요 — 이름 · 기호 ${kept}개는 그대로 두었어요.`, '소다팝', { timeOut: 4000 });
+            else toast?.info?.('이번에는 번역기가 영어 그대로 돌려줬어요. 번역 단추를 다시 누르면 한 번 더 보내요.', '소다팝', { timeOut: 5000 });
         } catch { /* 알림 없이 */ }
     }
 
@@ -1039,7 +1039,7 @@ export function createTrFill(mb, { doc = globalThis.document, toast = globalThis
         // 1.7.8 이어서 보내는 동안 아무 표시가 없어 「안 된다」 고 보였어요(사용자 폰 · 번역기 한 번 기다림) — 누른 번역이면 시작 때 한 줄(1.7.9 한 차례에 한 번)
         if (click && !round?.told) {
             if (round) round.told = true;
-            try { toast?.info?.(early ? `${mapped ? '지도 이름 · ' : ''}남은 글 ${list.length}개도 같이 번역하고 있어요. 보이는 것부터 바로 바뀌어요.` : `아직 영어로 남은 글 ${list.length}개를 이어서 번역하고 있어요.${mapped ? ' 지도 이름도 같이 바뀌어요.' : ''}`, 'Blue Lemonade', { timeOut: 4000 }); } catch { /* 알림 없이 */ }
+            try { toast?.info?.(early ? `${mapped ? '지도 이름 · ' : ''}남은 글 ${list.length}개도 같이 번역하고 있어요. 보이는 것부터 바로 바뀌어요.` : `아직 영어로 남은 글 ${list.length}개를 이어서 번역하고 있어요.${mapped ? ' 지도 이름도 같이 바뀌어요.' : ''}`, '소다팝', { timeOut: 4000 }); } catch { /* 알림 없이 */ }
         }
         let done = 0, failed = 0, moved = false, kept = 0;   // 버그 사냥 4: 실패한 묶음 · 기다리는 사이 채팅이 바뀜은 「영어 그대로 돌려줬어요」 가 아니에요
         const chat = chatId();

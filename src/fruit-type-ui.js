@@ -79,7 +79,7 @@ ${field(key,'wrap','줄바꿈',`<select>${[['original','원작 그대로'],['wor
         const unsupported=owner==='fruit'?fold('support','지원 범위',`${types.length}종`,`<p class="salty-note">위 ${types.length}종만 조절해요. 구조가 정해지지 않은 상태창은 덮어쓰지 않아요.</p><ul class="bl-ft-support">${FRUIT_UNSUPPORTED.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`):'';
         const footer=type.regions.footer?(type.id==='status'?'하단 반복 문구':type.regions.footer[0]):'';
         box.innerHTML=`${choice('data-ft-kind','상태창 종류',types.map(t=>[t.id,t.name]),s.kind)}
-${owner==='sola'?choice('data-ft-skin','카드 스타일',[['original','원작'],['lemon','블루레몬']],getSettings().chat?.solaStyle||'original'):''}
+${owner==='sola'?choice('data-ft-skin','카드 스타일',[['original','원작'],['lemon','소다팝']],getSettings().chat?.solaStyle||'original'):''}
 ${switchRow(`${ownerName} 글자 설정 사용`,owner==='sola'?'끄면 고른 카드 스타일의 기본 글자로 돌아가요':'끄면 원작 표시로 돌아가요','data-ft-all-reset','이 상태창 글자 설정 · 기본값으로',toggle('data-ft-on',`${ownerName} 글자 설정 사용`,ownerEnabled(s,owner)),typeChanged(s,s.kind))}
 ${owner==='deus'?choice('data-ft-demver','미리보기 판',demChoices(),demChoice()):''}
 <div class="salty-prevbox bl-ft-prevbox${folded()?' folded':''}" data-pv-max="160"><button type="button" class="salty-pvfold" data-ft-pvfold aria-expanded="${!folded()}" aria-label="${folded()?'미리보기 펼치기':'미리보기 접기'}"><i aria-hidden="true"></i></button><iframe class="bl-ft-preview" title="상태창 미리보기" sandbox="allow-same-origin"></iframe></div>
@@ -325,7 +325,7 @@ ${type.layout||footer||type.decor?`<div class="bl-ft-top">${type.layout?choice('
 export async function openFruitTypography(kind){
     const s=current();if(FRUIT_TYPES.some(t=>t.id===kind)){s.kind=kind;s.ownerKinds[typeOwner(FRUIT_TYPES.find(t=>t.id===kind))]=kind;getSettings().fruitTypography=s;saveSettings();}
     const sola=typeOwner(FRUIT_TYPES.find(t=>t.id===s.kind)||{})==='sola';
-    const dialog=document.createElement('dialog');dialog.className='bl-ft-dialog'+(sola?' bl-ft-sola-dialog':'');dialog.setAttribute('aria-label',sola?'블루레몬에이드 솔라 상태창 모양과 글자 설정':'블루레몬에이드 상태창 글자 설정');
+    const dialog=document.createElement('dialog');dialog.className='bl-ft-dialog'+(sola?' bl-ft-sola-dialog':'');dialog.setAttribute('aria-label',sola?'소다팝 솔라 상태창 모양과 글자 설정':'소다팝 상태창 글자 설정');
     // 머리 한 줄: 제목 · 닫기
     const head=document.createElement('div');head.className='bl-ft-dialog-head';head.innerHTML=`<b>${sola?'솔라 상태창 모양 · 글자':'상태창 글자'}</b><button type="button" class="salty-btn">닫기</button>`;const close=head.lastElementChild;close.addEventListener('click',()=>dialog.close());
     const content=document.createElement('div');content.innerHTML=fruitTypographyMarkup(typeOwner(FRUIT_TYPES.find(t=>t.id===s.kind)||{}));dialog.append(head,content);document.body.append(dialog);bindTouchSliders(dialog);const cleanup=bindFruitTypography(content);

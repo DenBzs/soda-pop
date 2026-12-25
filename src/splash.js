@@ -10,11 +10,11 @@ export const SPLASH_IMPORT = `@import url("/user/files/${SPLASH_FILE}");`;
 // 1.0.0: 명령 글 속 슬래시 · 별표는 \* 로 적어요(만들어지는 글은 같음 — 주석 지우는 검사 module-syntax-links 가 주석 시작으로 읽지 않게)
 export const SPLASH_COMMAND = `f=~/SillyTavern/data/_css/user.css; mkdir -p "\${f%/\*}" && touch "$f" && (grep -q ${SPLASH_FILE} "$f" || { printf '%s\\n' '${SPLASH_IMPORT}' | cat - "$f" > "$f.tmp" && mv "$f.tmp" "$f"; }) && echo OK`;
 
-const LEMON_PATH = 'M448 352Q447 379 429 397Q411 415 384 416Q374 416 365 413Q348 407 330 404Q311 400 294 404Q237 418 180 399Q124 379 80 336Q37 292 17 236Q-2 179 12 122Q16 105 12 86Q9 68 3 51Q0 42 0 32Q1 5 19 -13Q37 -31 64 -32Q74 -32 83 -29Q100 -23 118 -20Q137 -16 154 -20Q211 -34 268 -15Q324 5 368 48Q411 92 431 148Q450 205 436 262Q432 279 436 298Q439 316 445 333Q448 342 448 352ZM213 321Q171 308 139 277Q108 245 95 203Q90 190 76 193Q62 198 65 212Q80 262 117 299Q154 336 204 351Q218 354 223 340Q226 326 213 321Z';
+import { SODA_PATH as LEMON_PATH } from './soda-mark.js';
 
 // 5.5.0: 테마를 켜면 브라우저 탭 아이콘도 레몬 (사용자: "실리태번 아이콘도 레몬으로 … 전체패치로"). 테마를 끄거나 '확장만' 모드면
 // 원래 실리태번 아이콘으로 돌린다. 실리태번 index.html 의 <link rel="icon"> 하나만 바꾼다 — 홈 화면(manifest) · apple-touch-icon 은 그대로.
-// 폰 크롬까지 보이게 SVG 대신 캔버스로 그린 64px PNG (못 그리면 SVG). 색은 홈페이지 레몬(#FFE23C) + 밝은 탭에서도 보이게 진한 테두리.
+// 폰 크롬까지 보이게 SVG 대신 캔버스로 그린 64px PNG (못 그리면 SVG). 색은 홈페이지 레몬(#5DBBFA) + 밝은 탭에서도 보이게 진한 테두리.
 let faviconSaved = null, faviconUrl = '';
 function lemonFavicon() {
     if (faviconUrl) return faviconUrl;
@@ -22,11 +22,11 @@ function lemonFavicon() {
         const c = document.createElement('canvas'); c.width = c.height = 64;
         const g = c.getContext('2d'), p = new Path2D(LEMON_PATH);
         g.scale(64 / 472, 64 / 472); g.translate(12, -20); g.translate(0, 448); g.scale(1, -1);
-        g.fillStyle = '#FFE23C'; g.fill(p, 'evenodd');
-        g.lineWidth = 18; g.lineJoin = 'round'; g.strokeStyle = '#E9BE00'; g.stroke(p);
+        g.fillStyle = '#5DBBFA'; g.fill(p, 'evenodd');
+        g.lineWidth = 18; g.lineJoin = 'round'; g.strokeStyle = '#2A86CF'; g.stroke(p);
         faviconUrl = c.toDataURL('image/png');
     } catch {
-        faviconUrl = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-12 20 472 472'><path fill='#FFE23C' fill-rule='evenodd' stroke='#E9BE00' stroke-width='18' stroke-linejoin='round' transform='translate(0 448) scale(1 -1)' d='${LEMON_PATH}'/></svg>`);
+        faviconUrl = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-12 20 472 472'><path fill='#5DBBFA' fill-rule='evenodd' stroke='#2A86CF' stroke-width='18' stroke-linejoin='round' transform='translate(0 448) scale(1 -1)' d='${LEMON_PATH}'/></svg>`);
     }
     return faviconUrl;
 }
@@ -54,7 +54,7 @@ export const FAVICON_FILE = 'blue-lemonade-favicon.ico';
 // 1.1.4 흰 타일(tile · 표식 BLLEMON3T — 사용자 「뒤에 저 검정색 배경 좀 없애 줘」 · 시안 셋 가운데 흰색): 흰 판을 꽉 채우고 레몬은 가운데 안전 원(지름 80%) 안.
 //   실리태번 manifest.json 아이콘에는 purpose 가 없어서(= any) 삼성 · 안드로이드 런처가 둥근 네모로 못 잘라 네모 판이 그대로 보였어요.
 //   그래서 명령이 manifest.json 도 바꿔 192 · 512 를 maskable 로도 알려요. 자동(기본)은 모든 기기에서 흰 타일(iOS 는 꽉 찬 판을 스스로 둥글게 잘라요).
-const markFor = shape => `BLLEMON3${shape === 'square' ? 'S' : shape === 'tile' ? 'T' : 'L'}`;   // 파일 끝 표식 — 기기마다 PNG 바이트가 달라도 '이미 레몬' 을 알아본다
+const markFor = shape => `BLSODA1${shape === 'square' ? 'S' : shape === 'tile' ? 'T' : 'L'}`;   // 파일 끝 표식 — 기기마다 PNG 바이트가 달라도 '이미 레몬' 을 알아본다
 /** 실제로 쓸 모양: 'tile' | 'lemon' | 'square' (설정 'auto' 면 흰 타일) */
 export const homeIconShape = value => (value === 'lemon' || value === 'square' || value === 'tile' ? value : 'tile');
 const HOME_SIZES = [57, 72, 114, 144, 192, 512];
@@ -99,8 +99,8 @@ function lemonHomePng(n, shape = 'square') {
     else if (shape !== 'lemon') { g.fillStyle = '#2E2E2E'; g.fillRect(0, 0, n, n); }
     g.translate(n * off, n * off); g.scale(n * k / 472, n * k / 472);
     g.translate(12, -20); g.translate(0, 448); g.scale(1, -1);
-    g.fillStyle = '#FFE23C'; g.fill(p, 'evenodd');
-    g.lineWidth = 18; g.lineJoin = 'round'; g.strokeStyle = '#E9BE00'; g.stroke(p);
+    g.fillStyle = '#5DBBFA'; g.fill(p, 'evenodd');
+    g.lineWidth = 18; g.lineJoin = 'round'; g.strokeStyle = '#2A86CF'; g.stroke(p);
     return c.toDataURL('image/png').split(',')[1];
 }
 async function uploadUserFile(name, data) {
@@ -127,7 +127,7 @@ const utf8Base64 = text => { let bin = ''; for (const x of new TextEncoder().enc
 /** 명령 복사 전에: 사용자 파일에 레몬 아이콘(탭 + 홈 화면)을 올리고, 한 번 실행할 명령을 돌려준다 */
 export async function prepareFaviconCommand(shape = 'lemon') {
     const bytes = lemonIcoBytes(shape);
-    if (!bytes) throw new Error('레몬 아이콘을 못 그림');
+    if (!bytes) throw new Error('소다팝 아이콘을 못 그림');
     let bin = '';
     for (const x of bytes) bin += String.fromCharCode(x);
     // 하나라도 못 올리면 여기서 멈추고 명령을 복사하지 않는다
@@ -237,10 +237,10 @@ function buildCss(s) {
     const main = parseFloat(getComputedStyle(probe).fontSize) || 15;
     probe.remove();
     const px = k => `${Math.round(main * k * 100) / 100}px`;
-    const lemon = dark ? '#FFE973' : '#E9BE00';
+    const lemon = dark ? '#8FD0FF' : '#3E9FE6';
     const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'><path fill='${lemon}' transform='translate(0 448) scale(1 -1)' d='${LEMON_PATH}'/></svg>`;
     const logo = `data:image/svg+xml,${svg.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23')}`;
-    return ascii(`/* blue-lemonade-splash: Blue Lemonade rewrites this file when the palette changes - do not edit */
+    return ascii(`/* blue-lemonade-splash: 소다팝 rewrites this file when the palette changes - do not edit */
 ${faces}
 /* 실리태번 코어 style.css:140 의 전체 선택자가 text-shadow: 0 0 calc(var(--shadowWidth)*1px) var(--SmartThemeShadowColor) 를
    :root 기본값(2px · rgba(0,0,0,0.5))으로 첫 프레임부터 .splash-message 에 걸리고, text-shadow 는 상속이라

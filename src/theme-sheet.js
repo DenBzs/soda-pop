@@ -24,7 +24,7 @@ export async function prepareDemThemeSheet(sheet, options = {}) {
     if (options.signal?.aborted) return false;
     if (!demStyleKey(sheet) || !(options.enabled || demStylesEnabled)()) return true;
     try { return await (await loadDemModule()).prepareDemStyleSheets([sheet], options); }
-    catch (error) { console.info('[블루레몬에이드] 데우스 꾸밈을 준비하지 못했어요', error?.message || error); return false; }
+    catch (error) { console.info('[소다팝] 데우스 꾸밈을 준비하지 못했어요', error?.message || error); return false; }
 }
 function queueDemSync(main, themeOn) {
     demThemeOn = !!themeOn;
@@ -34,7 +34,7 @@ function queueDemSync(main, themeOn) {
     queueMicrotask(() => {
         demSyncQueued = false;
         if (!demModule && (!demThemeOn || !demStylesEnabled())) return;
-        loadDemModule().then(m => m.syncDemStyles({ enabled: () => demThemeOn && demStylesEnabled() })).catch(error => console.info('[블루레몬에이드] 데우스 꾸밈 연결을 다시 시도할 수 있어요', error?.message || error));
+        loadDemModule().then(m => m.syncDemStyles({ enabled: () => demThemeOn && demStylesEnabled() })).catch(error => console.info('[소다팝] 데우스 꾸밈 연결을 다시 시도할 수 있어요', error?.message || error));
     });
 }
 // 전체 교체 시트가 오기 전에는 첫 시트, 온 뒤에는 전체 시트 한 벌만 켜요. 확장만 모드에는 둘 다 꺼요.

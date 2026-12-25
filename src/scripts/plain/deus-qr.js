@@ -477,11 +477,11 @@ const solaBadge = name => { const n = (String(name || '').match(/(?:\bSola|솔�
     const sola = variant?.key === 'sola';
     const card = node('section',null,'dq-card dq-help'); card.id = 'bl-deus-help'; card.setAttribute('aria-labelledby','bl-deus-help-title');
     const title = node('h3',`${tab} 도움말`); title.id = 'bl-deus-help-title'; title.tabIndex = -1;
-    card.append(title,node('small',sola ? '블루레몬에이드가 쓴 안내 · 솔라 프리셋은 테마에 들어 있지 않아요' : '원작 안내 요약 · lsennn'));
+    card.append(title,node('small',sola ? '소다팝이 쓴 안내 · 솔라 프리셋은 테마에 들어 있지 않아요' : '원작 안내 요약 · lsennn'));
     for (const text of sola ? (variant?.kind === 'kindling' ? helpCopyKindling : helpCopySola)[tab] || [] : (variant?.key === 'v4' && helpCopyV4[tab]) || ((variant?.key === 'v3' || variant?.key === 'v4') && helpCopyV3[tab]) || helpCopy[tab] || []) card.append(node('p',text));
     const details = node('details'); details.dataset.section = 'help-basics'; details.open = expanded.has('help-basics');
-    details.append(node('summary','빠른 설정 쓰는 법'),node('small','블루레몬에이드 동작 안내'),node('p',`선택하면 현재 ${sola ? '솔라' : '데우스'} 프리셋에 바로 저장돼요. 선택 목록은 하나만, 개별 설정은 여러 개 켤 수 있어요.`),node('p','본문을 수정한 채 저장하지 않았다면 먼저 본체에서 프리셋을 저장해 주세요. 이 창은 API 연결이나 모델을 바꾸지 않아요.'));
-    if (sola) { card.append(details,node('small','항목 이름 · 묶음은 지금 프리셋에서 읽고, 설명은 블루레몬에이드 사전에서 가져와요.')); return card; }
+    details.append(node('summary','빠른 설정 쓰는 법'),node('small','소다팝 동작 안내'),node('p',`선택하면 현재 ${sola ? '솔라' : '데우스'} 프리셋에 바로 저장돼요. 선택 목록은 하나만, 개별 설정은 여러 개 켤 수 있어요.`),node('p','본문을 수정한 채 저장하지 않았다면 먼저 본체에서 프리셋을 저장해 주세요. 이 창은 API 연결이나 모델을 바꾸지 않아요.'));
+    if (sola) { card.append(details,node('small','항목 이름 · 묶음은 지금 프리셋에서 읽고, 설명은 소다팝 사전에서 가져와요.')); return card; }
     const links = node('div',null,'dq-help-links');
     for (const [label,url] of [['원작 설명','https://github.com/lsennn/Deus-ex-machina#readme'],['CC BY-NC-SA 4.0','https://creativecommons.org/licenses/by-nc-sa/4.0/']]) { const a = node('a',label); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.append(a); }
     card.append(details,node('small','원작 설명을 한국어로 짧게 정리했어요.'),links);

@@ -214,7 +214,7 @@ export function bindWordTools(root, refresh) {
                 const count=await askCount();if(count===null)return;
                 if(context().chatId!==oldKey)throw userError('채팅이 바뀌었어요. 다시 선택해 주세요.');
                 const first=Number(document.querySelector('#chat .mes[mesid]')?.getAttribute('mesid'));
-                if(first===0){globalThis.toastr?.info('이전 메시지를 모두 불러왔어요.','Blue Lemonade');return;}
+                if(first===0){globalThis.toastr?.info('이전 메시지를 모두 불러왔어요.','소다팝');return;}
                 const host=await import('../../../../../script.js');
                 if(context().chatId!==oldKey)throw userError('채팅이 바뀌었어요. 다시 선택해 주세요.');
                 await host.showMoreMessages(count);syncChat();capturePage=0;
@@ -236,7 +236,7 @@ export function bindWordTools(root, refresh) {
                     const at=cfg.presets.indexOf(preset),capture=getSettings().captureTools,wasCapture=capture.preset===id;
                     cfg.presets=cfg.presets.filter(p=>p.id!==id);if(wasCapture)capture.preset='';
                     saveSettings();refresh();
-                    attachUndo(globalThis.toastr?.info?.(`「${preset.name}」을 지웠어요.`,'Blue Lemonade'),()=>{const list=getSettings().wordTools.presets;if(!list.some(p=>p.id===id))list.splice(Math.min(at,list.length),0,preset);if(wasCapture&&!getSettings().captureTools.preset)getSettings().captureTools.preset=id;saveSettings();refresh();});
+                    attachUndo(globalThis.toastr?.info?.(`「${preset.name}」을 지웠어요.`,'소다팝'),()=>{const list=getSettings().wordTools.presets;if(!list.some(p=>p.id===id))list.splice(Math.min(at,list.length),0,preset);if(wasCapture&&!getSettings().captureTools.preset)getSettings().captureTools.preset=id;saveSettings();refresh();});
                     return;
                 }
                 const before=Object.fromEntries(keys.map(key=>[key,structuredClone(cfg[key])]));
@@ -245,7 +245,7 @@ export function bindWordTools(root, refresh) {
 지금 규칙은 프리셋으로 저장돼 있지 않아요.`,{ok:'바꾸기'}))return;
                 for(const key of keys)cfg[key]=structuredClone(preset[key]);invalidate();
                 saveSettings();
-                if(unsaved){refresh();attachUndo(globalThis.toastr?.info?.(`「${preset.name}」 규칙을 불러왔어요.`,'Blue Lemonade'),()=>{const now=getSettings().wordTools;for(const key of keys)now[key]=structuredClone(before[key]);invalidate();saveSettings();refresh();});return;}
+                if(unsaved){refresh();attachUndo(globalThis.toastr?.info?.(`「${preset.name}」 규칙을 불러왔어요.`,'소다팝'),()=>{const now=getSettings().wordTools;for(const key of keys)now[key]=structuredClone(before[key]);invalidate();saveSettings();refresh();});return;}
             }
             if(action==='add'){cfg.rules.push({from:'',to:'',enabled:true});saveSettings();}
             if(action==='none')selected.clear();
@@ -260,7 +260,7 @@ export function bindWordTools(root, refresh) {
             }
             if(action==='replace'){undoDraft=draft;draft=replaceText(draft,cfg.rules,cfg).text;}
             if(action==='undo-draft'&&undoDraft!==null){[draft,undoDraft]=[undoDraft,draft];}
-            if(action==='copy'){await copyText(draft,section);globalThis.toastr?.success('복사했어요.','Blue Lemonade');}
+            if(action==='copy'){await copyText(draft,section);globalThis.toastr?.success('복사했어요.','소다팝');}
             if(action==='preview') {
                 if(!ids.length)throw userError('메시지를 먼저 선택해 주세요.');
                 const gen=++previewGen; // 나중에 누른 전후 보기가 이긴다
@@ -306,7 +306,7 @@ export function bindWordTools(root, refresh) {
             if(action==='preview')root._addonFolds?.set(`${root._editorRoute}/apply`,true);
             refresh();
             if(action==='pull-original'||action==='pull-translation'){const area=root.querySelector('[data-word-draft]');area?.scrollIntoView({block:'center',behavior:'smooth'});area?.focus({preventScroll:true});}
-        } catch(error){if(!error.user)console.error('[Blue Lemonade] 글 도구',error);const status=section.querySelector('[data-word-status]');if(status)status.textContent=error.message||'작업에 실패했어요.';globalThis.toastr?.warning(error.message||'작업을 마치지 못했어요.','Blue Lemonade');button.disabled=false;if(button.dataset.wordAction==='capture')button.textContent='캡처 미리보기 만들기';}
+        } catch(error){if(!error.user)console.error('[Blue Lemonade] 글 도구',error);const status=section.querySelector('[data-word-status]');if(status)status.textContent=error.message||'작업에 실패했어요.';globalThis.toastr?.warning(error.message||'작업을 마치지 못했어요.','소다팝');button.disabled=false;if(button.dataset.wordAction==='capture')button.textContent='캡처 미리보기 만들기';}
     }));
 }
 
@@ -347,6 +347,6 @@ async function applyMask(section,on) {
         const n=m.startMask(words);if(count)count.textContent=`가리는 중 · ${n}곳`;
     } catch(error) {
         if(!error.user)console.error('[Blue Lemonade] 잠시 가리기',error);
-        if(count)count.textContent='';globalThis.toastr?.warning(error.message||'가리지 못했어요.','Blue Lemonade');
+        if(count)count.textContent='';globalThis.toastr?.warning(error.message||'가리지 못했어요.','소다팝');
     } finally { if(box)box.checked=!!wordMask?.isMasking(); }
 }

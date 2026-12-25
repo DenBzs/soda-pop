@@ -411,8 +411,8 @@ export function createMindTr(mb, { doc = globalThis.document, timers = globalThi
         for (let i = 0; i < list.length; i += BATCH) done += await run(list.slice(i, i + BATCH));
         paintAll();
         try {
-            if (done) toast?.success?.(`속마음 ${done}개도 번역했어요.`, 'Blue Lemonade', { timeOut: 3000 });
-            else toast?.info?.('속마음은 이번에 번역하지 못했어요. 번역 단추를 다시 누르면 한 번 더 보내요.', 'Blue Lemonade', { timeOut: 4000 });
+            if (done) toast?.success?.(`속마음 ${done}개도 번역했어요.`, '소다팝', { timeOut: 3000 });
+            else toast?.info?.('속마음은 이번에 번역하지 못했어요. 번역 단추를 다시 누르면 한 번 더 보내요.', '소다팝', { timeOut: 4000 });
         } catch { /* 알림 없이 */ }
         return done;
     }

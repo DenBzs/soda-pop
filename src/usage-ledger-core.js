@@ -202,6 +202,7 @@ export function matchRelayLogs(entries, logs, { origin = '' } = {}) {
  * priced: costOf 를 붙인 기록 목록 ([{ ...entry, cost }])
  */
 export function summarize(priced, { mainExt = '실리태번', mainFeature = '본 답' } = {}) {
+    const shownExt = ext => (ext === '블루레몬에이드' ? '소다팝' : ext);   // 장부에는 옛 이름으로 적혀 있어요 — 보이는 이름만
     const total = { usd: 0, krw: 0, unknown: 0 };
     const lines = new Map(), byExt = {}, byModel = {}, byFeature = {}, replies = new Map();
     const blank = () => ({ usd: 0, krw: 0, requests: 0, input: 0, output: 0, cachedInput: 0, thinking: 0, characters: 0, approx: false, unknown: 0 });
@@ -215,7 +216,7 @@ export function summarize(priced, { mainExt = '실리태번', mainFeature = '본
         const cost = entry.cost || {};
         if (cost.usd === null || cost.usd === undefined) total.unknown++; else { total.usd += cost.usd; total.krw += cost.krw; }
         const tag = cost.kind === 'relay' ? `(중계 · ${cost.relay})` : '';
-        const label = `${entry.ext} · ${entry.feature}${tag ? ` ${tag}` : ''}`;
+        const label = `${shownExt(entry.ext)} · ${entry.feature}${tag ? ` ${tag}` : ''}`;
         const lineKey = JSON.stringify([entry.ext, entry.feature, entry.model, cost.kind === 'relay' ? `relay:${cost.relay}` : cost.kind, cost.payMethod]);
         if (!lines.has(lineKey)) lines.set(lineKey, { ext: entry.ext, feature: entry.feature, model: entry.model, kind: cost.kind, relay: cost.relay || '', tag, payMethod: cost.payMethod, label, ...blank() });
         tally(lines.get(lineKey), entry, cost);

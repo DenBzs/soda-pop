@@ -63,7 +63,7 @@ function ensure() {
     const mine = document.getElementById(BUTTON_ID);
     if (otherButton()) {
         mine?.remove();
-        if (!warned) { warned = true; globalThis.toastr?.info('Simple QR Bar Toggle 확장이 따로 켜져 있어 내장 「퀵 리플라이 줄 접기」는 쉬어요. 하나만 쓰려면 그 확장을 끄거나 이 스위치를 꺼 주세요.', 'Blue Lemonade'); }
+        if (!warned) { warned = true; globalThis.toastr?.info('Simple QR Bar Toggle 확장이 따로 켜져 있어 내장 「퀵 리플라이 줄 접기」는 쉬어요. 하나만 쓰려면 그 확장을 끄거나 이 스위치를 꺼 주세요.', '소다팝'); }
     } else if (!mine) {
         document.getElementById('extensionsMenuButton')?.insertAdjacentElement('afterend', makeButton());
     }

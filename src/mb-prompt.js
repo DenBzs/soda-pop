@@ -510,9 +510,9 @@ export const onceInfo = () => { const o = readOnce(); return o && o.until > now(
 function ensureMacro(c = ctx()) {
     if (state.macro || typeof c?.registerMacro !== 'function') return state.macro;
     try {
-        c.registerMacro(MACRO, () => { try { onceSeen(); const t = recentText(ctx(), state.once?.level === 'last' && state.once.until > now() ? 0 : state.count, state.chars); filled('recent', { chars: t.length, tokens: tokensSafe(t) }); return t; } catch { return ''; } }, '블루레몬: 눈 감긴 답을 뺀 최근 답 본문(미트볼 문구용)');
-        c.registerMacro(MACRO_ALL, () => { try { onceSeen(); const c = ctx(), r = allText(c, state.cap); filled('all', r); return withLedger(c, r.text); } catch { return ''; } }, '블루레몬: 채팅 전체 본문(숨긴 메시지는 기억 요약 · 미트볼 문구용)');
-        c.registerMacro(MACRO_MEMO, () => { try { onceSeen(); const c = ctx(), r = memoText(c, state.cap); filled('memo', r); return r.text ? withLedger(c, r.text) : ''; } catch { return ''; } }, '블루레몬: 기억 확장의 매 턴 요약(미트볼 문구용)');
+        c.registerMacro(MACRO, () => { try { onceSeen(); const t = recentText(ctx(), state.once?.level === 'last' && state.once.until > now() ? 0 : state.count, state.chars); filled('recent', { chars: t.length, tokens: tokensSafe(t) }); return t; } catch { return ''; } }, '소다팝: 눈 감긴 답을 뺀 최근 답 본문(미트볼 문구용)');
+        c.registerMacro(MACRO_ALL, () => { try { onceSeen(); const c = ctx(), r = allText(c, state.cap); filled('all', r); return withLedger(c, r.text); } catch { return ''; } }, '소다팝: 채팅 전체 본문(숨긴 메시지는 기억 요약 · 미트볼 문구용)');
+        c.registerMacro(MACRO_MEMO, () => { try { onceSeen(); const c = ctx(), r = memoText(c, state.cap); filled('memo', r); return r.text ? withLedger(c, r.text) : ''; } catch { return ''; } }, '소다팝: 기억 확장의 매 턴 요약(미트볼 문구용)');
         state.macro = true;
     } catch { /* 이 판에는 매크로 등록이 없어요 */ }
     return state.macro;
@@ -787,7 +787,7 @@ export async function cleanupDupes({ c = undefined, toast = globalThis.toastr, d
             try { const m = core === undefined ? await mbCore(doc) : core; m?.app?.refreshNow?.(); } catch { /* 다음 새로고침 때 */ }
             const fresh = gone.filter(n => !DEDUP.told.has(`${key}|${nmKey(n)}`));
             for (const n of gone) DEDUP.told.add(`${key}|${nmKey(n)}`);
-            if (fresh.length) { try { toast?.info?.(`같은 사람이 프로필에 둘로 나뉘어 있어 블루레몬이 더했던 프로필 ${fresh.length}개를 정리했어요(${fresh.join(' · ')}). 직접 만든 프로필은 그대로예요.`, '', { timeOut: 10000 }); } catch { /* 알림 없이 */ } }
+            if (fresh.length) { try { toast?.info?.(`같은 사람이 프로필에 둘로 나뉘어 있어 소다팝이 더했던 프로필 ${fresh.length}개를 정리했어요(${fresh.join(' · ')}). 직접 만든 프로필은 그대로예요.`, '', { timeOut: 10000 }); } catch { /* 알림 없이 */ } }
             if (merged.length) { try { toast?.info?.(mergeLine(merged, cx), '', { timeOut: 14000 }); } catch { /* 알림 없이 */ } }
         }
     } finally { DEDUP.run = null; done(); }

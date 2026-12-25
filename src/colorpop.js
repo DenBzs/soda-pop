@@ -54,7 +54,7 @@ export function startColorPop() {
         if (el) {
             e.preventDefault();
             e.stopPropagation();
-            open(el).catch((error) => console.warn('[블루 레몬에이드] 색 고르기를 못 띄움', error));
+            open(el).catch((error) => console.warn('[소다팝] 색 고르기를 못 띄움', error));
             return;
         }
         // 연 직후 · 바깥을 눌러 닫은 직후의 click 은 삼킨다 (뒤 단추가 눌리거나 실리태번이 서랍을 닫지 않게)

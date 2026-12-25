@@ -153,7 +153,7 @@ export async function openFirstRun({ auto = false, cssOnly = false } = {}) {
         saveSettings();
         try { panel?.refreshPanels?.(); } catch { /* 설정 창이 없음 */ }
     };
-    const say = (text, kind = 'success') => { try { globalThis.toastr?.[kind]?.(text, 'Blue Lemonade', { timeOut: 7000 }); } catch { /* 알림 없음 */ } };
+    const say = (text, kind = 'success') => { try { globalThis.toastr?.[kind]?.(text, '소다팝', { timeOut: 7000 }); } catch { /* 알림 없음 */ } };
     // 「확장만」은 새로고침해야 바뀐다 — 설정 창의 「저장하고 새로고침」과 같은 길 (저장을 확인한 뒤 새로고침)
     const saveAndReload = async () => {
         try {
@@ -190,9 +190,9 @@ export async function openFirstRun({ auto = false, cssOnly = false } = {}) {
         const list = items.length ? `<ul class="bl-fr-css-list">${items.map(x => `<li><b>${esc(x.label)}</b><small>${esc(x.detail)}</small></li>`).join('')}</ul>` : '';
         const choice = (id, title, note, primary = false) => `<button type="button" class="bl-fr-choice${primary ? ' is-primary' : ''}" data-fr-css="${id}"><b>${title}</b><span>${note}</span></button>`;
         return `<div class="bl-fr-css">
-            <p class="bl-fr-css-lead">다른 테마 CSS ${report.on}개가 켜져 있어요. 블루레몬에이드 테마와 같이 켜면 글자가 깨지거나 겹쳐요.</p>${list}
+            <p class="bl-fr-css-lead">다른 테마 CSS ${report.on}개가 켜져 있어요. 소다팝 테마와 같이 켜면 글자가 깨지거나 겹쳐요.</p>${list}
             <div class="bl-fr-css-choices">
-                ${choice('theme', '블루레몬에이드 테마로 쓰기', '다른 CSS 를 끄고 「테마 + 확장」으로 써요. 끈 CSS 는 지우지 않아요 — 설정 창 채팅 › 기타 › 다른 CSS 에서 되돌릴 수 있어요.', true)}
+                ${choice('theme', '소다팝 테마로 쓰기', '다른 CSS 를 끄고 「테마 + 확장」으로 써요. 끈 CSS 는 지우지 않아요 — 설정 창 채팅 › 기타 › 다른 CSS 에서 되돌릴 수 있어요.', true)}
                 ${choice('other', '쓰던 테마 유지', 'CSS 는 그대로 두고 「확장만」으로 저장한 뒤 새로고침해요. 번역 같은 내장 확장만 써요.')}
                 ${cssOnly ? choice('leave', '그대로 두기', '지금처럼 둬요. 이 CSS 묶음은 다시 묻지 않아요 — 글자가 깨지면 설정 창 채팅 › 기타 › 다른 CSS 에서 고칠 수 있어요.') : ''}
             </div></div>`;
@@ -232,10 +232,10 @@ export async function openFirstRun({ auto = false, cssOnly = false } = {}) {
     const modeStep = st => {
         const choice = (id, title, note, pressed) => `<button type="button" class="bl-fr-choice${pressed ? ' is-primary' : ''}" data-fr-use="${id}" aria-pressed="${pressed}"><b>${title}</b><span>${note}</span></button>`;
         const zero = usageMode(st) === 'zero';
-        return `<div class="bl-fr-css"><p class="bl-fr-css-lead">기기가 느리면 모양만 쓰는 「블루레몬에이드 제로」가 가벼워요. 나중에 설정 창 테마 › 기타 설정 › 사용 모드에서 바꿀 수 있어요.</p>
+        return `<div class="bl-fr-css"><p class="bl-fr-css-lead">기기가 느리면 모양만 쓰는 「소다팝 제로」가 가벼워요. 나중에 설정 창 테마 › 기타 설정 › 사용 모드에서 바꿀 수 있어요.</p>
             <div class="bl-fr-css-choices">
                 ${choice('both', '다 쓰기', '모양과 로그 복사 · 대사만 보기 같은 내장 도구를 모두 써요. 번역 같은 확장은 설정 창에서 켜요.', !zero)}
-                ${choice('zero', '블루레몬에이드 제로 — 빠르게', '색 · 글꼴 · 말풍선 같은 모양만 켜요. 내장 도구와 확장은 불러오지 않아요. 저장하고 새로고침해요.', zero)}
+                ${choice('zero', '소다팝 제로 — 빠르게', '색 · 글꼴 · 말풍선 같은 모양만 켜요. 내장 도구와 확장은 불러오지 않아요. 저장하고 새로고침해요.', zero)}
             </div></div>`;
     };
     const render = (focus = false) => {
@@ -271,7 +271,7 @@ export async function openFirstRun({ auto = false, cssOnly = false } = {}) {
         for (const el of body.querySelectorAll('.bl-fr-choice')) el.disabled = true;
         if (which === 'theme') {
             decide(st => chooseCssKeepTheme(st, cssFingerprint));
-            say('다른 CSS 를 끄고 블루레몬에이드 테마로 써요. 되돌리려면 설정 창 채팅 › 기타 › 다른 CSS 에서 「커스텀 CSS 끄기」를 끄면 돼요.');
+            say('다른 CSS 를 끄고 소다팝 테마로 써요. 되돌리려면 설정 창 채팅 › 기타 › 다른 CSS 에서 「커스텀 CSS 끄기」를 끄면 돼요.');
             if (step === steps.length - 1) return dialog.close();
             step++; return render(true);
         }
@@ -290,7 +290,7 @@ export async function openFirstRun({ auto = false, cssOnly = false } = {}) {
         if (!el || !dialog.contains(el)) return;
         const { fr, frPalette, frMode, frFont, frReading, frCss, frUse, frDevice } = el.dataset;
         if (frCss) { void answerCss(frCss); return; }
-        if (frUse === 'zero') { decide(chooseZero); say('블루레몬에이드 제로로 저장했어요. 새로고침할게요.', 'info'); dialog.close(); void saveAndReload(); return; }
+        if (frUse === 'zero') { decide(chooseZero); say('소다팝 제로로 저장했어요. 새로고침할게요.', 'info'); dialog.close(); void saveAndReload(); return; }
         if (frUse === 'both') { if (usageMode(getSettings()) === 'zero') { decide(st => { st.usageMode = 'both'; }); dialog.close(); void saveAndReload(); return; } return dialog.close(); }
         if (fr === 'skip') return dialog.close();
         if (fr === 'back') { step = Math.max(0, step - 1); return render(true); }

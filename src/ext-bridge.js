@@ -95,7 +95,7 @@ export function createBridge({ host = () => globalThis.SillyTavern, stack = capt
     const warn = message => {
         if (now() - state.toastAt < 60000) return;
         state.toastAt = now();
-        try { (toast || ((text, title) => globalThis.toastr?.warning?.(text, title)))(message, 'Blue Lemonade'); } catch { /* 알림만 */ }
+        try { (toast || ((text, title) => globalThis.toastr?.warning?.(text, title)))(message, '소다팝'); } catch { /* 알림만 */ }
     };
 
     /** 그 폴더가 이어 주는 확장인가 — 실리태번이 읽은 설치 정보(manifest)로 한 번만 가려요 */
@@ -173,14 +173,14 @@ export function createBridge({ host = () => globalThis.SillyTavern, stack = capt
         catch (error) {
             if (error?.stopped) { record(false, '멈춤'); throw error; }
             // 기다리다 끊음 · 524: 서버가 아직 처리 중일 수 있어요 — 메인으로 다시 보내면 두 번 청구될 수 있어 여기서 끝내요
-            if (error?.billed || Core.billedMaybe(reasonOf(error))) { record(false, reasonOf(error)); throw new Error(`블루레몬에이드 직접 연결(${label}): ${reasonOf(error)} 두 번 청구되지 않게 메인 연결로 다시 보내지 않았어요.`); }
+            if (error?.billed || Core.billedMaybe(reasonOf(error))) { record(false, reasonOf(error)); throw new Error(`소다팝 직접 연결(${label}): ${reasonOf(error)} 두 번 청구되지 않게 메인 연결로 다시 보내지 않았어요.`); }
             failure = error;
         }
         if (text.trim()) { record(true); return text; }
         const note = failure ? reasonOf(failure) : '빈 답';
         record(false, note);
         // 그 밖의 실패 · 빈 답: 그 확장의 「실패하면 메인 연결로 다시 보내기」 설정을 그대로 따라요
-        if (target(c).aiFallbackMain === false) throw new Error(failure ? `블루레몬에이드 직접 연결(${label}) 요청 실패: ${note}` : `블루레몬에이드 직접 연결(${label})이 빈 답을 보냈어요.`);
+        if (target(c).aiFallbackMain === false) throw new Error(failure ? `소다팝 직접 연결(${label}) 요청 실패: ${note}` : `소다팝 직접 연결(${label})이 빈 답을 보냈어요.`);
         if (failure) warn(`${Core.TARGET.name}: 고른 모델(${label})로 보내지 못해 메인 연결로 보냈어요. ${note}`);
         return original.apply(self, next);
     }

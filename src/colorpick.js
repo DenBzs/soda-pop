@@ -514,7 +514,7 @@ export function openColorPick({ anchor, value, alpha = false, onInput, onClose }
             // HEIC 는 변환기를 받아 푸느라 몇 초 걸림 — 그동안 알림 한 줄
             picture = await loadPicture(file, (kind) => { heif = true; slowNotice(kind); });
         } catch (error) {
-            console.warn('[블루 레몬에이드] 이미지를 못 읽음', error);
+            console.warn('[소다팝] 이미지를 못 읽음', error);
             window.toastr?.warning?.(heif ? '이미지를 읽지 못했어요 — 인터넷 연결을 확인해 주세요' : '이미지를 읽지 못했어요');
             return;
         } finally {

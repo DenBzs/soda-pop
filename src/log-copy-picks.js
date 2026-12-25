@@ -5,7 +5,7 @@
 //   자료(log-copy-picks.gen.js · 압축)는 로그 복사 창을 열 때만 받아요(시작 그래프 밖). 풀 수 없는 브라우저(DecompressionStream 없음)는 추천 줄 없이 예전 그대로예요.
 import { PICKS_Z, PICKS_GROUPS } from './log-copy-picks.gen.js';
 
-export const PICK_CATEGORY = Object.freeze({ id: 'pick', label: '블루레몬 추천' });
+export const PICK_CATEGORY = Object.freeze({ id: 'pick', label: '소다팝 추천' });
 export { PICKS_GROUPS };
 
 async function unpack(z) {

@@ -2621,7 +2621,7 @@ export async function mountPanel(container) {
     container.insertAdjacentHTML('beforeend', settingsHtml());
     bindUi(); renderPanel();
     const credit = document.createElement('p'); credit.className = 'rpk-credit';
-    credit.innerHTML = '원작 <a href="https://github.com/Penterson/st-regex-perf" target="_blank" rel="noopener noreferrer">Regex Perf Kit · Penterson</a>의 MIT 코드를 블루레몬에 맞게 연결했어요.';
+    credit.innerHTML = '원작 <a href="https://github.com/Penterson/st-regex-perf" target="_blank" rel="noopener noreferrer">Regex Perf Kit · Penterson</a>의 MIT 코드를 소다팝에 맞게 연결했어요.';
     document.getElementById('regex_perf_kit').append(credit);
 }
 export function regexPerfState() { return { enabled: runtimeEnabled, patched, wrapperWarning, persistAvailable, report: buildReportData() }; }

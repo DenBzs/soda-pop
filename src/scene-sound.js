@@ -173,7 +173,7 @@ const missingTold = new Set();
 export function missingFile(url, text) {
     if (!url || missingTold.has(url)) return;
     missingTold.add(url);
-    try { globalThis.toastr?.warning?.(text, 'Blue Lemonade'); } catch { /* 알림 없이 */ }
+    try { globalThis.toastr?.warning?.(text, '소다팝'); } catch { /* 알림 없이 */ }
 }
 
 // ───────── 고르기 · 틀기 ─────────

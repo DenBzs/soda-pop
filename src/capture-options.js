@@ -126,16 +126,16 @@ function bindCapturePresets(root,cfg,apply){
     const redraw=()=>{const mine=select.querySelector('optgroup[label="내 프리셋"]');const html=list().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if(mine)mine.innerHTML=html;else if(html)select.insertAdjacentHTML('beforeend',`<optgroup label="내 프리셋">${html}</optgroup>`);};
     select.onchange=()=>{const values=BUILTIN_PRESETS[select.value]||list().find(p=>p.id===select.value)?.values;if(values)apply(values);};
     root.querySelector('[data-capture-preset-save]').onclick=()=>{
-        if(list().length>=12){globalThis.toastr?.info('프리셋은 12개까지 저장돼요.','Blue Lemonade');return;}
+        if(list().length>=12){globalThis.toastr?.info('프리셋은 12개까지 저장돼요.','소다팝');return;}
         const name=(globalThis.prompt?.('프리셋 이름',`내 프리셋 ${list().length+1}`)||'').trim().slice(0,30);if(!name)return;
         const id=`p${Date.now().toString(36)}`;list().push({id,name,values:Object.fromEntries(PRESET_KEYS.filter(k=>cfg[k]!==undefined).map(k=>[k,cfg[k]]))});
         saveSettings();redraw();select.value=id;
     };
     // 7.0.2 내 프리셋 지우기는 묻고(붉은 단추) ↶ 로 되돌릴 수 있게 (ask.js)
-    root.querySelector('[data-capture-preset-delete]').onclick=async()=>{const i=list().findIndex(p=>p.id===select.value);if(i<0){globalThis.toastr?.info('내 프리셋을 먼저 골라 주세요. 기본 프리셋은 지울 수 없어요.','Blue Lemonade');return;}
+    root.querySelector('[data-capture-preset-delete]').onclick=async()=>{const i=list().findIndex(p=>p.id===select.value);if(i<0){globalThis.toastr?.info('내 프리셋을 먼저 골라 주세요. 기본 프리셋은 지울 수 없어요.','소다팝');return;}
         const gone=list()[i];if(!await ask(`캡처 프리셋 「${gone.name}」을 지울까요?`,{ok:'지우기',danger:true}))return;
         const at=list().indexOf(gone);if(at<0)return;list().splice(at,1);saveSettings();redraw();select.value='';
-        attachUndo(globalThis.toastr?.info?.(`「${gone.name}」을 지웠어요.`,'Blue Lemonade'),()=>{if(!list().some(p=>p.id===gone.id))list().splice(Math.min(at,list().length),0,gone);saveSettings();redraw();select.value=gone.id;});};
+        attachUndo(globalThis.toastr?.info?.(`「${gone.name}」을 지웠어요.`,'소다팝'),()=>{if(!list().some(p=>p.id===gone.id))list().splice(Math.min(at,list().length),0,gone);saveSettings();redraw();select.value=gone.id;});};
 }
 export function captureOptionsSnapshot() {
     const s=getSettings(),cfg=s.captureTools;

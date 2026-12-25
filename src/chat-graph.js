@@ -245,7 +245,7 @@ export function createChatGraph(popup, showList) {
             if (!live()) return;
             empty.hidden = false; empty.textContent = '채팅 연결을 불러오지 못했어요. 새로고침하거나 목록으로 돌아가 주세요.';
             status.textContent = '불러오기 실패';
-            console.warn('[블루 레몬에이드] 분기 지도', error);
+            console.warn('[소다팝] 분기 지도', error);
         } finally { if (token === revision) root.removeAttribute('aria-busy'); }
     }
     async function openSelected() {
@@ -258,7 +258,7 @@ export function createChatGraph(popup, showList) {
             if (ownerFromContext(context())?.key !== target.key) return;
             if (target.groupId) await ctx.openGroupChat(target.groupId, id); else await ctx.openCharacterChat(id);
             document.getElementById('select_chat_cross')?.click();
-        } catch (error) { globalThis.toastr?.error('채팅을 열지 못했어요. 목록에서 다시 시도해 주세요.'); console.warn('[블루 레몬에이드] 분기 채팅 열기', error); }
+        } catch (error) { globalThis.toastr?.error('채팅을 열지 못했어요. 목록에서 다시 시도해 주세요.'); console.warn('[소다팝] 분기 채팅 열기', error); }
         finally { opening = false; select(selected); }
     }
     root.addEventListener('click', event => {

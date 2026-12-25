@@ -78,7 +78,7 @@ body.salty .ss-scope .ss-ib.on { background: var(--bl-ui-pick-face); color: var(
 /* 빨간 배지 위 글자: 삭제색 위 글자색(밤에는 흰 글자가 안 읽혀요) */
 /* 숫자 동그라미 · 점: 한 크기 · 한 색 · 한 자리 규칙(11-13 사용자 「동그라미 크기가 서로 달라요 · 색이 낯설어요」) —
    지름 16 · 글자 10.5 · 굵기 650 · 단추의 오른쪽 위 모서리에서 4 밖(가장자리 손잡이는 화면 끝이라 왼쪽 위 · 둥근 뜬 단추는 2). 숫자 없는 점은 지름 8.
-   색은 테마의 레몬 노랑(--salty-lemon — 낮 · 밤 둘 다 노랑인 상표 레몬 · 밤 판의 강조색 --bl-pop 과 같은 색) · 사용자 「빨강 말고 블루레몬에서 정한 색 · 알림은 노랑」.
+   색은 테마의 레몬 노랑(--salty-lemon — 낮 · 밤 둘 다 노랑인 상표 레몬 · 밤 판의 강조색 --bl-pop 과 같은 색) · 사용자 「빨강 말고 소다팝에서 정한 색 · 알림은 노랑」.
    밤 판: 밝은 레몬(--salty-lemon · 밤 강조색과 같은 색) + 어두운 바탕색 글자(대비 13.4). 낮 판: 같은 맑은 레몬 면(--bl-lemon-bright · 테마에 낮 판 밝은 레몬 토큰이 없어 대체값을 적어요) + 본문색 글자(대비 10.6) +
    흰 바탕에 묻히지 않게 한 톤 진한 노랑의 가는 테두리(--salty-lemon = 낮 판 상표 레몬). 낮 판의 --bl-pop 은 파랑이라 안 써요(사용자 「나이트는 예쁜데 라이트는 왜 저래」 — 앞 꼴은 겨자색 면이었어요).
    숫자 동그라미와 점에만 걸어요 — 게이지 · 수치의 빨강(--ss-neg)은 그대로예요. 그 확장이 아이콘 요소(i)로 그려서 아이콘 크기 규칙에 끌려 크기가 달라졌어요 */
@@ -139,7 +139,7 @@ body.salty #ss-hud .ss-hud-t small { font-size: var(--bl-ts-micro, 11.5px); }
 /* @mb palette */
 /* 1.5.1 타일 판(.ss-tb · 띠 · 옆 미니창)의 무늬 걷기(11-15 사용자 「체크무늬 … 블루레몬 테마 따라가는 색깔로」):
    그 확장 2.7.21 은 판 바깥 틀에 기본 무늬(노란 격자 · 꽃)나 고른 배경 · 테 색을 인라인 변수(--h-bg · --h-bd · --h-img)로 칠하고, 칸은 반투명 흰 면 · 짙은 잉크로 바꿔요.
-   블루레몬 아래에서는 판 = 테마 면 · 테 = 테마 구분선 · 칸 = 테마 단추 면 · 글자 = 테마 글자색으로 — 배경 그림은 없어요. 칸마다 고른 색(인라인 --t-bg)도 같은 면으로 덮어요.
+   소다팝 아래에서는 판 = 테마 면 · 테 = 테마 구분선 · 칸 = 테마 단추 면 · 글자 = 테마 글자색으로 — 배경 그림은 없어요. 칸마다 고른 색(인라인 --t-bg)도 같은 면으로 덮어요.
    게이지 · 수치의 뜻 색, 사용자가 붙인 스티커는 그대로예요. 무늬가 좋으면 「원작 그대로 보기」에서 원작 꾸미기가 그대로 나와요.
    (1.4.9 ~ 1.5.0 의 「무늬는 살리고 밤 판 대비만 맞추기」 규칙 두 덩이는 무늬가 없어져 걷었어요) */
 body.salty:not([data-bl-ext-raw]) :is(#ss-hud.ss-hud, #ss-side .ss-side-mini).ss-tbhost { background: var(--salty-surface) !important; background-image: none !important; border-color: var(--salty-line) !important; }
@@ -346,7 +346,7 @@ body.salty .ss-scope.ss-tw [data-creset] { margin-top: var(--bl-s2, 8px); backgr
 body.salty dialog.ss-dlg .popup-content > :is(.ss-root, .ss-panel > .ss-root) { background: transparent; }
 /* @mb palette */
 /* 색 판 고르기: 테마가 켜져 있는 동안은 팔레트가 색을 정해요 — 그 자리에서 알려요 */
-body.salty .ss-scope .ss-swatches::after { content: '지금은 블루레몬에이드의 낮 · 밤 색을 따라가서 여기서 색을 고를 수 없어요. 색 판 · 색 직접 고르기는 블루레몬에이드를 끄면 이 자리에 다시 나와요.'; grid-column: 1 / -1; font-size: var(--bl-ts-meta, 13px); color: var(--salty-muted); line-height: 1.45; }
+body.salty .ss-scope .ss-swatches::after { content: '지금은 소다팝의 낮 · 밤 색을 따라가서 여기서 색을 고를 수 없어요. 색 판 · 색 직접 고르기는 소다팝을 끄면 이 자리에 다시 나와요.'; grid-column: 1 / -1; font-size: var(--bl-ts-meta, 13px); color: var(--salty-muted); line-height: 1.45; }
 
 /* @mb drawer */
 /* ---------- 설정 서랍(확장 탭 안) ---------- */
@@ -445,7 +445,7 @@ body.salty .ss-scope :is(.ss-paper, .ss-letter) textarea { background-color: tra
 
 /* @mb font */
 /* ====================== 전면 재설계(2026-11-13) ======================
-   사용자: 「안에 구석구석 다 손봐야지」 · 「UI UX 진짜 다 뜯어고쳐라」 — 그 확장 화면을 블루레몬 부품 표(css/88-ui-parts.css)의 값으로 맞춰요.
+   사용자: 「안에 구석구석 다 손봐야지」 · 「UI UX 진짜 다 뜯어고쳐라」 — 그 확장 화면을 소다팝 부품 표(css/88-ui-parts.css)의 값으로 맞춰요.
    · 굵기는 400 · 650 둘 · 모서리 8(누르는 것) · 12(면) · 간격 4 · 8 · 12 · 16 · 24 · 32 · 고른 것 = 옅은 면 + 색 글자
    · 꽉 찬 강조색 면 · 박힌 색 · 장식 그라데이션은 팔레트의 옅은 면 · 글자색으로(새 색 없음)
    · 그 확장의 선택자보다 body.salty 만큼 높은 특이도로만 이겨요(시트 차례에 기대지 않아요) */
@@ -711,7 +711,7 @@ body.salty .ss-msgcard .ss-mchip[data-bl-cut] { opacity: 0.5; text-decoration: l
 
 /* @mb layout */
 /* ---------- 꾸미기 창 ----------
-   색 판 · 색 직접 고르기는 블루레몬에이드가 켜져 있는 동안 아무것도 바꾸지 않아요(팔레트가 색을 정해요) — 눌러도 안 바뀌는 큰 색 면을 늘어놓지 않고 그 자리에 한 줄로 알려요(테마를 끄면 그대로 보여요).
+   색 판 · 색 직접 고르기는 소다팝이 켜져 있는 동안 아무것도 바꾸지 않아요(팔레트가 색을 정해요) — 눌러도 안 바뀌는 큰 색 면을 늘어놓지 않고 그 자리에 한 줄로 알려요(테마를 끄면 그대로 보여요).
    켬끔 줄은 같은 폭 칸으로 줄을 맞춰요 */
 body.salty .ss-scope.ss-tw .ss-swatches { display: block; }
 body.salty .ss-scope.ss-tw .ss-swatches > .ss-swatch { display: none; }
@@ -1413,7 +1413,7 @@ body.salty:not([data-bl-ext-raw]) .ss-scope [data-w="diff"] > button[data-v="har
 /* @mb next */
 /* ====================== 그 확장 2.8 준비 갈래 대비(2026-11-16 · next/v2.8 `4457edc` 화면 — 아직 내놓지 않은 판) ======================
    2.8 은 「같은 모양」(기본 켬)이 띠 · 옆 미니창 · 상태창 · 전체화면에 제 색 한 벌(흰 종이 · 짙은 글자 · 분홍 강조)을 !important 로 걸어요.
-   블루레몬 아래에서는 타일 판 무늬와 같은 원칙으로 — 그 한 벌의 재료 색을 테마 팔레트로 바꿔 줘요(낮 · 밤 · 에이드 모두 따라가요). 배치 · 모양(창 · 탭 · 모서리)은 그 확장 것 그대로예요.
+   소다팝 아래에서는 타일 판 무늬와 같은 원칙으로 — 그 한 벌의 재료 색을 테마 팔레트로 바꿔 줘요(낮 · 밤 · 에이드 모두 따라가요). 배치 · 모양(창 · 탭 · 모서리)은 그 확장 것 그대로예요.
    그 확장의 색이 좋으면 「원작 그대로 보기」에서 그대로 나와요. 2.7.x 에는 이 이름들이 없어 아무 일도 없어요. */
 body.salty:not([data-bl-ext-raw]) :is(.ss-root.ss-hompy, .ss-root.ss-rt, .ss-hp-pick, dialog.ss-dlg, #ss-hud, #ss-side .ss-side-mini, .ss-float) {
   --hp-paper: var(--salty-surface); --hp-soft: var(--salty-surface-shade, var(--salty-shade)); --hp-strip: var(--salty-shade-2); --hp-bgc: var(--salty-bg, var(--salty-surface));

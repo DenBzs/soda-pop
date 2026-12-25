@@ -7,7 +7,7 @@
     --bwr-well: color-mix(in srgb, var(--bwr-text) 11%, transparent);
     --bwr-track: color-mix(in srgb, var(--bwr-text) 28%, transparent);
     --bwr-accent-soft: color-mix(in srgb, var(--bwr-accent) 18%, transparent);
-    --bwr-accent-ink: var(--salty-accent-ink, var(--bwr-accent)); /* 옅은 포인트 면 위 글자 — 블루 레몬에이드 밝은 테마면 진한 잉크 */
+    --bwr-accent-ink: var(--salty-accent-ink, var(--bwr-accent)); /* 옅은 포인트 면 위 글자 — 소다팝 밝은 테마면 진한 잉크 */
     --bwr-danger: #e5484d;
     /* Compared with index.js after load: a mismatch may be a packaging, cache, or installation issue. */
     --bwr-css-version: "2.2.3";

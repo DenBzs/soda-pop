@@ -64,7 +64,7 @@ function readOtherBook(raw) {
 
 export function readBook(raw) {
     if (object(raw) && raw.format === OTHER_BOOK_FORMAT && raw.version === 1) return readOtherBook(raw);
-    if (!object(raw) || raw.kind !== BOOK_KIND || raw.version !== 1 || !Array.isArray(raw.terms) || !Array.isArray(raw.styles)) throw Error('블루레몬 용어·말투 파일이 아니에요.');
+    if (!object(raw) || raw.kind !== BOOK_KIND || raw.version !== 1 || !Array.isArray(raw.terms) || !Array.isArray(raw.styles)) throw Error('소다팝 용어·말투 파일이 아니에요.');
     if (raw.terms.length > 1000 || raw.styles.length > 200) throw Error('파일의 항목이 너무 많아요. 용어 1,000개·말투 200개 이하로 나눠 주세요.');
     // Validate every item before returning any data to the caller.
     const terms = raw.terms.map(term), styles = raw.styles.map(style);

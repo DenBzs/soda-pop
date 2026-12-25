@@ -191,7 +191,7 @@ export function pickT(meta, at) {
     while (meta.adjust.some(a => a.t === t)) t -= 0.001;
     return t;
 }
-const label = (i, name) => `본문 고침 #${i}: ${String(name).slice(0, 24)} 뺌 (블루레몬)`;
+const label = (i, name) => `본문 고침 #${i}: ${String(name).slice(0, 24)} 뺌 (소다팝)`;
 
 /**
  * 답 하나(번호 i)의 상태에 맞게 묶인 기록을 맞춰요 — 인물마다 기록 하나(bl_sub.k = 'edit' · who = 이름열쇠 · an = 그 답 · 그 스와이프).
@@ -254,7 +254,7 @@ export function markChips(mesEl, forms) {
         if (chip.classList?.contains('edit') || chip.classList?.contains('pip')) continue;
         const text = String(chip.textContent || '').trim();
         const hit = forms.length > 0 && /[+\-−]\s*\d/.test(text) && forms.some(f => mentions(text, f));
-        if (hit) { if (!chip.hasAttribute(CUT_ATTR)) { chip.setAttribute(CUT_ATTR, ''); chip.setAttribute('title', '본문을 고쳐 이 인물이 더는 안 나와서 뺀 변화예요(블루레몬) · 이름이 본문에 돌아오면 되살아나요'); } n++; }
+        if (hit) { if (!chip.hasAttribute(CUT_ATTR)) { chip.setAttribute(CUT_ATTR, ''); chip.setAttribute('title', '본문을 고쳐 이 인물이 더는 안 나와서 뺀 변화예요(소다팝) · 이름이 본문에 돌아오면 되살아나요'); } n++; }
         else if (chip.hasAttribute?.(CUT_ATTR)) { chip.removeAttribute(CUT_ATTR); chip.removeAttribute('title'); }
     }
     return n;

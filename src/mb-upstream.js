@@ -29,7 +29,7 @@ export const UP = {
     helpers: { key: 'popX', on: () => true, since: '2.9.1', always: true, label: '설정 찾기(서랍 맨 위) · 맨 위로 단추', css: true },
     grid: { key: 'popX', on: () => true, since: '2.9.1', always: true, label: '이름표 → 값 두 열(짝 칸)', css: true },
     trend: { key: 'popX', on: () => true, since: '2.9.1', always: true, label: '변화 그래프 사람 색 · 가까운 색 점선 · 범례 강조', css: true },   // 테마가 다시 그리던 판은 원작 새 그래프(선을 g 안에 · hsl 색)를 못 읽어 선이 빠졌어요 — 원작 그래프에 맡겨요
-    blur: { key: 'blurFx', on: v => v !== false, since: '2.9.1', tab: '데이터 · 화면', label: '옆 서랍 · 알림 뒤 흐림 효과', part: '창 안 굴림 가장자리 흐림 끄기 · 면 색은 블루레몬이 계속해요' },
+    blur: { key: 'blurFx', on: v => v !== false, since: '2.9.1', tab: '데이터 · 화면', label: '옆 서랍 · 알림 뒤 흐림 효과', part: '창 안 굴림 가장자리 흐림 끄기 · 면 색은 소다팝이 계속해요' },
 };
 /** 원작에 맡겨 맞춤 시트 묶음을 끄는 열쇠(지금 그 확장이 그 기능을 가진 것만) — offAttrValue(src/mb-switch.js)가 끔 표식에 더해요 */
 export function upCssKeys(c = ctx(), doc = globalThis.document) {

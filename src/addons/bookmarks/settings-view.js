@@ -116,7 +116,7 @@ export function renderSettingsPage(page, viewingChat, onBack) {
             <section class="cg-section">
                 <h3 class="cg-section-title"><i class="fa-solid fa-droplet"></i>색상</h3>
                 <div class="cg-setting cg-setting-desc">
-                    <div class="cg-setting-text"><b>블루 레몬에이드 따라가기</b><small>테마와 색을 지금 에이드에 맞춰요. 테마를 끄면 직접 고른 색을 써요.</small></div>
+                    <div class="cg-setting-text"><b>소다팝 따라가기</b><small>테마와 색을 지금 에이드에 맞춰요. 테마를 끄면 직접 고른 색을 써요.</small></div>
                     <button type="button" class="cg-switch" role="switch" data-setting="followTheme" aria-checked="${store.followTheme}"><span></span></button>
                 </div>
                 <div class="cg-color-manual" data-manual ${store.followTheme ? 'hidden' : ''}>

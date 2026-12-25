@@ -55,7 +55,7 @@ export function openBookTransfer() {
     }
     function download(){
         assertBookJob(job);const chosen=selection(),book=makeBook(chosen.terms,chosen.styles),url=URL.createObjectURL(new Blob([JSON.stringify(book,null,2)],{type:'application/json'}));
-        const anchor=document.createElement('a');anchor.href=url;anchor.download='블루레몬-용어-말투.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('선택한 항목을 파일로 내보냈어요.');
+        const anchor=document.createElement('a');anchor.href=url;anchor.download='소다팝-용어-말투.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('선택한 항목을 파일로 내보냈어요.');
     }
     dialog.addEventListener('click',async event=>{
         const button=event.target.closest('button');if(!button||button.disabled)return;

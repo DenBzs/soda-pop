@@ -15,7 +15,7 @@ function versions(embedded = []) {
     const manifestOf = name => { try { return EXT.getExtensionManifest?.(name) || null; } catch { return null; } };
     const rows = [];
     const themeName = `third-party/${THEME}`, tm = manifestOf(themeName);
-    rows.push({ folder: THEME, label: tm?.display_name || '블루 레몬에이드', version: tm?.version || '?', enabled: !disabled.has(themeName) });
+    rows.push({ folder: THEME, label: tm?.display_name || '소다팝', version: tm?.version || '?', enabled: !disabled.has(themeName) });
     for (const x of embedded) if (x && x.id) rows.push({ folder: `${x.id} · 테마 안`, label: x.label || x.id, version: x.version || '?', enabled: !!flags[x.id] });
     const names = Array.isArray(EXT.extensionNames) ? EXT.extensionNames : [];
     for (const name of names.filter(n => typeof n === 'string' && n.startsWith('third-party/') && n !== themeName).sort()) {
@@ -51,9 +51,9 @@ function render(panel, usage = null, req = null) {
     panel.body.innerHTML = `<section class="bls-card" aria-label="확장 판"><h3>확장 판</h3><ul class="bls-list">${v.map(x => `<li><div class="bls-item-main"><span>${esc(x.label)}</span><small>${esc(x.folder)}</small></div><span class="bls-num">${x.version ? esc(x.version) : '없음'}${x.enabled === false ? ' · 꺼짐' : ''}</span></li>`).join('')}</ul></section>
       <section class="bls-card" aria-label="켜진 기능"><h3>켜진 기능</h3><ul class="bls-list">${f.map(x => `<li><div class="bls-item-main"><span>${esc(x.label)}</span><small>${esc(ownerLabel(x.owner))}</small></div><span class="bls-num">${esc(x.value)}</span></li>`).join('')}</ul><p class="bls-note">설정의 켜짐 · 꺼짐만 읽어요. 키 · 주소는 읽지 않아요.</p></section>
       <section class="bls-card" aria-label="답마다 요청 수"><h3>답마다 요청 수</h3>
-        ${req ? (req.length ? `<ul class="bls-list bls-recent">${req.map(r => `<li><span>${esc(r)}</span></li>`).join('')}</ul><p class="bls-note">최근 답부터 · 블루 레몬에이드 요청 기록</p>` : '<p class="bls-note">요청 기록에 아직 답이 없어요.</p>') : ''}
-        ${usage ? `<h3 class="bls-sub">오늘 사용량</h3><p class="bls-num bls-usage-head">${esc(usage.head)}</p>${usage.rows.length ? `<ul class="bls-list">${usage.rows.map(r => `<li><div class="bls-item-main"><span>${esc(r.label)}</span><small>${esc(r.value)}</small></div></li>`).join('')}</ul>` : ''}<p class="bls-note">사용량 장부(블루 레몬에이드) 오늘 기록 · 입력은 캐시 포함 전체, 출력은 생각 포함 전체 토큰 · 값은 가격표 어림 · ≈ 는 어림 토큰.</p>` : ''}
-        ${!req && !usage ? '<p class="bls-note">아직 세어 주는 창구가 없어요. 블루 레몬에이드 요청 기록 · 사용량 장부가 켜지면 여기 보여요.</p>' : ''}</section>
+        ${req ? (req.length ? `<ul class="bls-list bls-recent">${req.map(r => `<li><span>${esc(r)}</span></li>`).join('')}</ul><p class="bls-note">최근 답부터 · 소다팝 요청 기록</p>` : '<p class="bls-note">요청 기록에 아직 답이 없어요.</p>') : ''}
+        ${usage ? `<h3 class="bls-sub">오늘 사용량</h3><p class="bls-num bls-usage-head">${esc(usage.head)}</p>${usage.rows.length ? `<ul class="bls-list">${usage.rows.map(r => `<li><div class="bls-item-main"><span>${esc(r.label)}</span><small>${esc(r.value)}</small></div></li>`).join('')}</ul>` : ''}<p class="bls-note">사용량 장부(소다팝) 오늘 기록 · 입력은 캐시 포함 전체, 출력은 생각 포함 전체 토큰 · 값은 가격표 어림 · ≈ 는 어림 토큰.</p>` : ''}
+        ${!req && !usage ? '<p class="bls-note">아직 세어 주는 창구가 없어요. 소다팝 요청 기록 · 사용량 장부가 켜지면 여기 보여요.</p>' : ''}</section>
       <section class="bls-card" aria-label="최근 오류"><div class="bls-row bls-between"><h3>최근 오류 ${errors.length}${ring?.dropped ? ` (+${Number(ring.dropped).toLocaleString('ko-KR')} 지남)` : ''}</h3>${errors.length ? '<button type="button" class="bls-btn" data-act="clear">비우기</button>' : ''}</div>
         ${errors.length ? `<ol class="bls-list bls-errors">${errors.slice().reverse().map(e => `<li><div class="bls-item-main"><span>${esc(scrub(e.text, origin).split('\n')[0].slice(0, 160))}</span><small>${time(e.at)} · ${esc(e.kind)}${e.source ? ` · ${esc(e.source)}` : ''}</small></div></li>`).join('')}</ol>` : '<p class="bls-note">이 페이지를 연 뒤로 잡힌 오류가 없어요.</p>'}
         <p class="bls-note">페이지가 도는 동안 메모리에만 30개까지 — 어디로도 보내지 않아요.</p></section>

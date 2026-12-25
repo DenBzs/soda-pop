@@ -166,7 +166,7 @@ export function setView(root, raw) {
     remember(root, 'view', now);
     root.ownerDocument?.body?.toggleAttribute?.('data-bl-ext-raw', !!raw);   // 채팅방의 고양이 아이콘(띠 카드 · 뜬 단추 · 가장자리 손잡이)도 같은 스위치를 따라가요 — 표식 하나뿐이에요
     // 처음 바꿀 때 한 번만 알려요(글이 없는 단추라 무엇이 바뀌었는지 한 줄로)
-    if (was && was !== now && recall(root, 'viewtip') !== '1') { remember(root, 'viewtip', '1'); try { globalThis.toastr?.info?.(raw ? '원작 화면으로 바꿨어요. 레몬 단추 › 「원작 그대로 보기」를 끄면 블루레몬 맞춤 화면으로 돌아와요.' : '블루레몬 맞춤 화면으로 바꿨어요.', '미트볼 상태창'); } catch { /* 알림 없이 */ } }
+    if (was && was !== now && recall(root, 'viewtip') !== '1') { remember(root, 'viewtip', '1'); try { globalThis.toastr?.info?.(raw ? '원작 화면으로 바꿨어요. 소다팝 단추 › 「원작 그대로 보기」를 끄면 소다팝 맞춤 화면으로 돌아와요.' : '소다팝 맞춤 화면으로 바꿨어요.', '미트볼 상태창'); } catch { /* 알림 없이 */ } }
 }
 export function dismissStart(root) { const box = root.querySelector('.bl-ext-start'); box?.setAttribute('hidden', ''); box?.setAttribute('data-bl-gone', ''); remember(root, 'start', '0'); }   // data-bl-gone: 미트볼 2.9.1 원작 「설정 찾기」를 비우면 칸들의 hidden 을 모두 떼서(filterSettings) 닫은 길잡이가 다시 떴어요 — 표식은 원작이 안 건드려요
 

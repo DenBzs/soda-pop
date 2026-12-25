@@ -325,7 +325,7 @@ function togglePin(el) {
     const pinned = el.classList.contains('bl-pinned') || current.includes(own) || current.includes(legacy);
     let next;
     if (pinned) next = current.filter(k => k !== own && k !== legacy);
-    else if (current.length >= PIN_LIMIT) { held = { el, at: Date.now() };   /* 못 꺼낼 때도 손을 뗄 때의 click 은 막아요 — 안 막으면 경고와 함께 그 단추(번역 · 지우기 …)가 눌렸어요 */ globalThis.toastr?.warning(`단추는 ${PIN_LIMIT}개까지 꺼내 둘 수 있어요.`, 'Blue Lemonade'); return; }
+    else if (current.length >= PIN_LIMIT) { held = { el, at: Date.now() };   /* 못 꺼낼 때도 손을 뗄 때의 click 은 막아요 — 안 막으면 경고와 함께 그 단추(번역 · 지우기 …)가 눌렸어요 */ globalThis.toastr?.warning(`단추는 ${PIN_LIMIT}개까지 꺼내 둘 수 있어요.`, '소다팝'); return; }
     else next = [...current, own];
     held = { el, at: Date.now() };
     try { navigator.vibrate?.(15); } catch { /* 진동이 없는 기기 */ }
@@ -333,5 +333,5 @@ function togglePin(el) {
     saveSettings();
     syncMesPins(next.length > 0, next, true);
     globalThis.Salty?.refreshPanels?.();
-    globalThis.toastr?.info(pinned ? '메뉴로 돌려놓았어요' : '이름 줄에 꺼냈어요 · 길게 누르면 되돌려요', 'Blue Lemonade', { timeOut: 2500 });
+    globalThis.toastr?.info(pinned ? '메뉴로 돌려놓았어요' : '이름 줄에 꺼냈어요 · 길게 누르면 되돌려요', '소다팝', { timeOut: 2500 });
 }

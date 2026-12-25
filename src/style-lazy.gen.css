@@ -1,4 +1,4 @@
-/* src/style-lazy.gen.css — 원래 모듈 순서 전체예요. 처음 사용하면 첫 시트를 끄고 이 시트를 켜요. 99꼬리는 원문 그대로 별도 제어해요 (build 26aa5e26cee1) */
+/* src/style-lazy.gen.css — 원래 모듈 순서 전체예요. 처음 사용하면 첫 시트를 끄고 이 시트를 켜요. 99꼬리는 원문 그대로 별도 제어해요 (build 5b3f479660a4) */
 :root{--bl-css-split:1;--bl-compat-supports:"not ((anchor-name: --bl-drawer) and (width: anchor-size(--bl-drawer width, 0px)))|not ((scrollbar-width: none) and (not (font: -apple-system-body)))|not (-webkit-mask-clip: text)|not (container-type: inline-size)|not (font-synthesis: style)|not (grid-template-rows: subgrid)|not (scrollbar-gutter: stable)|not selector(:has(a))";--bl-compat-media:"(max-width:360px)|screen and (max-width: 1000px) and (hover: hover)|screen and (max-width: 380px)";--bl-dem-style-key:"9649ddc0c88522ab"}
 /* css/00-base.css */
 :root{--bl-release:"2.0.4";}
@@ -3502,13 +3502,13 @@ body.salty #right-nav-panel:not(#salty-none) .scrollableInner:where(:not(.scroll
   padding-right: max(0px, calc(var(--bl-gutter, 14px) - var(--bl-sbw))) !important;
 }
 
-body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .fa-lemon:where(:not([data-bl-native-ext-colors],[data-bl-native-ext-colors]:not(*))) {
-color:var(--salty-lemon, var(--bl-fb-e9be00));
+body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .bl-soda-mark:where(:not([data-bl-native-ext-colors],[data-bl-native-ext-colors]:not(*))) {
+color:var(--salty-soda, var(--bl-fb-e9be00));
 }
-body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .fa-lemon {
+body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .bl-soda-mark {
 --bl-glyph-y:.06em;
 }
-body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .fa-lemon::before { display: inline-block; translate: 0 var(--bl-glyph-y, 0); scale: 1.15; }
+body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .bl-soda-mark::before { display: inline-block; translate: 0 var(--bl-glyph-y, 0); scale: 1.15; }
 body.salty #rm_extensions_block #salty-drawer > .inline-drawer-header > b > .bl-copyright > .bl-copyright-icon { translate: 0 .2px; }
 body.salty #rm_extensions_block :is(#extensions_settings, #extensions_settings2) .inline-drawer-header > b > i,
 body.salty #rm_extensions_block :is(#extensions_settings, #extensions_settings2) .inline-drawer-header > b > svg {
@@ -3598,10 +3598,10 @@ body.salty.salty-lemon-loader #loader.splash-screen .splash-logo {
   filter: none !important;
 }
 body.salty.salty-lemon-loader.salty-light #loader.splash-screen .splash-logo {
-  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23E9BE00' transform='translate(0 448) scale(1 -1)' d='M448 352Q447 379 429 397Q411 415 384 416Q374 416 365 413Q348 407 330 404Q311 400 294 404Q237 418 180 399Q124 379 80 336Q37 292 17 236Q-2 179 12 122Q16 105 12 86Q9 68 3 51Q0 42 0 32Q1 5 19 -13Q37 -31 64 -32Q74 -32 83 -29Q100 -23 118 -20Q137 -16 154 -20Q211 -34 268 -15Q324 5 368 48Q411 92 431 148Q450 205 436 262Q432 279 436 298Q439 316 445 333Q448 342 448 352ZM213 321Q171 308 139 277Q108 245 95 203Q90 190 76 193Q62 198 65 212Q80 262 117 299Q154 336 204 351Q218 354 223 340Q226 326 213 321Z'/%3E%3C/svg%3E");
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%233E9FE6' transform='translate(0 448) scale(1 -1)' d='M206 318L230 390Q236 410 257 412L330 416Q350 416 351 396Q351 376 332 375L268 371L250 318ZM64 318L384 318Q410 318 410 292Q410 266 384 266L64 266Q38 266 38 292Q38 318 64 318ZM62 242L386 242L358 10Q352 -32 310 -32L138 -32Q96 -32 90 10ZM196 148C196 163 183 176 168 176C153 176 140 163 140 148C140 133 153 120 168 120C183 120 196 133 196 148ZM300 92C300 113 283 130 262 130C241 130 224 113 224 92C224 71 241 54 262 54C283 54 300 71 300 92ZM200 34C200 45 191 54 180 54C169 54 160 45 160 34C160 23 169 14 180 14C191 14 200 23 200 34Z'/%3E%3C/svg%3E");
 }
 body.salty.salty-lemon-loader.salty-dark #loader.splash-screen .splash-logo {
-  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23FFE973' transform='translate(0 448) scale(1 -1)' d='M448 352Q447 379 429 397Q411 415 384 416Q374 416 365 413Q348 407 330 404Q311 400 294 404Q237 418 180 399Q124 379 80 336Q37 292 17 236Q-2 179 12 122Q16 105 12 86Q9 68 3 51Q0 42 0 32Q1 5 19 -13Q37 -31 64 -32Q74 -32 83 -29Q100 -23 118 -20Q137 -16 154 -20Q211 -34 268 -15Q324 5 368 48Q411 92 431 148Q450 205 436 262Q432 279 436 298Q439 316 445 333Q448 342 448 352ZM213 321Q171 308 139 277Q108 245 95 203Q90 190 76 193Q62 198 65 212Q80 262 117 299Q154 336 204 351Q218 354 223 340Q226 326 213 321Z'/%3E%3C/svg%3E");
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%238FD0FF' transform='translate(0 448) scale(1 -1)' d='M206 318L230 390Q236 410 257 412L330 416Q350 416 351 396Q351 376 332 375L268 371L250 318ZM64 318L384 318Q410 318 410 292Q410 266 384 266L64 266Q38 266 38 292Q38 318 64 318ZM62 242L386 242L358 10Q352 -32 310 -32L138 -32Q96 -32 90 10ZM196 148C196 163 183 176 168 176C153 176 140 163 140 148C140 133 153 120 168 120C183 120 196 133 196 148ZM300 92C300 113 283 130 262 130C241 130 224 113 224 92C224 71 241 54 262 54C283 54 300 71 300 92ZM200 34C200 45 191 54 180 54C169 54 160 45 160 34C160 23 169 14 180 14C191 14 200 23 200 34Z'/%3E%3C/svg%3E");
 }
 body.salty.salty-lemon-loader #loader.splash-screen .splash-message {
   order: 2;

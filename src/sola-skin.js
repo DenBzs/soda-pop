@@ -35,6 +35,6 @@ let controller = null;
 export function syncSolaSkin(on) {
     if (!controller && !on) return Promise.resolve(false);
     controller ||= createSolaSkinController(document, window, new URL('./sola-skin.css', import.meta.url).href,
-        text => globalThis.toastr?.warning?.(text, '블루레몬에이드'));
+        text => globalThis.toastr?.warning?.(text, '소다팝'));
     return controller.sync(on);
 }

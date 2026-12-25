@@ -29,11 +29,11 @@ const RAW = {
         label: '피치 에이드 · 나이트', mode: 'dark', bg: '#2B1F17', surface: '#372920', raised: '#48382E', text: '#EBE1DB', dialogue: '#FCF6F3', em: '#EBC4AC', strong: '#FBCBA7', muted: '#CEB9AB', faint: '#AD9585', danger: '#FF6F62', accent: '#FFCEA9', pop: '#FFCEA9', brand: '#FFCEA9', marker: 'rgba(255, 182, 130, 0.32)', gold: 'rgba(244, 187, 144, 0)', line: 'rgba(224, 200, 184, 0.08)', shadow: 'rgba(0, 0, 0, 0.6)',
     },
     lemon: {
-        label: '레몬 블루에이드 · 화이트', mode: 'light', bg: '#F9FCFF', surface: '#FDFEFF', raised: '#E5F1FF', text: '#222D3A', dialogue: '#141E2A', em: '#336FA6', strong: '#2264A5', muted: '#5A6F87', faint: '#75889F', danger: '#E23B2E', accent: '#2477D3', pop: '#F6E77A', marker: 'rgba(255, 232, 83, 0.43)', gold: 'rgba(20, 165, 255, 0.30)', line: 'rgba(31, 50, 71, 0.07)', shadow: 'rgba(35, 62, 92, 0.12)',
+        label: '레몬 소다 · 화이트', mode: 'light', bg: '#F9FCFF', surface: '#FDFEFF', raised: '#E5F1FF', text: '#222D3A', dialogue: '#141E2A', em: '#336FA6', strong: '#2264A5', muted: '#5A6F87', faint: '#75889F', danger: '#E23B2E', accent: '#2477D3', pop: '#F6E77A', marker: 'rgba(255, 232, 83, 0.43)', gold: 'rgba(20, 165, 255, 0.30)', line: 'rgba(31, 50, 71, 0.07)', shadow: 'rgba(35, 62, 92, 0.12)',
     },
     // 대사 글자는 흰색, 레몬은 반투명 띠(블루 레몬에이드의 파란 띠와 같은 세기)에만
     'lemon-night': {
-        label: '레몬 블루에이드 · 나이트', mode: 'dark', bg: '#141F2E', surface: '#1C293B', raised: '#28384D', text: '#DBE2EB', dialogue: '#F3F7FC', em: '#A4C7ED', strong: '#93C9FF', muted: '#ABBACE', faint: '#8596AD', danger: '#FF6F62', accent: '#93C9FF', pop: '#FFF095', marker: 'rgba(255, 237, 112, 0.30)', gold: 'rgba(125, 184, 242, 0)', line: 'rgba(184, 201, 224, 0.08)', shadow: 'rgba(0, 0, 0, 0.6)',
+        label: '레몬 소다 · 나이트', mode: 'dark', bg: '#141F2E', surface: '#1C293B', raised: '#28384D', text: '#DBE2EB', dialogue: '#F3F7FC', em: '#A4C7ED', strong: '#93C9FF', muted: '#ABBACE', faint: '#8596AD', danger: '#FF6F62', accent: '#93C9FF', pop: '#FFF095', marker: 'rgba(255, 237, 112, 0.30)', gold: 'rgba(125, 184, 242, 0)', line: 'rgba(184, 201, 224, 0.08)', shadow: 'rgba(0, 0, 0, 0.6)',
     },
 };
 const markerNames = { 'black-light': '차콜', black: '회색', melon: '라임', 'melon-night': '라임', grapefruit: '코럴', 'grapefruit-night': '코럴', peach: '피치', 'peach-night': '피치', lemon: '노란', 'lemon-night': '노란' };
@@ -83,7 +83,7 @@ added['custom-night'] = { ...PALETTES.night, label: '커스텀 에이드 · 나�
 Object.assign(PALETTES, added);
 // 고르기 카드 차례
 Object.assign(PALETTE_FAMILIES, {
-    lemon: { label: '레몬 블루에이드', sample: '레몬 블루', light: 'lemon', dark: 'lemon-night' },
+    lemon: { label: '레몬 소다', sample: '레몬 블루', light: 'lemon', dark: 'lemon-night' },
     black: { label: '리얼 블랙에이드', sample: '리얼 블랙', light: 'black-light', dark: 'black' },
     melon: { label: '멜론 에이드', sample: '멜론', light: 'melon', dark: 'melon-night' },
     grapefruit: { label: '자몽 에이드', sample: '자몽', light: 'grapefruit', dark: 'grapefruit-night' },

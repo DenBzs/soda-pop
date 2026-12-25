@@ -26,7 +26,7 @@ export function addonMarkup(s,id,nested=false){
     const on=!!s.addons[id],needsReload=RELOAD_ADDONS.includes(id)&&on!==(running.has(id)||!lateStarted&&lateIds.includes(id));
     // 7.0.5 프롬프트 템플릿: 켜 두기만 하고 확장을 설치하지 않았으면 「사용 중」 대신 설치 상태 · 한 줄 안내 · 「설치」 — 머리 바로 뒤 칸을 그 애드온이 채운다(mountCard)
     const ptCard=id==='prompt-template'&&on&&running.has(id)&&!needsReload&&addonsEnabled(s)?'<div class="blpt-card" data-pt-card></div>':'';
-    const status=!addonsEnabled(s)?(s.enabled===false?'「블루레몬에이드 사용」이 꺼져 있어요':s.usageMode==='zero'?'제로 모드에서 꺼짐':'사용 모드에서 확장 기능이 꺼져 있어요'):saving?'설정 저장 확인 중…':saveError||(loading.has(id)?'기능을 불러오는 중…':failed.get(id))||(needsReload?'새로고침 대기':on?'사용 중':'꺼짐');
+    const status=!addonsEnabled(s)?(s.enabled===false?'「소다팝 사용」이 꺼져 있어요':s.usageMode==='zero'?'제로 모드에서 꺼짐':'사용 모드에서 확장 기능이 꺼져 있어요'):saving?'설정 저장 확인 중…':saveError||(loading.has(id)?'기능을 불러오는 중…':failed.get(id))||(needsReload?'새로고침 대기':on?'사용 중':'꺼짐');
     const guideBadge=id==='notes'?`<button type="button" class="bl-addon-ver" data-notes-guide title="메모 사용법" aria-label="메모 사용법">${NOTES_VERSION?'v'+NOTES_VERSION:'?'}</button>`:'';   // 1.0.0 후보: 8.2.5 처럼 판 알약(누르면 사용방법)
     const header=`<header class="bl-addon-header"><div><h3><i class="fa-solid ${icons[id]}" aria-hidden="true"></i> ${names[id]}${guideBadge}</h3><p role="status" class="bl-addon-status ${on?'is-on':''}">${status}</p></div><label class="bl-addon-power"><span>기능 켜기</span><input type="checkbox" data-addon-toggle="${id}" ${on?'checked':''} ${saving?'disabled':''}></label></header>${ptCard}`;
     if(['words','capture'].includes(id))return header+(on?'':`<div class="bl-capture-empty"><b>${names[id]}을 켜서 시작하세요</b><p>필요할 때만 사용하고, 설정은 그대로 보관해요.</p></div>`);
@@ -40,7 +40,7 @@ export function addonMarkup(s,id,nested=false){
     const legacyOff=waiting.has(id)?`<button type="button" class="salty-btn bl-apply-pending" data-legacy-off="${id}" ${saving?'disabled':''}>옛 단독 확장 끄기</button>`:'';
     const credit=creditOf(id);   // 5.1.2 원작자 있는 내장 확장의 세부 설정 맨 아래 출처 줄 — 표는 src/addon-credits.js(설정 창이 받아 넘겨요, 시작 그래프 밖)
     const actions=`<p class="salty-note">${instructions[id]}${legacyNote}</p><div class="bl-addon-actions"><button type="button" class="salty-btn bl-tool-primary bl-addon-mobile-open" data-addon-open="${id}" ${running.has(id)?'':'disabled'}>세부 설정</button>${legacyOff}<button type="button" class="salty-btn ${needsReload||saveError?'bl-apply-pending':''}" data-addon-reload ${saving||loading.has(id)?'disabled':''}>새로고침해서 적용</button></div>`;
-    const position=id==='translator'?`<label class="bl-addon-toggle"><input type="checkbox" data-translator-drawer ${s.addonUI.translatorDrawer!==false?'checked':''}><span>실리태번 확장 탭에 번역 설정 표시</span></label><p class="salty-note">숨겨도 번역은 계속 동작해요. 블루레몬에이드 → 확장 → LLM 번역에서 설정할 수 있어요.</p>`:id==='tts'?`<label class="bl-addon-toggle"><input type="checkbox" data-tts-drawer ${s.addonUI.ttsDrawer!==false?'checked':''}><span>확장 탭에 TTS 설정 표시</span></label><p class="salty-note">실리태번 확장 탭에서 바로 설정해요. 숨겨도 이 화면과 켜 둔 요술봉 메뉴에서 열 수 있어요.</p>`:['order','perf'].includes(id)?`<div class="bl-tool-grid"><label class="bl-addon-toggle"><input type="checkbox" data-addon-icon="${id}" ${s.addonUI[id+'Icon']?'checked':''}><span>확장 관리 아이콘</span></label></div><p class="salty-note">숨겨도 이 화면의 세부 설정으로 열 수 있어요.</p>`:'';
+    const position=id==='translator'?`<label class="bl-addon-toggle"><input type="checkbox" data-translator-drawer ${s.addonUI.translatorDrawer!==false?'checked':''}><span>실리태번 확장 탭에 번역 설정 표시</span></label><p class="salty-note">숨겨도 번역은 계속 동작해요. 소다팝 → 확장 → LLM 번역에서 설정할 수 있어요.</p>`:id==='tts'?`<label class="bl-addon-toggle"><input type="checkbox" data-tts-drawer ${s.addonUI.ttsDrawer!==false?'checked':''}><span>확장 탭에 TTS 설정 표시</span></label><p class="salty-note">실리태번 확장 탭에서 바로 설정해요. 숨겨도 이 화면과 켜 둔 요술봉 메뉴에서 열 수 있어요.</p>`:['order','perf'].includes(id)?`<div class="bl-tool-grid"><label class="bl-addon-toggle"><input type="checkbox" data-addon-icon="${id}" ${s.addonUI[id+'Icon']?'checked':''}><span>확장 관리 아이콘</span></label></div><p class="salty-note">숨겨도 이 화면의 세부 설정으로 열 수 있어요.</p>`:'';
     const perf=id==='perf'?`<div class="bl-tool-label"><b>별 두 개 메뉴<button type="button" class="bl-word-help bl-help-btn" data-perf-help aria-label="성능 보조 도움말"><i class="fa-solid fa-question" aria-hidden="true"></i></button></b></div><div class="bl-tool-grid">${tabs.map(([key,title])=>`<label class="bl-addon-toggle"><input type="checkbox" data-perf-menu="${key}" ${s.addonUI.perfMenu[key]?'checked':''}><span>${title}</span></label>`).join('')}</div><p class="salty-note">메뉴만 숨겨도 기능은 계속 동작해요. 끊김 감시는 스트리밍 응답에만 적용돼요.</p>`:'';
     const where=['order','perf'].includes(id)?`<div class="bl-addon-position-preview" aria-label="아이콘 위치 미리보기"><small>확장 관리 탭 상단</small><div><span>확장 프로그램 설치</span>${s.addonUI[id+'Icon']?`<span class="bl-preview-location"><i class="fa-solid ${id==='order'?'fa-arrow-down-short-wide':'fa-gear'}"></i> ${names[id]}</span>`:'<span>아이콘 숨김</span>'}</div></div>`:'';  // 4.7.3: 아이콘 위치가 있는 애드온만 미리보기 — '사용 흐름' 칸은 모델 등록 흐름이 다른 애드온에도 붙어 뺐다
     const notesMenu=id==='notes'?`<label class="bl-addon-toggle"><input type="checkbox" data-addon-menu="notes" ${s.addonUI.notesMenu!==false?'checked':''}><span>요술봉에 메모 표시</span></label><label class="bl-addon-toggle"><input type="checkbox" data-addon-menu="notesBar" ${s.addonUI.notesBarMenu!==false?'checked':''}><span>입력창 위에 메모 줄 표시 (빠른 답장처럼 · 제목을 누르면 내용)</span></label>`:'';
@@ -86,12 +86,12 @@ export function bindAddons(root,refresh){
         if(legacy){
             // 8.3.0 개인 확장은 켜 두고 「대기」로 — 카드에 「옛 단독 확장 끄기」가 뜬다 (옛 폴더를 끄고 새로고침하면 이어서 돈다)
             if(PRIVATE_ADDONS[id]){waiting.add(id);failed.set(id,'기존 단독 확장이 켜져 있어 테마 쪽은 대기 중이에요. 「옛 단독 확장 끄기」를 누르고 새로고침해 주세요.');}
-            else{input.checked=false;globalThis.toastr?.warning(`${names[id]} 단독 확장이 켜져 있어요. 확장 관리에서 둘 중 하나를 꺼 주세요.`,'Blue Lemonade');return;}
+            else{input.checked=false;globalThis.toastr?.warning(`${names[id]} 단독 확장이 켜져 있어요. 확장 관리에서 둘 중 하나를 꺼 주세요.`,'소다팝');return;}
         }
         getSettings().addons[id]=on;
         if(!on){failed.delete(id);waiting.delete(id);}   // 버그 사냥 7: 끈 카드에 「옛 단독 확장 끄기」 가 남지 않게 대기 표시도 거둬요
         if(id==='regexlink'&&!on&&running.has(id))await stopRegexlink();
-        try{await persist();}catch(error){globalThis.toastr?.warning(error.message,'Blue Lemonade');}await syncAddonIcons();refresh();
+        try{await persist();}catch(error){globalThis.toastr?.warning(error.message,'소다팝');}await syncAddonIcons();refresh();
     }));
     root.querySelectorAll('[data-addon-open]').forEach(button=>button.addEventListener('click',async()=>{
         if(['bookmarks','prompt'].includes(button.dataset.addonOpen))leaveSettingsDialog(button); // 5.3.7 body 창은 dialog 아래에 깔린다 — 나머지는 dialog · 팝업이라 위에 뜬다
@@ -116,11 +116,11 @@ export function bindAddons(root,refresh){
     // 8.3.0 「옛 단독 확장 끄기」 — 내장된 개인 확장 전부의 켜진 옛 폴더를 끄고 저장 (새로고침은 옆 단추로)
     root.querySelectorAll('[data-legacy-off]').forEach(button=>button.addEventListener('click',async()=>{
         button.disabled=true;
-        try{const off=await disableLegacy(EMBEDDED_PRIVATE);globalThis.toastr?.success(off.length?`옛 단독 확장 ${off.length}개를 꺼 두었어요. 새로고침하면 테마 쪽이 이어서 돌아요.`:'켜져 있는 옛 단독 확장이 없어요.','Blue Lemonade');}
-        catch(error){globalThis.toastr?.warning(error?.message||String(error),'Blue Lemonade');}
+        try{const off=await disableLegacy(EMBEDDED_PRIVATE);globalThis.toastr?.success(off.length?`옛 단독 확장 ${off.length}개를 꺼 두었어요. 새로고침하면 테마 쪽이 이어서 돌아요.`:'켜져 있는 옛 단독 확장이 없어요.','소다팝');}
+        catch(error){globalThis.toastr?.warning(error?.message||String(error),'소다팝');}
         refresh();
     }));
-    root.querySelectorAll('[data-addon-reload]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;try{await persist();location.reload();}catch(error){globalThis.toastr?.warning(error.message,'Blue Lemonade');refresh();}}));
+    root.querySelectorAll('[data-addon-reload]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;try{await persist();location.reload();}catch(error){globalThis.toastr?.warning(error.message,'소다팝');refresh();}}));
     root.querySelector('[data-perf-help]')?.addEventListener('click',async()=>{(await import('./addons/perf/help.js')).showPerfHelp();});
     root.querySelectorAll('[data-notes-guide]').forEach(button=>button.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();const open=running.has('notes')?async()=>(await import('./addons/notes/index.js')).openPanel():null;(await import('./addons/notes/guide.js')).showNotesGuide({onOpen:open});}));
 }

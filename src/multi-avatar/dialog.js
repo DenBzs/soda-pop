@@ -10,7 +10,7 @@ import { currentPick, preview, repaint, ensureRunning, syncMultiAvatar } from '.
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ctx = () => SillyTavern.getContext();
-const toast = (kind, text) => globalThis.toastr?.[kind]?.(text, 'Blue Lemonade');
+const toast = (kind, text) => globalThis.toastr?.[kind]?.(text, '소다팝');
 const changed = () => { invalidateSettings(); globalThis.window?.dispatchEvent(new Event('bl:multi-avatar-changed')); };
 const cardUrl = avatar => `/thumbnail?type=avatar&file=${encodeURIComponent(avatar)}`;
 const pickUrl = (avatar, pick) => pick === CARD ? cardUrl(avatar) : urlOf(pick);

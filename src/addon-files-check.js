@@ -63,7 +63,7 @@ export async function verifyAddonCss({ folder, name, version, title, selector })
     if (!seen) return false;
     if (!warned && typeof toastr !== 'undefined') {
         warned = true;
-        toastr.warning(`${title} 스타일 파일이 코드와 달라요 (코드 ${version}, 스타일 ${read(name, selector) || '없음'}). 최신 버전으로 업데이트한 뒤 새로고침해 주세요. 계속 뜨면 이 경고의 코드·스타일 버전을 알려 주세요.`, 'Blue Lemonade', { timeOut: 15000 });
+        toastr.warning(`${title} 스타일 파일이 코드와 달라요 (코드 ${version}, 스타일 ${read(name, selector) || '없음'}). 최신 버전으로 업데이트한 뒤 새로고침해 주세요. 계속 뜨면 이 경고의 코드·스타일 버전을 알려 주세요.`, '소다팝', { timeOut: 15000 });
     }
     return false;
 }

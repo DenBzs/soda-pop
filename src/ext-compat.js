@@ -74,7 +74,7 @@ export const versionOf = text => (String(text || '').match(/\d+(?:\.\d+){1,3}/) 
 export function compatText(set, installed) {
     const known = set.verified.join(' · ');
     if (!installed) return `${set.name} ${known} 화면에 맞춘 모습이에요(지금 판은 읽지 못했어요).`;
-    if (set.verified.includes(installed)) return `블루레몬에이드가 ${set.name} ${installed} 화면에 맞춰 뒀어요.`;
+    if (set.verified.includes(installed)) return `소다팝이 ${set.name} ${installed} 화면에 맞춰 뒀어요.`;
     return `${set.name} ${known} 화면에 맞춘 모습이에요 · 지금 판은 ${installed} — 일부가 어긋나 보일 수 있어요.`;
 }
 
@@ -321,7 +321,7 @@ export function decoTheme(tw) {
     // 테마가 끼운 묶음 안만 새로 그려요(그 확장의 요소는 그대로) — 글자열로 끼우지 않고 요소를 하나씩 만들어요
     const h = (tag, cls, text, attrs) => { const el = doc.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v); return el; };
     const kids = (el, ...list) => { for (const k of list) if (k) el.append(k); return el; };
-    const head = kids(h('div', 'ss-sec-h'), kids(h('h4'), h('i', 'bl-ext-lemon', '', { 'aria-hidden': 'true' }), doc.createTextNode('블루레몬 꾸미기 '), h('small', '', '테마가 더한 칸 · 미트볼 상태창에만 걸려요')));
+    const head = kids(h('div', 'ss-sec-h'), kids(h('h4'), h('i', 'bl-ext-lemon', '', { 'aria-hidden': 'true' }), doc.createTextNode('소다팝 꾸미기 '), h('small', '', '테마가 더한 칸 · 미트볼 상태창에만 걸려요')));
     const font = kids(h('div', 'ss-f wide'), h('span', '', '글꼴'), h('button', 'ss-btn sm bl-ext-deco-act', `${st.font ? '따로 고른 글꼴' : '테마 글꼴 따라가기'} · 고르기`, { type: 'button', 'data-bl-deco': 'font' }));
     const face = kids(h('div', 'ss-f wide'), h('span', '', '얼굴 표시'), kids(h('div', 'ss-seg'), h('button', st.face === 'icon' ? 'bl-ext-deco-act on' : 'bl-ext-deco-act', '아이콘', { type: 'button', 'data-bl-deco': 'face:icon' }), h('button', st.face === 'initial' ? 'bl-ext-deco-act on' : 'bl-ext-deco-act', '이름 첫 글자', { type: 'button', 'data-bl-deco': 'face:initial' })));
     let tone = null, look = null;

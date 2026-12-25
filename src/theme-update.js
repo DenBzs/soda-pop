@@ -29,7 +29,7 @@ export function updateMarkup() {
 /** 판 목록 칸: 테마 먼저, 켠 애드온, 끈 애드온 순. disk 가 실행 판과 다르면 테마 칸에 설치된 판을 같이 적어요 */
 export function versionCells(running, disk, addons) {
     const list = Array.isArray(addons) ? addons : [];
-    const theme = { label: 'Blue Lemonade', version: running, on: true, note: disk && running && disk !== running ? `설치 v${disk}` : '' };
+    const theme = { label: '소다팝', version: running, on: true, note: disk && running && disk !== running ? `설치 v${disk}` : '' };
     return [theme, ...list.filter(a => a.on), ...list.filter(a => !a.on)];
 }
 

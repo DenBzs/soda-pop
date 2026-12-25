@@ -238,7 +238,7 @@ export async function runUpdate({ inst, headers = {}, fetcher = fetch, repo = RE
     }
     if (r.status === 403) return 'zip';
     if (!r.ok && fromGit && r.status !== 409) throw new Error('서버가 아직 GitHub 에서 받아 오는 중이라 폴더를 옮기지 못했어요. 몇 분 뒤 다시 눌러 주세요.');
-    if (r.status === 409) throw new Error('예전 백업 폴더가 남아 있어 멈췄어요 (아무것도 안 바뀌었어요). 확장 관리에서 공용으로 깔린 Blue Lemonade 를 지운 뒤 다시 해 주세요.');
+    if (r.status === 409) throw new Error('예전 백업 폴더가 남아 있어 멈췄어요 (아무것도 안 바뀌었어요). 확장 관리에서 공용으로 깔린 소다팝을 지운 뒤 다시 해 주세요.');
     if (!r.ok) throw new Error('지금 폴더를 백업하지 못해 멈췄어요 (아무것도 안 바뀌었어요).');
     status('GitHub 에서 새 버전을 받는 중… (1분쯤 걸릴 수 있어요)');
     let installed = false;
@@ -268,7 +268,7 @@ export async function openUpdate({ start = false, retryMs = NOTES_RETRY_MS } = {
     const wrap = document.createElement('div');
     wrap.className = 'salty-notice bl-update';
     wrap.innerHTML = `
-        <div class="salty-notice-head"><b>새 버전이 나왔어요</b><span>Blue Lemonade</span></div>
+        <div class="salty-notice-head"><b>새 버전이 나왔어요</b><span>소다팝</span></div>
         <p class="bl-update-ask">업데이트할까요? <span class="bl-update-vers">v${esc(now)} → <b>v${esc(next)}</b></span></p>
         <p class="bl-update-status" role="status" aria-live="polite" hidden></p>
         <div class="bl-update-notes"><p class="salty-note">바뀐 내역을 불러오는 중…</p></div>`;
@@ -329,7 +329,7 @@ export async function openUpdate({ start = false, retryMs = NOTES_RETRY_MS } = {
             } else {
                 stage = 'done';
                 status(result === 'done-backup'
-                    ? '업데이트했어요. 새로고침하면 새 버전이 돌아요. 다만 백업을 못 지웠어요 — 새로고침 뒤 확장 관리에서 공용으로 깔린 Blue Lemonade 를 지워 주세요.'
+                    ? '업데이트했어요. 새로고침하면 새 버전이 돌아요. 다만 백업을 못 지웠어요 — 새로고침 뒤 확장 관리에서 공용으로 깔린 소다팝을 지워 주세요.'
                     : '업데이트했어요. 새로고침하면 새 버전이 돌아요.', 'ok');
             }
         } catch (error) {

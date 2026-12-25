@@ -12,7 +12,7 @@ const headers = () => { try { return ctx().getRequestHeaders?.() || { 'Content-T
 const DOCK = Symbol.for('blue-lemonade.dock');   // 런처 다리(따로 깐 확장) — 있으면 그 항목의 「열기」 단추
 // 주인 → 정리하는 곳 안내 (그 확장이 정리 창구를 아직 안 열었을 때). 다른 확장 묶음은 같은 id 의 독 항목이 있으면 「열기」 단추를 달아요
 const WHERE_TO_CLEAN = {
-    'blue-lemonade': '블루 레몬에이드 › 목소리 「캐시 비우기」 · 번역 설정 「캐시 지우기」로 정리해요.',
+    'blue-lemonade': '소다팝 › 목소리 「캐시 비우기」 · 번역 설정 「캐시 지우기」로 정리해요.',
     sillytavern: '실리태번 · 다른 확장이 쓰는 몫이에요. 각 확장 설정에서 정리해요.',
 };
 const OTHER_CLEAN = '그 확장 설정에서 정리해요.';

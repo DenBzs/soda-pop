@@ -67,7 +67,7 @@ function buildGlossary(doc, bridge) {
     const note = el(doc, 'small', { attrs: { 'data-bl-bridge-note': '', role: 'status' } });
     const lines = el(doc, 'pre', { attrs: { 'data-bl-bridge-lines': '' } });
     const block = el(doc, 'div', { cls: 'bl-ext-bridge', attrs: { 'data-bl-bridge': 'glossary' }, kids: [
-        el(doc, 'b', { cls: 'bl-ext-bridge-h', text: '블루레몬에이드 · 번역 용어집' }),
+        el(doc, 'b', { cls: 'bl-ext-bridge-h', text: '소다팝 · 번역 용어집' }),
         el(doc, 'small', { text: '번역 설정의 용어집에 적어 둔 이름을 상태창도 같은 표기로 쓰게, AI 에 보내는 글에 그 이름 줄을 덧붙여요.' }),
         flag('glossary', '확장 AI 요청에 용어집 이름 싣기'),
         flag('glossaryMain', '본편 답의 상태 줄에도 싣기'),
@@ -166,7 +166,7 @@ function buildModels(doc, bridge) {
     const note = el(doc, 'small', { attrs: { 'data-bl-bridge-note': '', role: 'status', 'aria-live': 'polite' } });
     const button = el(doc, 'button', { cls: 'menu_button', text: '모델 목록 새로고침', attrs: { type: 'button', 'data-bl-bridge-refresh': '' } });
     const block = el(doc, 'div', { cls: 'bl-ext-bridge', attrs: { 'data-bl-bridge': 'models' }, kids: [
-        el(doc, 'b', { cls: 'bl-ext-bridge-h', text: '블루레몬에이드 · 모델 직접 고르기' }),
+        el(doc, 'b', { cls: 'bl-ext-bridge-h', text: '소다팝 · 모델 직접 고르기' }),
         el(doc, 'small', { text: '연결 프로필 없이 회사와 모델을 바로 골라요. 키는 실리태번에 저장된 것을 그대로 써요.' }),
         slotRow(doc, base[0], base[1], base[2]),
         el(doc, 'details', { cls: 'bl-ext-bridge-more', kids: [
@@ -226,7 +226,7 @@ function buildTranslate(doc, bridge) {
     const row = slotRow(doc, TR_ID, '번역 모델 직접 고르기', '');
     const note = el(doc, 'small', { attrs: { 'data-bl-bridge-note': '', role: 'status' } });
     const block = el(doc, 'div', { cls: 'bl-ext-bridge bl-ext-bridge-inline', attrs: { 'data-bl-bridge': 'translate' }, kids: [row, note] });
-    row.querySelector('span')?.append(el(doc, 'small', { text: ' 블루레몬에이드' }));
+    row.querySelector('span')?.append(el(doc, 'small', { text: ' 소다팝' }));
     const refresh = () => {
         const config = bridge.config(), status = bridge.status();
         // 바로 위 그 확장 줄의 탭 · 접힘 표식을 그대로 따라요(정리한 보기가 그 줄을 「번역 모델 · 언어」 갈래로 접으면 이 칸도 같이 접혀요)

@@ -21,7 +21,7 @@ export function allowList(read) {
     return list;
 }
 
-const SYSTEM = 'SillyTavern 테마 Blue Lemonade 의 설정 도우미예요. 사용자의 요청을 아래 목록의 설정 변경으로 옮겨요. '
+const SYSTEM = 'SillyTavern 테마 소다팝 의 설정 도우미예요. 사용자의 요청을 아래 목록의 설정 변경으로 옮겨요. '
     + 'JSON 하나만 답해요: {"changes":[{"key":"설정 키","value":값}]}. 목록에 없는 키, 적힌 범위 · 값 밖의 값은 쓰지 않아요. '
     + '요청과 관계없는 설정은 건드리지 않아요. 바꿀 것이 없으면 {"changes":[]}.';
 const allowed = item => item.kind === 'bool' ? 'true/false' : item.kind === 'num' ? `${item.min}~${item.max}${item.unit}` : item.options.map(([v, label]) => `${v}=${label}`).join(', ');

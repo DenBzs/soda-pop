@@ -10,9 +10,9 @@
 import { MB_CORE as MB_SWITCHES } from './mb-switch-core.js';   // 1.7.9 열쇠 · 설정 자리만 써요(글 표 src/mb-switch.js 는 부팅 때 안 받아요)
 
 export const LEMON = 'bl';            // 레몬 탭의 묶음 자리(data-bl-tab-to · data-bl-tab-g) — 숫자 묶음과 겹치지 않게 글자
-export const LEMON_NAME = '블루레몬';
-export const LEMON_TITLE = '블루레몬 · 미트볼 맞춤';
-export const MB_MISSING = '미트볼 상태창 확장이 꺼져 있거나 깔려 있지 않아요. 확장 탭 › 「확장 관리」에서 미트볼 상태창을 켜면 그 칸의 「블루레몬」 탭에 이 설정이 나와요.';
+export const LEMON_NAME = '소다팝';
+export const LEMON_TITLE = '소다팝 · 미트볼 맞춤';
+export const MB_MISSING = '미트볼 상태창 확장이 꺼져 있거나 깔려 있지 않아요. 확장 탭 › 「확장 관리」에서 미트볼 상태창을 켜면 그 칸의 「소다팝」 탭에 이 설정이 나와요.';
 const SHEET_ID = 'bl-mb-lemon-css';
 const PANEL = 'bl-ext-lemonpane', BAR = 'bl-ext-lemonbar', TAB = 'bl-ext-lemon-tab', OPEN = 'bl-ext-lemon-open', BODY = 'bl-ext-lemon-body';
 
@@ -61,7 +61,7 @@ export function buildLemon(root) {
         panel.dataset.blTabG = LEMON;
         panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', LEMON_TITLE);
         const head = make(doc, 'b', 'bl-ext-lemon-h'); head.append(icon(doc), doc.createTextNode(LEMON_TITLE));
-        panel.append(head, make(doc, 'small', 'bl-ext-lemon-note', '블루레몬이 이 확장 화면에 더하거나 고친 것을 하나씩 켜고 꺼요 · 끄면 그 부분만 원작 그대로예요. 다 꺼도 이 탭은 남아서 언제든 다시 켤 수 있어요.'), make(doc, 'div', BODY));
+        panel.append(head, make(doc, 'small', 'bl-ext-lemon-note', '소다팝이 이 확장 화면에 더하거나 고친 것을 하나씩 켜고 꺼요 · 끄면 그 부분만 원작 그대로예요. 다 꺼도 이 탭은 남아서 언제든 다시 켤 수 있어요.'), make(doc, 'div', BODY));
         if ('blTabs' in root.dataset && root.dataset.blTabs !== LEMON) panel.dataset.blTabOff = '';
     }
     // 탭 줄이 안 보일 때 여는 한 줄(맨 위)

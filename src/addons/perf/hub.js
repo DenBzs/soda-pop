@@ -110,7 +110,7 @@ root.addEventListener('change', (event) => {
     s.addonUI.perfLoad[box.dataset.load] = box.checked;
     saveSettings();
     const title = TABS.find(tab => tab.id === box.dataset.load)?.title ?? box.dataset.load;
-    globalThis.toastr?.info(`${title}: 새로고침하면 적용돼요.`, 'Blue Lemonade');
+    globalThis.toastr?.info(`${title}: 새로고침하면 적용돼요.`, '소다팝');
 });
 
 /** 기능을 불러오다 실패했을 때 */

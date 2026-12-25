@@ -72,7 +72,7 @@ const PICKERS = {
     shadow_color: 'shadow-color-picker', border_color: 'border-color-picker',
 };
 const CLEAR = 'rgba(0, 0, 0, 0)';
-const BL_THEME = /^Blue Lemonade · /;
+const BL_THEME = /^(?:Blue Lemonade|소다팝) · /;
 const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
 
 function store() {

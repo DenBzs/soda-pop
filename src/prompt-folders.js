@@ -93,7 +93,7 @@ function announceRestored(key, ids) {
     saveSettings();
     const names = new Map(moved.folders.map(f => [f.id, f.name]));
     const lines = back.map(([fid, list]) => `「${names.get(fid) || '폴더'}」 ${list.length}개(${list.slice(0, 4).map(shownNameById).join(' · ')}${list.length > 4 ? ' …' : ''})`).join(', ');
-    const toast = globalThis.toastr?.info?.(`프롬프트 폴더를 프리셋 새 판에 맞춰 다시 채웠어요: ${lines}. 예전에 일부러 폴더에서 뺀 항목이면 되돌리기를 눌러 주세요 — 한 번만 물어요.`, 'Blue Lemonade', { timeOut: 20000, extendedTimeOut: 10000 });
+    const toast = globalThis.toastr?.info?.(`프롬프트 폴더를 프리셋 새 판에 맞춰 다시 채웠어요: ${lines}. 예전에 일부러 폴더에서 뺀 항목이면 되돌리기를 눌러 주세요 — 한 번만 물어요.`, '소다팝', { timeOut: 20000, extendedTimeOut: 10000 });
     attachUndo(toast, () => {
         if (presetName() !== key) return;
         const now = store().presets[key];
@@ -330,7 +330,7 @@ function toggleAll(id) {
     // 둘 이상 바뀌면 되돌리기(하나는 그 줄 켜기 동그라미를 다시 누르면 돼요)
     if (plan.length < 2) return;
     const before = plan.map(([x]) => [x, enabled.has(x)]), key = presetName();
-    const toast = globalThis.toastr?.info?.(`「${f.name}」 ${plan.length}개를 ${on ? '켰어요' : '껐어요'}.`, 'Blue Lemonade');
+    const toast = globalThis.toastr?.info?.(`「${f.name}」 ${plan.length}개를 ${on ? '켰어요' : '껐어요'}.`, '소다팝');
     attachUndo(toast, () => { if (presetName() === key) writeEnabled(before); });
 }
 
@@ -421,7 +421,7 @@ function openFolderMenu(id, anchor) {
 const snapshot = rawSlot;
 function offerUndo(before, message) {
     const key = presetName();
-    const toast = globalThis.toastr?.info?.(message, 'Blue Lemonade');
+    const toast = globalThis.toastr?.info?.(message, '소다팝');
     attachUndo(toast, () => {
         if (presetName() !== key) return;
         restoreSlot(key, before); apply();
@@ -441,7 +441,7 @@ function setPick(id, on) {
             const before = lit.map(e => e.identifier);
             writeEnabled(lit.slice(1).map(e => [e.identifier, false]));
             const keepName = shownNameById(keep), key = presetName();
-            const toast = globalThis.toastr?.info?.(`「${f.name}」에서 「${keepName}」만 남기고 껐어요.`, 'Blue Lemonade');
+            const toast = globalThis.toastr?.info?.(`「${f.name}」에서 「${keepName}」만 남기고 껐어요.`, '소다팝');
             // 되돌리면 「하나만 켜기」도 풀어요 — 켠 줄만 되살리면 택1 지킴이가 다음 클릭에 다시 꺼요
             attachUndo(toast, () => {
                 if (presetName() !== key) return;
@@ -489,7 +489,7 @@ function writeOrder(ids) {
 function rewriteOrder(order, next, message) {
     const ids = order.map(e => e.identifier), key = presetName();
     writeOrder(next);
-    const toast = globalThis.toastr?.info?.(message, 'Blue Lemonade');
+    const toast = globalThis.toastr?.info?.(message, '소다팝');
     attachUndo(toast, () => { if (presetName() === key) writeOrder(ids); });
 }
 function gather(id) {
@@ -512,7 +512,7 @@ async function autoFolders() {
     if (!pm || !order) return;
     const ids = order.map(e => e.identifier);
     const plans = planFromDividers(ids, id => pm.getPromptById(id));
-    if (!plans.length) { globalThis.toastr?.info?.('구분선으로 쓰인 항목(내용이 비고 이름에 장식이 있는 줄)을 찾지 못했어요.', 'Blue Lemonade'); return; }
+    if (!plans.length) { globalThis.toastr?.info?.('구분선으로 쓰인 항목(내용이 비고 이름에 장식이 있는 줄)을 찾지 못했어요.', '소다팝'); return; }
     const size = p => p.ids.length + p.children.reduce((n, c) => n + c.ids.length, 0);
     const lines = plans.slice(0, 12).map(p => `· ${p.name} (${size(p)}${p.children.length ? ` · 하위 ${p.children.length}` : ''})`).join('\n') + (plans.length > 12 ? `\n· 그 밖에 ${plans.length - 12}개` : '');
     const had = folders().length;
@@ -548,7 +548,7 @@ async function importFrom(key) {
     try { names = Object.fromEntries((SillyTavern.getContext().getPresetManager?.('openai')?.getCompletionPresetByName?.(key)?.prompts || []).map(p => [p.identifier, p.name || ''])); } catch { /* 프리셋이 없으면 번호로만 */ }
     const source = importable().find(item => item.key === key)?.folders || [];
     const { folders: made, stats } = remapFolders(source, names, pm.serviceSettings?.prompts || [], order.map(e => e.identifier));
-    if (!made.length) { globalThis.toastr?.info?.(`「${key}」 폴더의 항목이 이 프리셋에 없어요.`, 'Blue Lemonade'); return; }
+    if (!made.length) { globalThis.toastr?.info?.(`「${key}」 폴더의 항목이 이 프리셋에 없어요.`, '소다팝'); return; }
     const had = folders().length;
     const line = `같은 번호 ${stats.kept} · 같은 이름 ${stats.byName} · 없는 항목 ${stats.missing} · 새 항목을 옆 폴더에 ${stats.placed}`;
     if (!await ask(`폴더 ${made.length}개를 가져와요.${had ? `\n지금 폴더 ${had}개는 풀고 바꿔요.` : ''}\n\n${line}`, { ok: '가져오기', title: key })) return;
@@ -789,7 +789,7 @@ function openEditor({ scope = '', fresh = false, parent = '', imported = null } 
         dialog.close(); apply();
         if (!moved && !offs.length) { if (importBefore) offerUndo(importBefore, `폴더 ${next.length}개를 가져왔어요.`); return; }
         const message = ['폴더를 고쳤어요.', moved ? '보내는 순서도 바뀌었어요.' : '', offs.length ? `하나만 켜기로 ${offs.length}개를 껐어요.` : ''].filter(Boolean).join(' ');
-        const toast = globalThis.toastr?.info?.(message, 'Blue Lemonade');
+        const toast = globalThis.toastr?.info?.(message, '소다팝');
         attachUndo(toast, () => {
             if (presetName() !== key) return;
             restoreSlot(key, before);

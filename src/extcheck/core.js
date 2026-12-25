@@ -314,9 +314,9 @@ const normHome = u => String(u ?? '').trim().toLowerCase().replace(/\.git$/, '')
 export const ALLOW = Object.freeze([
     { id: 'hub', why: '공용 창구(Symbol.for 의 blue-lemonade · st 이름)예요. 먼저 뜬 확장이 만들고 뒤에 뜬 확장은 이어 써요.', test: f => f.k === 'global' && /^Symbol\.for\((?:blue-lemonade|st)\./.test(f.key) },
     { id: 'guarded', why: '「없을 때만 만들기(??= · ||=)」로 쓴 이름이에요. 먼저 만든 것을 덮지 않아요.', test: f => f.k === 'global' && f.sides.some(s => s.how === '??=' || s.how === '||=') },
-    { id: 'twin', why: '블루레몬에이드 내장 기능과 같은 일을 하는 단독 확장이라 같은 설정 · 명령 · 이름을 일부러 같이 써요. 둘이 같이 켜져 있으면 내장 기능이 쉬어요(그때는 「내장 기능과 단독 확장」 줄로 따로 알려요).', test: f => f.twin },
+    { id: 'twin', why: '소다팝 내장 기능과 같은 일을 하는 단독 확장이라 같은 설정 · 명령 · 이름을 일부러 같이 써요. 둘이 같이 켜져 있으면 내장 기능이 쉬어요(그때는 「내장 기능과 단독 확장」 줄로 따로 알려요).', test: f => f.twin },
     { id: 'same-value', why: '같은 선택자 · 속성에 같은 값을 !important 로 줘서 어느 쪽이 이겨도 모양이 같아요.', test: f => f.k === 'important' && new Set(f.sides.map(s => s.value)).size === 1 },
-    { id: 'theme-hub', why: '블루레몬에이드의 생성 전 훅 창구 · 프롬프트 손질은 켜 둔 내장 기능 몫만 차례로 불러요. 다른 확장의 프롬프트 가로채기와 겹침으로 세지 않아요.', test: f => f.k === 'prompt' && f.sides.filter(s => !s.self).length < 2 },
+    { id: 'theme-hub', why: '소다팝의 생성 전 훅 창구 · 프롬프트 손질은 켜 둔 내장 기능 몫만 차례로 불러요. 다른 확장의 프롬프트 가로채기와 겹침으로 세지 않아요.', test: f => f.k === 'prompt' && f.sides.filter(s => !s.self).length < 2 },
 ]);
 
 const KIND = {
@@ -452,7 +452,7 @@ export function place(s) {
 const at = place;
 /** 문의용 글 (확장 이름 · 파일 · 줄만 — 설정 · 채팅 · 코드 글은 넣지 않아요) */
 export function reportText({ findings, removed = [] }, meta = {}) {
-    const head = [`블루레몬에이드 확장 충돌 검사${meta.theme ? ` (테마 ${meta.theme})` : ''}${meta.at ? ` · ${meta.at}` : ''}`];
+    const head = [`소다팝 확장 충돌 검사${meta.theme ? ` (테마 ${meta.theme})` : ''}${meta.at ? ` · ${meta.at}` : ''}`];
     if (meta.st || meta.count != null) head.push(`실리태번 ${meta.st || '?'} · 켜진 확장 ${meta.count ?? '?'}개 · 읽은 파일 ${meta.files ?? '?'}개${meta.skipped ? ` · 상한으로 못 읽은 파일 ${meta.skipped}개${meta.big ? `(큰 파일 ${meta.big}개)` : ''}` : ''}`);
     if (meta.link) head.push(`링크로 미리 검사: ${meta.link}`);
     const lines = findings.map(f => `[${LEVELS[f.level]}] ${f.title}${f.ai ? ` — AI: ${AI_VERDICTS[f.ai.verdict] || f.ai.verdict}` : ''}\n${f.sides.length ? f.sides.map(s => `  · ${at(s)}`).join('\n') + '\n' : ''}  ${f.text}`);

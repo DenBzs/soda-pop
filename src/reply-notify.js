@@ -35,10 +35,10 @@ async function ensureWorker() {
  * @param {NotificationPermission | 'unsupported'} state
  */
 export async function afterPermission(state) {
-    if (state === 'unsupported') { toastr.warning('이 브라우저는 알림을 지원하지 않아요', 'Blue Lemonade'); return false; }
-    if (state !== 'granted') { toastr.warning('알림이 허용되지 않았어요. 브라우저의 사이트 설정에서 알림을 허용한 뒤 다시 켜 주세요', 'Blue Lemonade'); return false; }
+    if (state === 'unsupported') { toastr.warning('이 브라우저는 알림을 지원하지 않아요', '소다팝'); return false; }
+    if (state !== 'granted') { toastr.warning('알림이 허용되지 않았어요. 브라우저의 사이트 설정에서 알림을 허용한 뒤 다시 켜 주세요', '소다팝'); return false; }
     const reg = await ensureWorker();
-    if (!reg) toastr.info('알림 워커를 못 만들어 페이지 알림으로 대신해요 (일부 폰은 안 뜰 수 있어요)', 'Blue Lemonade');
+    if (!reg) toastr.info('알림 워커를 못 만들어 페이지 알림으로 대신해요 (일부 폰은 안 뜰 수 있어요)', '소다팝');
     return true;
 }
 

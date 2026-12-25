@@ -137,9 +137,9 @@ function insertAfter(meta, S, entry) {
     if (i < 0) meta.adjust.push(entry); else meta.adjust.splice(j, 0, entry);
 }
 const sameOps = (a, b) => JSON.stringify(a?.ops ?? null) === JSON.stringify(b?.ops ?? null) && a?.label === b?.label;
-const hiddenLabel = ids => (ids.length ? `눈 감긴 답 ${idsText(ids)} 빼기 (블루레몬)` : '지운 답 · 감긴 답 이어 맞추기 (블루레몬)');
+const hiddenLabel = ids => (ids.length ? `눈 감긴 답 ${idsText(ids)} 빼기 (소다팝)` : '지운 답 · 감긴 답 이어 맞추기 (소다팝)');
 // 1.7.7 번호는 지우기 전 번호예요(지운 뒤에는 뒤 답들이 한 칸씩 당겨져요) — 관리 탭 기록 줄에서 헷갈리지 않게 덧말을 붙여요
-const goneLabel = (ids, swipe) => `지운 ${swipe ? '스와이프' : '답'} ${idsText(ids)} 빼기 (지우기 전 번호 · 블루레몬)`;
+const goneLabel = (ids, swipe) => `지운 ${swipe ? '스와이프' : '답'} ${idsText(ids)} 빼기 (지우기 전 번호 · 소다팝)`;
 const stamp = () => Date.now();
 
 /**

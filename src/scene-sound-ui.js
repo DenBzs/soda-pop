@@ -84,7 +84,7 @@ export async function removeSceneFile({ name, url, unset, restore, update, confi
     let undone = false, done = false;
     const finish = () => { if (done || undone) return; done = true; del(url); };
     let note = null;
-    try { note = toast?.info?.(`${name} 내 파일을 뺐어요`, 'Blue Lemonade', { timeOut: 7000, extendedTimeOut: 3000, onHidden: () => later(finish, 60) }); } catch { note = null; }
+    try { note = toast?.info?.(`${name} 내 파일을 뺐어요`, '소다팝', { timeOut: 7000, extendedTimeOut: 3000, onHidden: () => later(finish, 60) }); } catch { note = null; }
     if (!note || !undo(note, () => { undone = true; update(restore); })) { finish(); return true; }
     later(finish, 15000);   // 알림이 안 닫히는 환경 대비
     return true;
@@ -94,7 +94,7 @@ export async function removeSceneFile({ name, url, unset, restore, update, confi
 export function bindSceneSound(root, update, refresh) {
     if (!root || root._sceneSoundBound) return;
     root._sceneSoundBound = true;
-    const notify = (kind, text) => { try { globalThis.toastr?.[kind]?.(text, 'Blue Lemonade'); } catch { /* 알림 없이 */ } };
+    const notify = (kind, text) => { try { globalThis.toastr?.[kind]?.(text, '소다팝'); } catch { /* 알림 없이 */ } };
     root.addEventListener('click', async (event) => {
         const button = event.target?.closest?.('[data-ss-act]');
         if (!button || !root.contains(button)) return;

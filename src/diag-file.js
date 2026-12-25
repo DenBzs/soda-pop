@@ -115,9 +115,9 @@ export async function openDiagFile() {
     box.innerHTML = `<h3>진단 파일 만들기</h3>
         <p class="salty-note">아래 항목만 JSON 파일 하나로 내려받아요. API 키 · 주소 · 설정 값 · 다른 메시지 글은 넣지 않아요.</p>
         <ul class="bl-diag-items">
-            <li>블루레몬에이드 · 애드온 · 실리태번 판</li>
+            <li>소다팝 · 애드온 · 실리태번 판</li>
             <li>켜진 기능 이름 (값은 빼요) · 켜진 다른 확장 이름</li>
-            <li>최근 블루레몬에이드 오류 ${errors.length}개 (주소 · 키는 가려요)</li>
+            <li>최근 소다팝 오류 ${errors.length}개 (주소 · 키는 가려요)</li>
             <li>화면 크기 · 브라우저 종류</li>
         </ul>
         ${chat.length ? `<div class="salty-row bl-diag-msg"><span>메시지 하나의 원문 · 번역문<small data-diag-info></small></span><label class="salty-switch"><input type="checkbox" data-diag-text checked aria-label="메시지 글 넣기"><span></span></label></div>
@@ -137,6 +137,6 @@ export async function openDiagFile() {
     const base = await collect(ctx);
     const data = buildDiagnosisFile({ ...base, errors, message: chat[index] ? messageReport(chat[index], index, seg, { withText: !!withText?.checked }) : null });
     download(data, `blue-lemonade-diag-${stamp(new Date())}.json`);
-    toastr.success('진단 파일을 내려받았어요. 이 파일을 그대로 보내 주면 돼요', 'Blue Lemonade');
+    toastr.success('진단 파일을 내려받았어요. 이 파일을 그대로 보내 주면 돼요', '소다팝');
     return true;
 }

@@ -107,7 +107,7 @@ export function sameStyle(a, b) {
 const set = ko => ({ ...FONT_SET, ko });
 export const PRESETS = [
     {
-        id: 'default', name: '처음 모습', desc: '블루 레몬에이드 기본 글자',
+        id: 'default', name: '처음 모습', desc: '소다팝 기본 글자',
         data: () => ({
             fonts: structuredClone(DEFAULTS.fonts), type: structuredClone(DEFAULTS.type), markdown: structuredClone(DEFAULTS.markdown), dialogue: structuredClone(DEFAULTS.dialogue),
             ui: structuredClone(DEFAULTS.ui), code: structuredClone(DEFAULTS.code), em: structuredClone(DEFAULTS.em), strong: structuredClone(DEFAULTS.strong),
@@ -215,15 +215,15 @@ export async function decodeStyle(input) {
         } else if (code.startsWith(PLAIN_PREFIX)) {
             bytes = fromBase64Url(code.slice(PLAIN_PREFIX.length));
         } else {
-            throw new Error('블루 레몬에이드 스타일 코드가 아니에요');
+            throw new Error('소다팝 스타일 코드가 아니에요');
         }
         payload = JSON.parse(new TextDecoder().decode(bytes));
     }
     } catch (error) {
-        if (['이 브라우저는 압축된 코드를 못 읽어요','블루 레몬에이드 스타일 코드가 아니에요'].includes(error?.message)) throw error;
+        if (['이 브라우저는 압축된 코드를 못 읽어요','소다팝 스타일 코드가 아니에요'].includes(error?.message)) throw error;
         throw new Error('스타일 코드나 파일을 읽지 못했어요. 전체 내용을 다시 복사하거나 파일을 확인해 주세요.');
     }
-    if (!isObj(payload) || !payload.saltyStyle || !isObj(payload.style)) throw new Error('블루 레몬에이드 스타일이 아니에요');
+    if (!isObj(payload) || !payload.saltyStyle || !isObj(payload.style)) throw new Error('소다팝 스타일이 아니에요');
     const style = {};
     for (const key of STYLE_KEYS) if (payload.style[key] !== undefined && sameShape(key, payload.style[key])) style[key] = payload.style[key]; // 생김새가 다른 칸은 버림 (5.1.2)
     if (style.colorOverrides) cleanOverrides(style.colorOverrides);

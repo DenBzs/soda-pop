@@ -8,7 +8,7 @@ function findRoot() {
         // The extension-order tool may lift this drawer out of its original holder.
         const node = document.querySelector('.translation_settings.llmt-settings');
         if (!node) return null; // index.html 을 못 받았을 때 (2.1.3 부터 치명적이지 않다)
-        root = node; anchor = document.createComment('Blue Lemonade translator home');
+        root = node; anchor = document.createComment('소다팝 translator home');
         root.before(anchor); root.dataset.blTranslator = 'true';
     }
     return root;

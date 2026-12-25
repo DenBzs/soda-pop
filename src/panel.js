@@ -79,7 +79,7 @@ import { roleIconsMarkup, roleIconAction, roleIconFile, filterRoleIcons, roleIco
 import { roleLabel } from './role-icons-core.js';
 
 // 브랜드 레몬 — ✦ 메뉴 · 확장 서랍 · 스플래시와 같은 속찬 레몬(폰트어썸 fa-lemon U+F094) 윤곽 그대로
-export const MARK = '<svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path transform="translate(0 448) scale(1 -1)" d="M448 352Q447 379 429 397Q411 415 384 416Q374 416 365 413Q348 407 330 404Q311 400 294 404Q237 418 180 399Q124 379 80 336Q37 292 17 236Q-2 179 12 122Q16 105 12 86Q9 68 3 51Q0 42 0 32Q1 5 19 -13Q37 -31 64 -32Q74 -32 83 -29Q100 -23 118 -20Q137 -16 154 -20Q211 -34 268 -15Q324 5 368 48Q411 92 431 148Q450 205 436 262Q432 279 436 298Q439 316 445 333Q448 342 448 352ZM213 321Q171 308 139 277Q108 245 95 203Q90 190 76 193Q62 198 65 212Q80 262 117 299Q154 336 204 351Q218 354 223 340Q226 326 213 321Z"/></svg>';
+export const MARK = '<svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path transform="translate(0 448) scale(1 -1)" d="M206 318L230 390Q236 410 257 412L330 416Q350 416 351 396Q351 376 332 375L268 371L250 318ZM64 318L384 318Q410 318 410 292Q410 266 384 266L64 266Q38 266 38 292Q38 318 64 318ZM62 242L386 242L358 10Q352 -32 310 -32L138 -32Q96 -32 90 10ZM196 148C196 163 183 176 168 176C153 176 140 163 140 148C140 133 153 120 168 120C183 120 196 133 196 148ZM300 92C300 113 283 130 262 130C241 130 224 113 224 92C224 71 241 54 262 54C283 54 300 71 300 92ZM200 34C200 45 191 54 180 54C169 54 160 45 160 34C160 23 169 14 180 14C191 14 200 23 200 34Z"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
 // 대분류 탭 · 소분류 칩 — id 는 저장돼 있으니(localStorage) 바꾸지 말 것
@@ -235,10 +235,10 @@ async function syncChangedAddons(paths) {
 async function reloadForMasterSwitch() {
     if (!addonsNeedReload(getSettings())) return;
     try {
-        toastr.info('저장한 뒤 새로고침해서 적용해요', 'Blue Lemonade');
+        toastr.info('저장한 뒤 새로고침해서 적용해요', '소다팝');
         await saveAddonsNow(); location.reload();
     } catch (error) {
-        toastr.warning(`저장을 확인하지 못했어요. 확장 기능은 새로고침해야 멈추거나 시작돼요. ${error.message || ''}`, 'Blue Lemonade');
+        toastr.warning(`저장을 확인하지 못했어요. 확장 기능은 새로고침해야 멈추거나 시작돼요. ${error.message || ''}`, '소다팝');
     }
 }
 async function stepHistory(redo) {
@@ -250,7 +250,7 @@ async function stepHistory(redo) {
         history.step(getSettings(), !redo); invalidateSettings();
         try { applyAll(); } catch { /* Keep the last stored settings. */ }
         refreshPanels();
-        toastr.error(`적용하지 못해 되돌렸어요: ${error.message || error}`, 'Blue Lemonade');
+        toastr.error(`적용하지 못해 되돌렸어요: ${error.message || error}`, '소다팝');
         return;
     }
     saveSoon();
@@ -523,7 +523,7 @@ function safeApply(committed = false) {
         console.error('[Blue Lemonade] 설정 적용', error);
         let reverted = false;
         if ((hadPending || committed) && history.step(getSettings()).length) { reverted = true; history.redoStack.pop(); invalidateSettings(); try { applyAll(); } catch { /* 저장하지 않는다 */ } }
-        toastr.error(`${reverted ? '적용하지 못해 되돌렸어요' : '설정을 적용하지 못했어요'}: ${error.message || error}`, 'Blue Lemonade');
+        toastr.error(`${reverted ? '적용하지 못해 되돌렸어요' : '설정을 적용하지 못했어요'}: ${error.message || error}`, '소다팝');
         refreshPanels();
         return false;
     }
@@ -726,7 +726,7 @@ function mbPromptRows(s) {
     const all = mbPromptAll(s);
     const allLine = all ? `채팅 전체: 지금 채팅 보이는 메시지 ${mbNum(all.total)}개 · ${mbBig(all.tokens)} 토큰 · 상태창 만들기 1번(5회쯤) = ${mbBig(all.tokens * 5)} 토큰${all.summarized || all.cut || all.dropped ? ` · 상한 때문에 ${[all.summarized ? `오래된 ${mbNum(all.summarized)}개는 기억 요약으로` : '', all.cut ? `${mbNum(all.cut)}개는 앞 1,000자만` : '', all.dropped ? `${mbNum(all.dropped)}개는 뺐어요` : ''].filter(Boolean).join(' · ')}(상한 없이는 ${mbBig(all.full)})` : cap ? '' : ' · 상한 없음 — 다 실어요'}` : '채팅 전체: 지금 채팅을 못 읽었어요';
     const cost = `요청 1회에 더 드는 토큰(지금 채팅 기준 어림) — 가볍게 약 ${tok('light')} · 마지막 답 전체 약 ${tok('last')} · 최근 답 여러 개 약 ${tok('recent')} · 칸 다시 생성 · AI로 수정은 1회, 상태창 만들기는 5회쯤 보내요 · 어느 단계든 본편 답마다 약 ${mbNum(mbRuleTokens())}(줄 꼴 규칙: 시간 · 장소는 새 값만 · 인물은 한 줄에 한 사람)`;
-    return `${stack('미트볼 문구: 블루레몬 추천', seg('chat.mbPrompt', [['off', '적용 안 함'], ['light', '가볍게'], ['last', '마지막 답 전체'], ['recent', '최근 답 여러 개'], ['all', '채팅 전체']], 'off', 'bl-seg-2col'), switchOf('prompt').desc)}
+    return `${stack('미트볼 문구: 소다팝 추천', seg('chat.mbPrompt', [['off', '적용 안 함'], ['light', '가볍게'], ['last', '마지막 답 전체'], ['recent', '최근 답 여러 개'], ['all', '채팅 전체']], 'off', 'bl-seg-2col'), switchOf('prompt').desc)}
             <p class="salty-note">${cost}</p>
             <p class="salty-note bl-mb-prompt-all" data-keep-note>${allLine}</p>
             ${row('이번 한 번만 채팅 전체로', `<button class="salty-btn" data-act="mb-prompt-once">${mbPromptOnceActive() ? '거두기' : '한 번만 싣기'}</button>`, '다음 미트볼 생성에만 실어요')}
@@ -744,7 +744,7 @@ const MB_FIT_TOP = [
 ];
 // 스위치 줄 바로 아래에 딸린 줄의 자세한 설명(그 스위치 다음에 실어요)
 const MB_FIT_EXTRA = {
-    face: [['미트볼 글꼴 · 얼굴 표시', '미트볼 상태창 › 꾸미기 화면에도 있어요(「블루레몬 꾸미기」 묶음) · 여기서도 열 수 있어요']],
+    face: [['미트볼 글꼴 · 얼굴 표시', '미트볼 상태창 › 꾸미기 화면에도 있어요(「소다팝 꾸미기」 묶음) · 여기서도 열 수 있어요']],
     prompt: [['이번 한 번만 채팅 전체로', '추천 — 단계는 그대로 두고, 다음 미트볼 생성(상태창 만들기 · 칸 다시 생성 · AI로 수정)에만 채팅 전체를 실어요 · 미트볼의 상태창 만들기 화면에서도 고를 수 있어요(「채팅 읽기」) · 생성이 끝나고 4분쯤 조용하거나 10분 안에 안 만들면 저절로 원래 단계로 돌아가고 알려요']],
 };
 /** 묶음 「?」 창에 실을 것 — id: top(맨 위 네 줄) · 스위치 묶음(look · place · add · tr · data) */
@@ -1318,7 +1318,7 @@ function fontBlock(s, slot) {
 
 // ───────── 테마 ─────────
 function tabTheme(s, sub) {
-    if(sub==='etc')return `<div class="salty-group">${row('새 버전 확인', '꺼짐', '원작자 저장소가 사라져서 업데이트를 받지 않는 개인용 판이에요')}</div><div class="bl-etc-grid"><details class="bl-usage-mode"><summary>사용 모드: <strong>${({both:'테마 + 확장',theme:'테마만',extensions:'확장만',zero:'블루레몬에이드 제로'})[usageMode(s)]}</strong></summary><div class="bl-usage-mode-body"><label>사용 모드<select data-usage-mode aria-label="사용 모드">${[['both','테마 + 확장'],['theme','테마만'],['extensions','확장만'],['zero','블루레몬에이드 제로 (모양만 · 빠르게)']].map(([v,label])=>`<option value="${v}" ${usageMode(s)===v?'selected':''}>${label}</option>`).join('')}</select></label><p>선택한 모드만 실행해요. 기존 설정은 보관해요.</p><p>제로는 색 · 글꼴 · 말풍선 같은 모양만 켜요. 내장 도구 · 확장 기능 · 성능 보조는 불러오지 않아 가장 가벼워요.</p><button type="button" class="salty-btn" data-usage-apply>저장하고 새로고침</button><span role="status" data-usage-status></span></div></details>
+    if(sub==='etc')return `<div class="salty-group">${row('새 버전 확인', '꺼짐', '원작자 저장소가 사라져서 업데이트를 받지 않는 개인용 판이에요')}</div><div class="bl-etc-grid"><details class="bl-usage-mode"><summary>사용 모드: <strong>${({both:'테마 + 확장',theme:'테마만',extensions:'확장만',zero:'소다팝 제로'})[usageMode(s)]}</strong></summary><div class="bl-usage-mode-body"><label>사용 모드<select data-usage-mode aria-label="사용 모드">${[['both','테마 + 확장'],['theme','테마만'],['extensions','확장만'],['zero','소다팝 제로 (모양만 · 빠르게)']].map(([v,label])=>`<option value="${v}" ${usageMode(s)===v?'selected':''}>${label}</option>`).join('')}</select></label><p>선택한 모드만 실행해요. 기존 설정은 보관해요.</p><p>제로는 색 · 글꼴 · 말풍선 같은 모양만 켜요. 내장 도구 · 확장 기능 · 성능 보조는 불러오지 않아 가장 가벼워요.</p><button type="button" class="salty-btn" data-usage-apply>저장하고 새로고침</button><span role="status" data-usage-status></span></div></details>
         <div class="salty-group bl-ext-colors">${row('다른 확장 색 유지', toggle('compat.preserveExtensionColors', !!s.compat?.preserveExtensionColors), '확장 설정 창과 지원되는 팝업이 원래 색을 써요')}${s.compat?.preserveExtensionColors ? extColorList(s) : ''}</div>
         <div class="salty-group bl-first-run-row" data-search-anchor="처음 설정 다시 보기">${row('처음 설정 다시 보기', '<button type="button" class="salty-btn salty-btn-icon" data-act="first-run" aria-label="처음 설정 다시 보기"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></button>', '팔레트 · 글꼴 · 읽기 방식 · 기기 알림 · 쓰는 방식')}</div></div>`;
     // 8.2.5 설치 · 충돌 점검 — 1.0.0 되살림: 무결성표(build-info.js)가 커서 그 화면을 열 때만 받아요(bindHealthSlot)
@@ -1443,16 +1443,16 @@ function wearStyle(data, label) {
     const candidate = {...getSettings(), ...structuredClone(before)};
     candidate.image.masks=getSettings().image.masks;
     applyStyleData(candidate,data);
-    if(sameStyle(before,captureStyle(candidate))){toastr.info('이미 그 모습이에요','Blue Lemonade');return;}
+    if(sameStyle(before,captureStyle(candidate))){toastr.info('이미 그 모습이에요','소다팝');return;}
     update(st => { if(!rememberAppearance(st,label+' 적용 전'))toastr.info('그림 데이터가 커서 복구함에 담지 못했어요. 테마 설정 파일로 보관해 주세요.'); applyStyleData(st, data); });
     if (sameStyle(before, captureStyle(getSettings()))) {
-        toastr.info('이미 그 모습이에요', 'Blue Lemonade');
+        toastr.info('이미 그 모습이에요', '소다팝');
         return;
     }
     ui.styleUndo = before;
     refreshPanels();
     const active = getSettings().activeStyle;
-    toastr.success(active ? `${label}${eulReul(label)} 입혔어요. 이 캐릭터 스타일에 저장돼요` : `${label}${eulReul(label)} 입혔어요`, 'Blue Lemonade');
+    toastr.success(active ? `${label}${eulReul(label)} 입혔어요. 이 캐릭터 스타일에 저장돼요` : `${label}${eulReul(label)} 입혔어요`, '소다팝');
 }
 
 /** 받은 스타일(코드 · 파일) → 내 스타일 목록에 넣기 */
@@ -1465,7 +1465,7 @@ function addReceivedStyle(received) {
         st.styles.push({ id: newStyleId(), name, data: received.style });
         mergeFonts(st, received.fonts);
     });
-    toastr.success(`${name}${eulReul(name)} 내 스타일에 넣었어요. 눌러서 입혀 보세요`, 'Blue Lemonade');
+    toastr.success(`${name}${eulReul(name)} 내 스타일에 넣었어요. 눌러서 입혀 보세요`, '소다팝');
 }
 
 /** 클립보드에 넣기 — 못 넣으면(권한 · 오래된 브라우저) 골라 복사할 수 있게 창에 띄움 */
@@ -1473,9 +1473,9 @@ function addReceivedStyle(received) {
 function splashRow() {
     const state = splashState();
     if (state === null) checkSplash(refreshPanels);
-    const note = state === 'on' ? '처음부터 레몬으로 떠요'
+    const note = state === 'on' ? '처음부터 소다팝으로 떠요'
         : state === 'late' ? 'user.css 맨 위로 줄을 옮겨 주세요'
-            : '실리태번 뇌 로고 없이 처음부터 레몬으로 떠요 — 명령을 한 번 실행해요';
+            : '실리태번 뇌 로고 없이 처음부터 소다팝으로 떠요 — 명령을 한 번 실행해요';
     return row('새로고침 화면', state === 'on'
         ? '<span class="salty-splash-on"><i class="fa-solid fa-check" aria-hidden="true"></i></span>'
         : '<button class="salty-btn" data-act="splash-copy">명령 복사</button>', note);
@@ -1488,15 +1488,15 @@ function faviconRow() {
     if (state === null) checkFaviconFile(refreshPanels);
     return row('탭 아이콘', state === 'on'
         ? '<span class="salty-splash-on"><i class="fa-solid fa-check" aria-hidden="true"></i></span>'
-        : '<button class="salty-btn" data-act="favicon-copy">명령 복사</button>', state === 'on' ? '탭 · 홈 화면 모두 레몬이에요' : '탭 · 홈 화면 아이콘을 처음부터 레몬으로 바꿔요 — 명령을 한 번 실행해요')
+        : '<button class="salty-btn" data-act="favicon-copy">명령 복사</button>', state === 'on' ? '탭 · 홈 화면 모두 소다팝이에요' : '탭 · 홈 화면 아이콘을 처음부터 소다팝으로 바꿔요 — 명령을 한 번 실행해요')
         // 1.1.2 홈 화면 아이콘 모양(사용자 「레몬만 남게 못 함?」) — 바꾸면 위 버튼이 다시 떠요(표식 BLLEMON3L · 3S)
         // 1.1.4 흰 타일(표식 BLLEMON3T · 자동의 새 값) — 흰 판 + 레몬, manifest 에 maskable 을 더해 런처가 다른 앱처럼 둥글게 잘라요
-        + row('홈 화면 아이콘', seg('chat.homeIcon', [['auto', '자동'], ['tile', '흰 타일'], ['lemon', '레몬만'], ['square', '어두운 네모']], 'auto'), `흰 타일 = 흰 판에 레몬 · 다른 앱처럼 둥글게 잘려요(자동) · 레몬만 = 투명 바탕 · 어두운 네모 = 옛 모양. 홈 화면 아이콘은 지우고 다시 추가해야 바뀌어요`);
+        + row('홈 화면 아이콘', seg('chat.homeIcon', [['auto', '자동'], ['tile', '흰 타일'], ['lemon', '소다팝만'], ['square', '어두운 네모']], 'auto'), `흰 타일 = 흰 판에 소다팝 · 다른 앱처럼 둥글게 잘려요(자동) · 소다팝만 = 투명 바탕 · 어두운 네모 = 옛 모양. 홈 화면 아이콘은 지우고 다시 추가해야 바뀌어요`);
 }
 
 async function copyDiagnosis() {
     const text = await buildDiagnosis();
-    if (await copyText(text)) toastr.success('진단을 복사했어요', 'Blue Lemonade');
+    if (await copyText(text)) toastr.success('진단을 복사했어요', '소다팝');
     else toastr.info(esc(text).replace(/\n/g, '<br>'), '진단 (직접 복사)', { escapeHtml: false, timeOut: 20000, extendedTimeOut: 20000 });
 }
 
@@ -1545,7 +1545,7 @@ async function askPresetGroups(incoming = null) {
     const ok = await ctx.callGenericPopup(box, ctx.POPUP_TYPE.CONFIRM, '', {okButton: incoming ? '불러오기' : '파일로 공유', cancelButton:'취소'});
     if (ok !== ctx.POPUP_RESULT?.AFFIRMATIVE) return null;
     const selected = [...box.querySelectorAll('input:checked')].map(input=>input.dataset.presetGroup);
-    if (!selected.length) {toastr.info('묶음을 하나 이상 골라 주세요.', 'Blue Lemonade'); return null;}
+    if (!selected.length) {toastr.info('묶음을 하나 이상 골라 주세요.', '소다팝'); return null;}
     return selected;
 }
 
@@ -1879,7 +1879,7 @@ function tabChat(s, sub) {
             ${row('웹 검색 · 출처 표시', toggle('chat.webSearchMarks', s.chat.webSearchMarks !== false), '웹 검색을 쓴 답에 지구 표시를 붙여요 · 답의 낱말을 꾹 누르면 진동과 함께 어디서 왔는지 한 줄로 보여요')}
             ${row('페르소나 입력창 높이 2배', toggle('chat.personaTall', !!s.chat.personaTall), '페르소나 본문 칸을 세로로 늘려요 · 끄면 원래 높이로 돌아와요')}
             ${row('채팅 입력창 숨기기', toggle('chat.hideSendTextarea', !!s.chat.hideSendTextarea), '입력창만 숨기고 보내기 · 퀵 리플라이 단추는 그대로예요. 단추만 쓰는 배치에 맞아요')}
-            ${row('레몬 로딩 화면', toggle('chat.lemonLoader', !!s.chat.lemonLoader), '켜면 새로고침할 때 레몬 로딩 화면이 떠요 · 끄면 실리태번 기본 로딩 화면이에요 · 다음 새로고침부터 보여요')}
+            ${row('소다팝 로딩 화면', toggle('chat.lemonLoader', !!s.chat.lemonLoader), '켜면 새로고침할 때 소다팝 로딩 화면이 떠요 · 끄면 실리태번 기본 로딩 화면이에요 · 다음 새로고침부터 보여요')}
             ${s.chat.lemonLoader ? splashRow() : ''}
             ${faviconRow()}
             ${row('가벼운 페이드 인', toggle('chat.streamFade', !!s.chat.streamFade), '스트리밍 중 새 글자만 스며들듯 나타나요')}
@@ -2043,7 +2043,7 @@ function weatherSeg(s) {
 // ───────── 프롬프트 (3.4.0) ─────────
 // 프리셋마다 한 칸. 지금은 데우스 엑스 마키나 — 호환을 켜야 카드 표본 · 카드 설정 · 트래커 설정이 보이고 적용된다
 // 7.2.4 확장 탭 안내: 스위치가 꺼진 것과 사용 모드가 「테마만」인 것을 나눠 말한다 (1.0.0 사용 모드 되살림)
-function tabExtensions(s, sub) { if(!addonsEnabled(s))return s.enabled===false ? '<p class="salty-note">「블루레몬에이드 사용」 스위치가 꺼져 있어서 내장 확장도 쉬고 있어요. 위쪽 「설정 선택」(☰) 목록 안의 「블루레몬에이드 사용」을 켜면 저장한 설정 그대로 확장이 다시 켜져요. 사용 모드(테마 → 기타 설정)는 스위치를 켠 다음에 봐요.</p>' : '<p class="salty-note">사용 모드가 「테마만」이라 내장 확장을 실행하지 않아요. 테마 → 기타 설정 → 사용 모드에서 「테마 + 확장」이나 「확장만」을 고르면 저장한 설정으로 다시 사용할 수 있어요.</p>';  return addonMarkup(s,sub) + (['words','capture'].includes(sub) && s.addons[sub] ? wordToolsMarkup(s,sub) : ''); }
+function tabExtensions(s, sub) { if(!addonsEnabled(s))return s.enabled===false ? '<p class="salty-note">「소다팝 사용」 스위치가 꺼져 있어서 내장 확장도 쉬고 있어요. 위쪽 「설정 선택」(☰) 목록 안의 「소다팝 사용」을 켜면 저장한 설정 그대로 확장이 다시 켜져요. 사용 모드(테마 → 기타 설정)는 스위치를 켠 다음에 봐요.</p>' : '<p class="salty-note">사용 모드가 「테마만」이라 내장 확장을 실행하지 않아요. 테마 → 기타 설정 → 사용 모드에서 「테마 + 확장」이나 「확장만」을 고르면 저장한 설정으로 다시 사용할 수 있어요.</p>';  return addonMarkup(s,sub) + (['words','capture'].includes(sub) && s.addons[sub] ? wordToolsMarkup(s,sub) : ''); }
 
 function tabPrompt(s,sub) {
     if(sub==='fruit')return fruitPromptMarkup();
@@ -2403,10 +2403,10 @@ function render(root) {
     const head = root.classList.contains('in-popup')
         ? `<div class="salty-head">
             <div class="salty-mark">${MARK}</div>
-            <div><div class="salty-title">Blue Lemonade${titleBadgesHtml()}</div><div class="salty-sub">읽기 편한 테마</div></div>
+            <div><div class="salty-title">소다팝${titleBadgesHtml()}</div><div class="salty-sub">읽기 편한 테마</div></div>
             <label class="salty-switch"><input type="checkbox" id="bl-enabled-popup" data-toggle="enabled" aria-label="테마 켜기" ${s.enabled ? 'checked' : ''}><span></span></label>${s.enabled ? '' : '<label class="bl-off-hint" for="bl-enabled-popup">꺼짐 · 눌러서 켜기</label>'}
         </div>`
-        : `<div class="salty-head salty-head-slim"><span>블루레몬에이드 사용</span>${s.enabled ? toggle('enabled', true) : `${toggle('enabled', false).replace('<input type="checkbox"', '<input type="checkbox" id="bl-enabled-drawer"')}<label class="bl-off-hint" for="bl-enabled-drawer">꺼짐 · 눌러서 켜기</label>`}</div>`;   // 1.1.2 꺼진 동안만 「꺼짐 · 눌러서 켜기」(「블루레몬 끄면 다시 못 켜?」 제보)
+        : `<div class="salty-head salty-head-slim"><span>소다팝 사용</span>${s.enabled ? toggle('enabled', true) : `${toggle('enabled', false).replace('<input type="checkbox"', '<input type="checkbox" id="bl-enabled-drawer"')}<label class="bl-off-hint" for="bl-enabled-drawer">꺼짐 · 눌러서 켜기</label>`}</div>`;   // 1.1.2 꺼진 동안만 「꺼짐 · 눌러서 켜기」(「블루레몬 끄면 다시 못 켜?」 제보)
     root.innerHTML = `
         <div class="salty-nav"><div class="bl-settings-toprow">
             <button type="button" class="bl-editor-choose" data-act="editor-catalog" aria-label="설정 선택" aria-haspopup="dialog" aria-expanded="${!!root._catalogOpen}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span>${subLabel}</span></button>
@@ -2425,7 +2425,7 @@ function render(root) {
         const previous=s.usageMode,next=root.querySelector('[data-usage-mode]').value;
         // 5.5.6: 테마가 빠지는 쪽(확장만)으로 바꾸는데 '실리태번 설정 맞추기' 값이 남아 있으면 되돌릴지 먼저 묻는다 — 안 그러면 채팅 바탕이 투명한 채 남는다.
         // 모드 값은 확인이 끝난 뒤에 넣는다 (확인 창이 떠 있는 동안 다른 저장이 '확장만' 을 새로고침 없이 적어 버리지 않게)
-        if(next==='extensions'&&restoreState()){status.textContent='';try{await offerRestore();}catch(error){toastr.warning(`실리태번 모습은 못 되돌렸어요: ${error.message||error}`,'Blue Lemonade');}}
+        if(next==='extensions'&&restoreState()){status.textContent='';try{await offerRestore();}catch(error){toastr.warning(`실리태번 모습은 못 되돌렸어요: ${error.message||error}`,'소다팝');}}
         // 되돌리기가 실리태번 칸을 건드리면 설정 창이 다시 그려진다 — 상태 글 · 버튼은 그때마다 새로 찾는다
         const say=text=>{const node=root.querySelector('[data-usage-status]');if(node)node.textContent=text;};
         say('설정을 저장하고 있어요…');s.usageMode=next;
@@ -2650,7 +2650,7 @@ function pickFont(font) {
         if (!isSet(st.fonts[slot])) st.fonts[slot] = { ...FONT_SET };
         st.fonts[slot][lang] = font.id;
     });
-    toastr.success(`${font.label} 글꼴을 쓸게요`, 'Blue Lemonade');
+    toastr.success(`${font.label} 글꼴을 쓸게요`, '소다팝');
 }
 
 // 7.9.3 단추 아이콘 고르기(role-icons-ui.js)가 쓰는 설정 창 길 — 고치기 · 다시 그리기 · 입력 창 · 알림
@@ -2659,7 +2659,7 @@ function roleIconContext(root) {
         root, settings: getSettings, ask,
         update: mutator => update(mutator),
         refresh: () => { refreshPanels(); for (const panel of panels) filterRoleIcons(panel); },
-        toast: (text, kind = 'success') => toastr[kind](text, 'Blue Lemonade'),
+        toast: (text, kind = 'success') => toastr[kind](text, '소다팝'),
     };
 }
 
@@ -2679,7 +2679,7 @@ function bind(root) {
                     break;
                 case 'appearance-restore':
                     update(st=>restoreAppearance(st,el.dataset.id,()=>toastr.info('그림 데이터가 커서 복구 전 모습을 담지 못했어요. 테마 설정 파일로 보관해 주세요.')));
-                    toastr.success('보관한 모습으로 복구했어요.', 'Blue Lemonade');
+                    toastr.success('보관한 모습으로 복구했어요.', '소다팝');
                     break;
                 case 'setting-jump': jumpToSetting(root, el.dataset.setting); break;
                 case 'setting-reset': {
@@ -2697,22 +2697,22 @@ function bind(root) {
                 case 'editor-catalog': openEditorCatalog(root, true); break;
                 case 'diag-copy': await copyDiagnosis(); break;
                 case 'first-run': { // 6.9.5 처음 설정 안내 다시 보기 (누를 때만 불러온다)
-                    try { await (await import('./first-run.js')).openFirstRun(); } catch (error) { console.error('[Blue Lemonade] 처음 설정 안내', error); toastr.error('처음 설정 안내를 열지 못했어요', 'Blue Lemonade'); }
+                    try { await (await import('./first-run.js')).openFirstRun(); } catch (error) { console.error('[Blue Lemonade] 처음 설정 안내', error); toastr.error('처음 설정 안내를 열지 못했어요', '소다팝'); }
                     break;
                 }
                 case 'diag-file': { // 6.6.9 진단 파일 (누를 때만 불러온다)
-                    try { await (await import('./diag-file.js')).openDiagFile(); } catch (error) { console.error('[Blue Lemonade] 진단 파일', error); toastr.error('진단 파일을 만들지 못했어요', 'Blue Lemonade'); }
+                    try { await (await import('./diag-file.js')).openDiagFile(); } catch (error) { console.error('[Blue Lemonade] 진단 파일', error); toastr.error('진단 파일을 만들지 못했어요', '소다팝'); }
                     break;
                 }
                 case 'favicon-copy': {
                     try {
                         const { handle, command } = await prepareFaviconCommand(homeIconShape(getSettings().chat?.homeIcon));
-                        if (await copyText(command)) toastr.success(`Termux 에 붙여 넣고 새로고침해 주세요. 홈 화면 아이콘은 지우고 다시 추가해 주세요. PC 는 data/${handle}/user/files 의 blue-lemonade-* 를 public/favicon.ico · public/img · public/manifest.json 로 복사해 주세요`, 'Blue Lemonade', { timeOut: 10000 });
-                    } catch (error) { toastr.error(String(error.message || error), 'Blue Lemonade'); }
+                        if (await copyText(command)) toastr.success(`Termux 에 붙여 넣고 새로고침해 주세요. 홈 화면 아이콘은 지우고 다시 추가해 주세요. PC 는 data/${handle}/user/files 의 blue-lemonade-* 를 public/favicon.ico · public/img · public/manifest.json 로 복사해 주세요`, '소다팝', { timeOut: 10000 });
+                    } catch (error) { toastr.error(String(error.message || error), '소다팝'); }
                     break;
                 }
                 case 'splash-copy': {
-                    if (await copyText(SPLASH_COMMAND)) toastr.success(`Termux 에 붙여 넣고 실리태번을 다시 켜 주세요. PC 는 data/_css/user.css 맨 위에 ${SPLASH_IMPORT} 줄을 넣어 주세요`, 'Blue Lemonade', { timeOut: 9000 });
+                    if (await copyText(SPLASH_COMMAND)) toastr.success(`Termux 에 붙여 넣고 실리태번을 다시 켜 주세요. PC 는 data/_css/user.css 맨 위에 ${SPLASH_IMPORT} 줄을 넣어 주세요`, '소다팝', { timeOut: 9000 });
                     break;
                 }
                 case 'editor-search': openEditorCatalog(root, true, true); break;
@@ -2910,7 +2910,7 @@ function bind(root) {
                     update((st) => {
                         const pins = st.chat.mesPins || [];
                         if (pins.includes(key)) st.chat.mesPins = pins.filter(k => k !== key);
-                        else if (pins.length >= PIN_LIMIT) toastr.warning(`단추는 ${PIN_LIMIT}개까지 꺼내 둘 수 있어요.`, 'Blue Lemonade');
+                        else if (pins.length >= PIN_LIMIT) toastr.warning(`단추는 ${PIN_LIMIT}개까지 꺼내 둘 수 있어요.`, '소다팝');
                         else st.chat.mesPins = [...pins, key];
                     });
                     break;
@@ -2989,7 +2989,7 @@ function bind(root) {
                     if (!family) return;
                     const added = await addCssFont(url, family);
                     pickFont(added);
-                    if (added.cors === false) toastr.info('이 주소는 글꼴을 언어별로 나눌 수 없어요. 한국어 칸에서 고르면 모든 글자에 쓰여요.', 'Blue Lemonade');
+                    if (added.cors === false) toastr.info('이 주소는 글꼴을 언어별로 나눌 수 없어요. 한국어 칸에서 고르면 모든 글자에 쓰여요.', '소다팝');
                     break;
                 }
                 case 'add-file':
@@ -3009,7 +3009,7 @@ function bind(root) {
                 case 'mask-save':
                     update(st => {
                         if (!st.image.mask) return;
-                        if (st.image.masks.length >= MASK_SLOTS) { toastr.warning(`도형은 ${MASK_SLOTS}개까지 저장할 수 있어요. 안 쓰는 것을 지워 주세요.`, 'Blue Lemonade'); return; }
+                        if (st.image.masks.length >= MASK_SLOTS) { toastr.warning(`도형은 ${MASK_SLOTS}개까지 저장할 수 있어요. 안 쓰는 것을 지워 주세요.`, '소다팝'); return; }
                         const item = { id: `m${Date.now().toString(36)}`, name: nextMaskName(st.image.masks), data: st.image.mask };
                         st.image.masks.push(item);
                         st.image.maskId = item.id;
@@ -3062,21 +3062,21 @@ function bind(root) {
                 case 'st-theme': {
                     // 실리태번 쪽 값(흐림 · 그림자 · 말풍선 모양 · 글자 배율)을 이 테마에 맞추고, 같은 값을 테마 파일로도 남긴다
                     const changed = applySillyTavernTheme();
-                    const name = `Blue Lemonade · ${PALETTES[getSettings().palette]?.label || '테마'}`;
+                    const name = `소다팝 · ${PALETTES[getSettings().palette]?.label || '테마'}`;
                     try {
                         await saveAsSillyTavernTheme(name);
-                        toastr.success(`${changed ? `${changed}개를 맞추고` : '이미 맞춰져 있어요.'} "${name}" 테마로 저장했어요. 목록에서 다시 고르려면 새로고침해 주세요.`, 'Blue Lemonade');
+                        toastr.success(`${changed ? `${changed}개를 맞추고` : '이미 맞춰져 있어요.'} "${name}" 테마로 저장했어요. 목록에서 다시 고르려면 새로고침해 주세요.`, '소다팝');
                     } catch (error) {
-                        toastr.warning(`설정은 맞췄지만 테마 파일로는 못 남겼어요: ${error.message}`, 'Blue Lemonade');
+                        toastr.warning(`설정은 맞췄지만 테마 파일로는 못 남겼어요: ${error.message}`, '소다팝');
                     }
                     refreshPanels();
                     break;
                 }
                 case 'st-restore': {
                     try {
-                        if (await offerRestore() === 'restored') toastr.success('실리태번 모습을 되돌렸어요', 'Blue Lemonade');
+                        if (await offerRestore() === 'restored') toastr.success('실리태번 모습을 되돌렸어요', '소다팝');
                     } catch (error) {
-                        toastr.error(error.message || String(error), 'Blue Lemonade');
+                        toastr.error(error.message || String(error), '소다팝');
                     }
                     refreshPanels();
                     break;
@@ -3095,7 +3095,7 @@ function bind(root) {
                 case 'wimg-save':
                     update((st) => {
                         if (!st.chat.weatherImage) return;
-                        if (st.weatherImages.length >= WEATHER_IMAGE_SLOTS) { toastr.warning(`그림은 ${WEATHER_IMAGE_SLOTS}개까지 저장할 수 있어요`, 'Blue Lemonade'); return; }
+                        if (st.weatherImages.length >= WEATHER_IMAGE_SLOTS) { toastr.warning(`그림은 ${WEATHER_IMAGE_SLOTS}개까지 저장할 수 있어요`, '소다팝'); return; }
                         const used = st.weatherImages.map(item => Number((/^그림 (\d+)$/.exec(item.name) || [])[1]) || 0);
                         const item = { id: `w${Date.now().toString(36)}`, name: `그림 ${Math.max(0, ...used) + 1}`, data: st.chat.weatherImage };
                         st.weatherImages.push(item);
@@ -3142,7 +3142,7 @@ function bind(root) {
                     break;
                 case 'style-save': {
                     const s0 = getSettings();
-                    if (s0.styles.length >= MAX_STYLES) { toastr.warning(`스타일은 ${MAX_STYLES}개까지예요. 안 쓰는 것을 지워 주세요`, 'Blue Lemonade'); break; }
+                    if (s0.styles.length >= MAX_STYLES) { toastr.warning(`스타일은 ${MAX_STYLES}개까지예요. 안 쓰는 것을 지워 주세요`, '소다팝'); break; }
                     const name = await ask('스타일 이름', uniqueName(`스타일 ${s0.styles.length + 1}`, s0.styles));
                     if (name === null || !String(name).trim()) break;
                     update(st => { st.styles.push({ id: newStyleId(), name: uniqueName(name, st.styles), data: captureStyle(st) }); });
@@ -3153,7 +3153,7 @@ function bind(root) {
                         const style = st.styles.find(x => x.id === el.dataset.id);
                         if (style) style.data = captureStyle(st);
                     });
-                    toastr.success('지금 모습으로 바꿔 저장했어요', 'Blue Lemonade');
+                    toastr.success('지금 모습으로 바꿔 저장했어요', '소다팝');
                     break;
                 case 'style-rename': {
                     const style = getSettings().styles.find(x => x.id === el.dataset.id);
@@ -3198,7 +3198,7 @@ function bind(root) {
                     const style = getSettings().styles.find(x => x.id === el.dataset.id);
                     if (!style) break;
                     const code = await encodeStyle(sharePayload(style.name, style.data));
-                    if (await copyText(code)) toastr.success(`${style.name} 코드를 복사했어요 (${code.length.toLocaleString()}자)`, 'Blue Lemonade');
+                    if (await copyText(code)) toastr.success(`${style.name} 코드를 복사했어요 (${code.length.toLocaleString()}자)`, '소다팝');
                     break;
                 }
                 case 'style-file': {
@@ -3261,7 +3261,7 @@ function bind(root) {
                 }
             }
         } catch (error) {
-            toastr.error(error.message || String(error), 'Blue Lemonade');
+            toastr.error(error.message || String(error), '소다팝');
         }
     });
 
@@ -3452,7 +3452,7 @@ function bind(root) {
             await syncChangedAddons([path]);
             // 5.5.6: 테마를 끄는 순간에도 '맞추기' 값이 남아 있으면 되돌릴지 묻는다
             if (path === 'enabled' && !target.checked && restoreState()) {
-                try { if (await offerRestore() === 'restored') toastr.success('실리태번 모습을 되돌렸어요', 'Blue Lemonade'); } catch (error) { toastr.warning(`실리태번 모습은 못 되돌렸어요: ${error.message || error}`, 'Blue Lemonade'); }
+                try { if (await offerRestore() === 'restored') toastr.success('실리태번 모습을 되돌렸어요', '소다팝'); } catch (error) { toastr.warning(`실리태번 모습은 못 되돌렸어요: ${error.message || error}`, '소다팝'); }
                 refreshPanels();
             }
             if (path === 'enabled') await reloadForMasterSwitch();
@@ -3460,10 +3460,10 @@ function bind(root) {
         }
         if (target.matches('input[data-file="font"]') && target.files?.[0]) {
             try {
-                toastr.info('글꼴 올리는 중…', 'Blue Lemonade');
+                toastr.info('글꼴 올리는 중…', '소다팝');
                 pickFont(await uploadFont(target.files[0]));
             } catch (error) {
-                toastr.error(error.message, 'Blue Lemonade');
+                toastr.error(error.message, '소다팝');
             }
             target.value = '';
             return;
@@ -3481,7 +3481,7 @@ function bind(root) {
                     else st.image.maskId = ''; // 새로 고른 그림 — 저장을 누르기 전까지는 목록에 없음
                 });
             } catch (error) {
-                toastr.error(error.message, 'Blue Lemonade');
+                toastr.error(error.message, '소다팝');
             }
             target.value = '';
             return;
@@ -3498,7 +3498,7 @@ function bind(root) {
                     if (slot) { slot.data = data; st.chat.weatherImageId = slot.id; } else st.chat.weatherImageId = '';
                 });
             } catch (error) {
-                toastr.error(error.message || String(error), 'Blue Lemonade');
+                toastr.error(error.message || String(error), '소다팝');
             }
             target.value = '';
             return;
@@ -3507,7 +3507,7 @@ function bind(root) {
             try {
                 addReceivedStyle(await decodeStyle(await target.files[0].text()));
             } catch (error) {
-                toastr.error(error.message || String(error), 'Blue Lemonade');
+                toastr.error(error.message || String(error), '소다팝');
             }
             target.value = '';
             return;
@@ -3518,13 +3518,13 @@ function bind(root) {
                 let parsed;try { parsed=JSON.parse(await target.files[0].text()); } catch { throw new Error('선택 공유 프리셋 파일이 아니에요'); }
                 const incoming = readPreset(parsed);
                 const selected = await askPresetGroups(incoming);
-                if (selected) {update(st=>{if(!rememberAppearance(st,'프리셋 불러오기 전'))toastr.info('그림 데이터가 커서 복구함에 담지 못했어요.');applyPreset(st,incoming,selected);});toastr.success('선택한 프리셋을 불러왔어요','Blue Lemonade');}
-            } catch (error) {toastr.error(error.message || String(error),'Blue Lemonade');}
+                if (selected) {update(st=>{if(!rememberAppearance(st,'프리셋 불러오기 전'))toastr.info('그림 데이터가 커서 복구함에 담지 못했어요.');applyPreset(st,incoming,selected);});toastr.success('선택한 프리셋을 불러왔어요','소다팝');}
+            } catch (error) {toastr.error(error.message || String(error),'소다팝');}
             target.value='';return;
         }
         if (target.matches('input[data-file="role-icon"]') && target.files?.[0]) {   // 7.9.3 단추 아이콘 › 내 그림
             try { await roleIconFile(target.files[0], roleIconContext(root)); }
-            catch (error) { toastr.error(error.message || String(error), 'Blue Lemonade'); }
+            catch (error) { toastr.error(error.message || String(error), '소다팝'); }
             target.value = '';
             return;
         }
@@ -3551,14 +3551,14 @@ function bind(root) {
                 // 8.2.1 사용 방식(테마 + 확장 · 테마만 · 확장만)이 바뀌는 파일이면 사용 방식 단추처럼 저장한 뒤 새로고침해요 —
                 //   값만 바뀌고 새로고침이 없으면 켜진 확장 · 테마 그리기가 옛 방식으로 남았어요(부록 F 5.5.6)
                 const modeChanged = modeBefore !== usageMode(ext.salty);
-                if (modeChanged && usageMode(ext.salty) === 'extensions' && restoreState()) { try { await offerRestore(); } catch (error) { toastr.warning(`실리태번 모습은 못 되돌렸어요: ${error.message || error}`, 'Blue Lemonade'); } }
+                if (modeChanged && usageMode(ext.salty) === 'extensions' && restoreState()) { try { await offerRestore(); } catch (error) { toastr.warning(`실리태번 모습은 못 되돌렸어요: ${error.message || error}`, '소다팝'); } }
                 saveSettings();
                 refreshPanels();
                 try { await syncRegexlinkFlag(); } catch (error) { console.warn('[Blue Lemonade] 정규식 연동 맞추기 실패', error); }
-                if (modeChanged) { toastr.info('사용 방식이 바뀌어 저장한 뒤 새로고침해요', 'Blue Lemonade'); await saveAddonsNow(); location.reload(); return; }
-                toastr.success('설정을 가져왔어요', 'Blue Lemonade');
+                if (modeChanged) { toastr.info('사용 방식이 바뀌어 저장한 뒤 새로고침해요', '소다팝'); await saveAddonsNow(); location.reload(); return; }
+                toastr.success('설정을 가져왔어요', '소다팝');
             } catch (error) {
-                toastr.error(error.message, 'Blue Lemonade');
+                toastr.error(error.message, '소다팝');
             }
             target.value = '';
         }

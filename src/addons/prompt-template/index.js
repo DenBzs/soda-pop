@@ -278,7 +278,7 @@ async function openZipPanel() {
             const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('../zipinstall/style.css', import.meta.url).href; document.head.append(link);
         }
         (await import('../zipinstall/index.js')).openPanel();
-    } catch (e) { state.error = 'ZIP 설치 창을 열지 못했어요. 블루레몬에이드 → 확장 → ZIP 설치에서 서버 도우미를 준비해 주세요.'; renderAll(); console.warn('[Blue Lemonade] 프롬프트 템플릿', e); }
+    } catch (e) { state.error = 'ZIP 설치 창을 열지 못했어요. 소다팝 → 확장 → ZIP 설치에서 서버 도우미를 준비해 주세요.'; renderAll(); console.warn('[Blue Lemonade] 프롬프트 템플릿', e); }
 }
 
 // ── 화면

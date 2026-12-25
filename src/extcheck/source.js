@@ -78,7 +78,7 @@ export async function readInstalled({ signal, onProgress = () => {} } = {}) {
         const got = await collect(entry, get, LIMITS.local);
         stats.files += got.files.length; stats.skipped += got.skipped; stats.big += got.big; stats.bytes += got.used;
         texts.set(folder, new Map(got.files.map(f => [f.path, f.text])));
-        profiles.push(profileOf({ folder, manifest, files: got.files, enabled: !disabled.includes(name), self, signals: self ? selfSignals() : null, eventNames, name: self ? `블루레몬에이드 (이 테마)` : '' }));
+        profiles.push(profileOf({ folder, manifest, files: got.files, enabled: !disabled.includes(name), self, signals: self ? selfSignals() : null, eventNames, name: self ? `소다팝 (이 테마)` : '' }));
         onProgress(++done, third.length, folder);
     };
     const pool = [...third];

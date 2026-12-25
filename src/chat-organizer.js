@@ -40,7 +40,7 @@ function data() {
 }
 const save = () => saveSettings();
 function offerUndo(before, message) {
-    const toast = globalThis.toastr?.info?.(message, 'Blue Lemonade');
+    const toast = globalThis.toastr?.info?.(message, '소다팝');
     attachUndo(toast, () => { const s = getSettings(); s.chatOrganizer = { ...before, on: s.chatOrganizer?.on === true }; tidied = null; save(); render(); });
 }
 const snapshot = () => structuredClone({ folders: data().folders, chats: data().chats });
@@ -96,7 +96,7 @@ function refresh({ full = false } = {}) {
             if (core.reconcile(data(), rows)) save();
         } catch (error) {
             warn(error);
-            globalThis.toastr?.warning?.('최근 채팅을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.', 'Blue Lemonade');
+            globalThis.toastr?.warning?.('최근 채팅을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.', '소다팝');
         } finally { loading = null; loadingFull = false; }
         render();
     })();
@@ -125,17 +125,17 @@ async function repair(r) {
     if (e.f !== hit.f) { e.f = hit.f; save(); }
     return hit;
 }
-const notSwitched = () => globalThis.toastr?.warning?.('답을 만들거나 저장하는 중이라 채팅을 바꾸지 못했어요. 끝난 뒤 다시 눌러 주세요.', 'Blue Lemonade');
+const notSwitched = () => globalThis.toastr?.warning?.('답을 만들거나 저장하는 중이라 채팅을 바꾸지 못했어요. 끝난 뒤 다시 눌러 주세요.', '소다팝');
 async function openChat(r) {
     if (busy || isCurrent(r)) return;
-    if (!ownerOf(r)) { globalThis.toastr?.warning?.('이 채팅의 캐릭터 · 그룹을 찾지 못했어요.', 'Blue Lemonade'); return; }
+    if (!ownerOf(r)) { globalThis.toastr?.warning?.('이 채팅의 캐릭터 · 그룹을 찾지 못했어요.', '소다팝'); return; }
     busy = true;
     try {
         const found = await exists(r);
-        if (found === null) { globalThis.toastr?.warning?.('채팅 목록을 서버에서 받지 못했어요. 연결을 확인하고 다시 눌러 주세요.', 'Blue Lemonade'); return; }
+        if (found === null) { globalThis.toastr?.warning?.('채팅 목록을 서버에서 받지 못했어요. 연결을 확인하고 다시 눌러 주세요.', '소다팝'); return; }
         if (!found) {
             const fixed = await repair(r);
-            if (!fixed) { globalThis.toastr?.warning?.(`「${r.f}」 채팅 파일을 찾지 못했어요. 지워졌으면 ⋮ 메뉴에서 목록에서 빼 주세요.`, 'Blue Lemonade'); return; }
+            if (!fixed) { globalThis.toastr?.warning?.(`「${r.f}」 채팅 파일을 찾지 못했어요. 지워졌으면 ⋮ 메뉴에서 목록에서 빼 주세요.`, '소다팝'); return; }
             r = fixed;
         }
         const c = ctx();
@@ -157,7 +157,7 @@ async function openChat(r) {
         }
     } catch (error) {
         warn(error);
-        globalThis.toastr?.error?.('채팅을 열지 못했어요.', 'Blue Lemonade');
+        globalThis.toastr?.error?.('채팅을 열지 못했어요.', '소다팝');
     } finally { busy = false; render(); }
 }
 
@@ -439,7 +439,7 @@ async function newFolder(parent, refs = null) {
     const name = await inputName(parent ? '새 하위 폴더 이름' : '새 폴더 이름');
     if (!name) return;
     const d = data(), id = core.addFolder(d, name, parent);
-    if (!id) { globalThis.toastr?.warning?.(`폴더는 ${core.LIMITS.folders}개까지예요.`, 'Blue Lemonade'); return; }
+    if (!id) { globalThis.toastr?.warning?.(`폴더는 ${core.LIMITS.folders}개까지예요.`, '소다팝'); return; }
     for (const f of d.folders) if (f.id === parent) f.open = true;
     if (refs?.length) { for (const r of refs) core.setEntry(d, r, { in: id }); picking = null; }
     save();
@@ -482,7 +482,7 @@ async function renameChat(r) {
         const c = ctx(), characterId = r.k === 'c' ? (c.characters || []).findIndex(x => x.avatar === r.o) : undefined;
         // 실리태번이 파일 이름을 바꾸고 CHAT_RENAMED 를 알려요 → onRenamed 가 저장 · 목록을 고쳐요
         await script.renameGroupOrCharacterChat({ characterId, groupId: r.k === 'g' ? r.o : undefined, oldFileName: r.f, newFileName: clean, loader: true });
-    } catch (error) { warn(error); globalThis.toastr?.error?.('이름을 바꾸지 못했어요.', 'Blue Lemonade'); }
+    } catch (error) { warn(error); globalThis.toastr?.error?.('이름을 바꾸지 못했어요.', '소다팝'); }
 }
 
 // ───────── 지우기 ─────────
@@ -490,7 +490,7 @@ async function deleteFlow(refs) {
     if (busy) return;
     const list = refs.filter(r => !isCurrent(r));
     const skipped = refs.length - list.length;
-    if (!list.length) { globalThis.toastr?.info?.('지금 열려 있는 채팅은 지울 수 없어요.', 'Blue Lemonade'); return; }
+    if (!list.length) { globalThis.toastr?.info?.('지금 열려 있는 채팅은 지울 수 없어요.', '소다팝'); return; }
     const shown = list.slice(0, 15).map(r => `· ${nameOf(r) || r.o} — ${r.f}`).join('\n') + (list.length > 15 ? `\n… 외 ${list.length - 15}개` : '');
     if (!(await ask(`${shown}${skipped ? `\n\n지금 열려 있는 채팅 ${skipped}개는 빼고 지워요.` : ''}`, { title: `채팅 ${list.length}개를 지울까요?`, ok: '다음', cancel: '취소' }))) return;
     if (!(await ask(`서버에서 채팅 파일 ${list.length}개가 지워지고 되돌릴 수 없어요. 고정 · 폴더에서도 빠져요.`, { title: '정말 지울까요?', ok: '지우기', cancel: '취소', danger: true }))) return;
@@ -543,9 +543,9 @@ async function deleteFlow(refs) {
     for (const r of done) { const k = core.rowKey(r); byKey.delete(k); picking?.delete(k); }
     rows = rows.filter(r => byKey.has(core.rowKey(r)));
     picking = null; render();
-    if (!failed.length) globalThis.toastr?.success?.(`채팅 ${done.length}개를 지웠어요.`, 'Blue Lemonade');
+    if (!failed.length) globalThis.toastr?.success?.(`채팅 ${done.length}개를 지웠어요.`, '소다팝');
     else {
-        globalThis.toastr?.warning?.(`${done.length}개 지움 · ${failed.length}개는 못 지웠어요. 자세한 것은 콘솔(F12)에 있어요.`, 'Blue Lemonade');
+        globalThis.toastr?.warning?.(`${done.length}개 지움 · ${failed.length}개는 못 지웠어요. 자세한 것은 콘솔(F12)에 있어요.`, '소다팝');
         warn('지우지 못한 채팅', failed.map(x => ({ 주인: x.r.o, 채팅: x.r.f, 까닭: String(x.error?.message || x.error) })));
     }
 }

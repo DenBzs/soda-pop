@@ -1950,7 +1950,7 @@ function checkFilesMatch(retries = 3) {
         return;
     }
     toastr.warning(
-        `파일이 섞였어요 (index.js ${VERSION} / style.css ${cssVersion || '없음'}). ${EMBEDDED ? '블루 레몬에이드 폴더' : `extensions/${FOLDER} 폴더`}를 지우고 다시 설치해 주세요.`,
+        `파일이 섞였어요 (index.js ${VERSION} / style.css ${cssVersion || '없음'}). ${EMBEDDED ? '소다팝 폴더' : `extensions/${FOLDER} 폴더`}를 지우고 다시 설치해 주세요.`,
         TITLE,
         { timeOut: 15000 },
     );

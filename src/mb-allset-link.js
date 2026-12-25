@@ -4,6 +4,7 @@
 //   하는 일: 그 칸 맨 위 안내 글 바로 아래에 테마 한 줄(설명 + 「블루레몬 맞춤 열기」 단추)을 끼워요. 단추는 그 창을 닫고 레몬 탭으로(테마 설정 찾기와 같은 길 gotoMbLemon).
 //   그 확장의 요소 · 자료 · 파일은 안 건드려요(제 줄 하나만 더해요). 「원작 그대로 보기」면 안 넣어요. 꼴은 맞춤 시트(@mb drawer).
 //   감시자를 새로 걸지 않아요: 화살표 모듈(src/mb-arrow.js)의 채팅 밖 구독을 나눠 받아요(감시 허브 구독 자리를 늘리지 않게). 시험: tools/tests/mb-allset-link.mjs
+import { SODA_SVG } from './soda-mark.js';
 import { onMbAdded } from './mb-arrow.js';
 import { gotoMbLemon } from './mb-lemon.js';
 
@@ -17,10 +18,10 @@ export function addLink(sheet, { go = path => gotoMbLemon(path, sheet?.ownerDocu
     if (!doc || raw(doc) || sheet.querySelector(`:scope > .${ROW}`)) return false;
     const row = doc.createElement('div'); row.className = ROW;
     const text = doc.createElement('small'); text.className = 'ss-hint';
-    text.textContent = '그림 · 간격 · 칩 · 데이터를 고치는 블루레몬 맞춤은 확장 › 미트볼 상태창 › 블루레몬 탭에 있어요.';
+    text.textContent = '그림 · 간격 · 칩 · 데이터를 고치는 소다팝 맞춤은 확장 › 미트볼 상태창 › 소다팝 탭에 있어요.';
     const btn = doc.createElement('button'); btn.type = 'button'; btn.className = 'ss-btn sm';
-    const ico = doc.createElement('i'); ico.className = 'fa-solid fa-lemon'; ico.setAttribute('aria-hidden', 'true');
-    btn.append(ico, doc.createTextNode(' 블루레몬 맞춤 열기'));
+    const ico = doc.createElement('i'); ico.innerHTML = SODA_SVG; ico.setAttribute('aria-hidden', 'true');
+    btn.append(ico, doc.createTextNode(' 소다팝 맞춤 열기'));
     btn.addEventListener('click', async event => {
         event.preventDefault(); event.stopPropagation();
         try { btn.closest('dialog')?.querySelector(CLOSE)?.click(); } catch { /* 창은 그대로 */ }
