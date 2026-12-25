@@ -190,8 +190,8 @@ export const SELF_ROWS = [
 ["id","bl-deus-popover","src/scripts/plain/deus-qr.js",653,"","",0],
 ["id","bl-deus-quick","src/scripts/plain/deus-qr.js",346,"","",0],
 ["id","bl-eb-css","src/geulkku-mart/edit-blocks.js",71,"","guarded",0],
-["id","bl-enabled-drawer","src/panel.js",2409,"","",0],
-["id","bl-enabled-popup","src/panel.js",2407,"","",0],
+["id","bl-enabled-drawer","src/panel.js",2416,"","",0],
+["id","bl-enabled-popup","src/panel.js",2414,"","",0],
 ["id","bl-flow","src/capture-resources.js",15,"","svg",0],
 ["id","bl-fr-title","src/first-run.js",174,"","",0],
 ["id","bl-frame-motion","src/frame-motion.js",128,"","",0],
@@ -625,5 +625,5 @@ export const SELF_ROWS = [
 ["settingsKey","regex_link","src/addons/regexlink/index.js",36,"regexlink","??=",0],
 ["settingsKey","regex_perf_kit","src/addons/regexlink/regexperf.js",62,"regexlink","||=",0],
 ["settingsKey","request_log","src/addons/perf/state.js",125,"perf","=",0],
-["settingsKey","salty","src/panel.js",3256,"","=",0]
+["settingsKey","salty","src/panel.js",3263,"","=",0]
 ];

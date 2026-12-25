@@ -24,8 +24,8 @@ export function favoriteButton(entry) {
     const on=readFavorites().some(e=>favoriteKey(e)===favoriteKey(entry));
     return `<button type="button" class="bl-favorite-toggle" data-favorite="${esc(JSON.stringify(tidy(entry)))}" aria-pressed="${on}" aria-label="${esc(entry.title)} 즐겨찾기 ${on?'해제':'고정'}" title="즐겨찾기 ${on?'해제':'고정'}">${STAR}</button>`;
 }
-export function favoritesMarkup(current) {
-    const items=readFavorites();
+export function favoritesMarkup(current, shown = () => true) {
+    const items=readFavorites().filter(shown);
     // 1.0.0: 비었으면 머리 한 줄(짧은 안내는 그 줄 안), 있으면 칩 줄 — 늘 두 줄을 차지하던 설명 문단을 걷었어요
     return `<section class="bl-favorites"><header><b>즐겨찾기</b>${items.length?'<small></small>':'<small>별을 누르면 여기 고정돼요</small>'}<span>현재 화면 ${favoriteButton(current)}</span></header>${items.length?`<div class="bl-favorite-chips">${items.map(e=>`<span class="bl-favorite-chip"><button type="button" data-favorite-jump="${esc(JSON.stringify(e))}">${esc(e.title)}</button>${favoriteButton(e)}</span>`).join('')}</div>`:''}</section>`;
 }

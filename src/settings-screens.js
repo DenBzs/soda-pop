@@ -20,6 +20,28 @@ export function screenTitle(tab, sub, subs) {
     return mergedOf(tab, sub)?.label || subs[tab]?.find(([id]) => id === sub)?.[1] || '';
 }
 
+/** 「확장만」 모드에서도 듣는 화면 — 나머지(글자 · 채팅 모양 · 이미지 …)는 테마가 켜져야 들어서 목록 · 검색 · 즐겨찾기에서 숨겨요(저장값은 그대로) */
+const EXT_ONLY_SCREENS = { theme: ['palette', 'changes', 'backup', 'update', 'etc'], chat: ['etc'], prompt: ['deus', 'fruit'] };
+/** 보이는 화면 안에서도 테마가 켜져야 듣는 검색 항목은 빼요 — 남길 것만 적어요(제목 또는 설정 경로) */
+const EXT_ONLY_ENTRIES = {
+    'chat/etc': ['koUi', 'chat.emptyGuard', 'chat.noteCarry', 'searchAi.on', 'syncWatch', '진단 복사 · 진단 파일'],
+    'prompt/deus': ['데우스 빠른 설정'], 'prompt/fruit': ['과일 계열 (과일 · 야한과일 · 청과)'],
+};
+const THEME_ONLY_ENTRIES = ['채팅방마다 다른 에이드', '오늘의 에이드', '다른 확장 색 유지'];
+const extOnly = s => s.usageMode === 'extensions';
+export const screenShown = (s, tab, sub) => !extOnly(s) || tab === 'extensions' || !!EXT_ONLY_SCREENS[tab]?.includes(sub);
+/** 검색 결과 · 즐겨찾기 한 줄을 보일지 ({ tab, sub, title, path }) */
+export function entryShown(s, e) {
+    if (!extOnly(s) || e.path === 'chat.backClose' || /^@mb/.test(e.path || '')) return true;
+    if (!screenShown(s, e.tab, e.sub) || THEME_ONLY_ENTRIES.includes(e.title)) return false;
+    const keep = EXT_ONLY_ENTRIES[`${e.tab}/${e.sub}`];
+    return !keep || !(e.path || e.anchor) || keep.includes(e.path) || keep.includes(e.title);
+}
+/** 목록에 보일 화면만 */
+export function shownScreens(s, subs) {
+    return Object.fromEntries(Object.entries(subs).map(([tab, list]) => [tab, list.filter(([id]) => screenShown(s, tab, id))]));
+}
+
 /** 화면(tab/sub)마다 바꾼 설정 수 — changes: changedSettings() 결과, route: settingRoute */
 export function changedByScreen(changes, route) {
     const out = {};
@@ -46,6 +68,7 @@ export function catalogMarkup(tabs, subs, current, counts = {}) {
             const icon = SCREEN_ICONS[`${tab}/${id}`] || (tab === 'extensions' && PRIVATE_ADDONS[id]?.icon);   // 10-31 사용자: 아이콘 있는 목록(글자에는 안 섞여 자동 검사 · 즐겨찾기의 이름 대조는 그대로)
             rows.push(`<button type="button" data-act="editor-route" data-tab="${tab}" data-sub="${id}" aria-current="${here ? 'page' : 'false'}"${n ? ` data-count="${n}" aria-label="${esc(name)}, 바꾼 설정 ${n}개"` : ''}>${icon ? `<i class="fa-solid ${icon}" aria-hidden="true"></i>` : ''}${esc(name)}</button>`);
         }
+        if (!rows.length) return '';
         return `<div class="bl-editor-category"><h4>${title}</h4>${rows.join('')}</div>`;
     }).join('');
 }

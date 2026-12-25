@@ -35,7 +35,7 @@ setPerfTail(EXTCHECK_CARD);
 import { wordToolsMarkup, bindWordTools } from './word-tools.js';   // 1.0.0 되살림: 단어 치환 · 잠시 가리기 · 채팅 캡처 페이지(8.2.5 그대로 한 모듈)
 import { bindEditor, openEditorCatalog, arrangeEditor, revealEditorTarget, selectEditorGroup } from './settings-editor.js';
 import { openFoldsFor } from './settings-advanced.js';
-import { catalogMarkup, chipsMarkup, screenTitle, changedByScreen } from './settings-screens.js';   // 1.0.0 같은 틀 화면 합치기 · 설정 선택 목록
+import { catalogMarkup, chipsMarkup, screenTitle, changedByScreen, screenShown, entryShown, shownScreens } from './settings-screens.js';   // 1.0.0 같은 틀 화면 합치기 · 설정 선택 목록
 import { SettingsHistory } from './settings-history.js';
 import { bindTouchSliders } from './touch-sliders.js';
 import { restorePreviewRules } from './lite.js';
@@ -355,6 +355,7 @@ export function mountPanel(container, { popup = false, onFullscreen = null, init
     if (popup && initialExtension === 'mb-deco') { ui.tab = 'chat'; ui.subs.chat = 'screen'; ui.picker = null; ui.mbOnly = true; }
     else if (popup) ui.mbOnly = false;   // 1.5.2 통합: 평소대로 연 창은 좁은 보기를 풀어요(꾸미기에서 한 번 연 뒤 검색 · 변경한 설정이 그 세 칸에 갇혀 있었어요)
     const root = document.createElement('div');
+    if (!ui.mbOnly && !screenShown(getSettings(), ui.tab, subOf(ui.tab))) { ui.tab = 'theme'; if (!screenShown(getSettings(), 'theme', subOf('theme'))) ui.subs.theme = 'palette'; }   // 확장만: 마지막에 보던 화면이 숨긴 화면이면 색 화면으로
     root.className = popup ? 'salty-panel in-popup bl-editor' : 'salty-panel bl-editor';
     root._onFullscreen = onFullscreen;
     // 1.4.x 최적화 3차: 설정 창(.salty-panel)을 문서에 넣기 전에 테마 시트의 `.salty-panel *` 지킴 갈래를 원래 꼴로(src/cheap-guards.js — 창이 없을 땐 조상을 걷지 않는 꼴)
@@ -367,6 +368,7 @@ export function mountPanel(container, { popup = false, onFullscreen = null, init
     bindEditor(root);
     const navigate = entry => {
         if (isLemonPath(entry.path)) { goMbLemon(root, entry.path); return; }   // 1.7.4 「미트볼 맞춤」 (옛 이름 · 별칭 그대로) → 확장 탭의 레몬 탭
+        if (entry.path === 'chat.backClose' && usageMode(getSettings()) === 'extensions') entry = { ...entry, sub: 'etc' };   // 확장만: 이 줄은 채팅 › 기타에 보여요
         if (GONE_SUBS[entry.tab]?.[entry.sub]) entry = { ...entry, sub: GONE_SUBS[entry.tab][entry.sub] };   // 1.0.0 걷은 화면 id(옛 즐겨찾기 · 검색) → 남은 화면
         if (!SUBS[entry.tab]?.some(([sub])=>sub===entry.sub) && !(entry.tab==='theme'&&entry.sub==='custom')) return;
         root._catalogOpen = false;
@@ -395,11 +397,12 @@ export function mountPanel(container, { popup = false, onFullscreen = null, init
         read: path => path === 'palette' ? paletteBrightness(getSettings().palette) : getPath(getSettings(), path),
         write: changes => update(st => { for (const [path, value] of changes) { if (path === 'palette') st.palette = withBrightness(st.palette, value); else setPath(st, path, value); } }),
         ai: () => getSettings().searchAi || {},
+        shown: entry => entryShown(getSettings(), entry),
     });
     bindFavorites(root, navigate, () => {
         for (const panel of panels) {
             const currentSub=subOf(ui.tab),title=screenTitle(ui.tab,currentSub,SUBS)||'직접 테마 만들기';
-            panel.querySelector('.bl-favorites')?.replaceWith(document.createRange().createContextualFragment(favoritesMarkup({tab:ui.tab,sub:currentSub,title})));
+            panel.querySelector('.bl-favorites')?.replaceWith(document.createRange().createContextualFragment(favoritesMarkup({tab:ui.tab,sub:currentSub,title}, e => entryShown(getSettings(), e))));
             paintSettingsSearch(panel);
         }
     });
@@ -1319,7 +1322,7 @@ function fontBlock(s, slot) {
 // ───────── 테마 ─────────
 function tabTheme(s, sub) {
     if(sub==='etc')return `<div class="salty-group">${row('새 버전 확인', '꺼짐', '원작자 저장소가 사라져서 업데이트를 받지 않는 개인용 판이에요')}</div><div class="bl-etc-grid"><details class="bl-usage-mode"><summary>사용 모드: <strong>${({both:'테마 + 확장',theme:'테마만',extensions:'확장만',zero:'소다팝 제로'})[usageMode(s)]}</strong></summary><div class="bl-usage-mode-body"><label>사용 모드<select data-usage-mode aria-label="사용 모드">${[['both','테마 + 확장'],['theme','테마만'],['extensions','확장만'],['zero','소다팝 제로 (모양만 · 빠르게)']].map(([v,label])=>`<option value="${v}" ${usageMode(s)===v?'selected':''}>${label}</option>`).join('')}</select></label><p>선택한 모드만 실행해요. 기존 설정은 보관해요.</p><p>제로는 색 · 글꼴 · 말풍선 같은 모양만 켜요. 내장 도구 · 확장 기능 · 성능 보조는 불러오지 않아 가장 가벼워요.</p><button type="button" class="salty-btn" data-usage-apply>저장하고 새로고침</button><span role="status" data-usage-status></span></div></details>
-        <div class="salty-group bl-ext-colors">${row('다른 확장 색 유지', toggle('compat.preserveExtensionColors', !!s.compat?.preserveExtensionColors), '확장 설정 창과 지원되는 팝업이 원래 색을 써요')}${s.compat?.preserveExtensionColors ? extColorList(s) : ''}</div>
+        ${usageMode(s) === 'extensions' ? '' : `<div class="salty-group bl-ext-colors">${row('다른 확장 색 유지', toggle('compat.preserveExtensionColors', !!s.compat?.preserveExtensionColors), '확장 설정 창과 지원되는 팝업이 원래 색을 써요')}${s.compat?.preserveExtensionColors ? extColorList(s) : ''}</div>`}
         <div class="salty-group bl-first-run-row" data-search-anchor="처음 설정 다시 보기">${row('처음 설정 다시 보기', '<button type="button" class="salty-btn salty-btn-icon" data-act="first-run" aria-label="처음 설정 다시 보기"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></button>', '팔레트 · 글꼴 · 읽기 방식 · 기기 알림 · 쓰는 방식')}</div></div>`;
     // 8.2.5 설치 · 충돌 점검 — 1.0.0 되살림: 무결성표(build-info.js)가 커서 그 화면을 열 때만 받아요(bindHealthSlot)
     // 1.0.1 테마 업데이트 상자(판 목록 · 업데이트 · 새로고침)를 설치 점검 위에 되살려요(bindUpdateSlot)
@@ -1361,7 +1364,8 @@ function tabTheme(s, sub) {
             ${stack('자동 기준', seg('auto.by', [['system', '기기 다크 모드'], ['time', '시간']]))}
             ${s.auto.by === 'time' ? `<div class="salty-row"><span>나이트 시작</span><input type="time" class="salty-time" data-time-path="auto.night" value="${esc(s.auto.night)}" aria-label="나이트 시작"></div><div class="salty-row"><span>화이트 시작</span><input type="time" class="salty-time" data-time-path="auto.day" value="${esc(s.auto.day)}" aria-label="화이트 시작"></div>` : ''}
         </div>` : '';
-    return `${chatPreview()}<div class="bl-palette-tint">${slider(mode === 'dark' ? 'nightTint' : 'lightTint', '배경 테마색 농도', mode === 'dark' ? 1 : .5, 20, .5)}<small>${mode === 'dark' ? '기본 1% · 차콜' : '기본 0.5% · 화이트'}부터 20%까지. 직접 고친 배경색은 유지해요.</small></div><div class="salty-palette-toolbar"><span>${auto ? '자동 · ' : ''}${mode === 'light' ? '화이트' : '나이트'}</span><div class="salty-mode-switch" role="group" aria-label="테마 밝기">${['light', 'dark'].map(kind => `<button type="button" data-act="palette-mode" data-mode="${kind}" aria-label="${kind === 'light' ? '화이트' : '나이트'} 모드" aria-pressed="${!auto && mode === kind}"><i class="fa-regular fa-${kind === 'light' ? 'sun' : 'moon'}" aria-hidden="true"></i></button>`).join('')}<button type="button" data-act="palette-auto" aria-label="자동" aria-pressed="${auto}"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button></div></div>${autoOptions}<div class="salty-palettes">${cards}${custom}</div>${customLibrary(s)}${adeRows(s)}${mixControls(s,{slider,esc})}`;
+    const ext = usageMode(s) === 'extensions';   // 확장만: 팔레트는 소다팝 창에만 칠해져요 — 채팅 미리보기 · 자동 · 채팅방별 에이드는 빼요
+    return `${ext ? '<p class="salty-note">「확장만」 모드에서는 소다팝 창의 색만 바뀌어요. 채팅 화면은 그대로예요.</p>' : chatPreview()}<div class="bl-palette-tint">${slider(mode === 'dark' ? 'nightTint' : 'lightTint', '배경 테마색 농도', mode === 'dark' ? 1 : .5, 20, .5)}<small>${mode === 'dark' ? '기본 1% · 차콜' : '기본 0.5% · 화이트'}부터 20%까지. 직접 고친 배경색은 유지해요.</small></div><div class="salty-palette-toolbar"><span>${auto ? '자동 · ' : ''}${mode === 'light' ? '화이트' : '나이트'}</span><div class="salty-mode-switch" role="group" aria-label="테마 밝기">${['light', 'dark'].map(kind => `<button type="button" data-act="palette-mode" data-mode="${kind}" aria-label="${kind === 'light' ? '화이트' : '나이트'} 모드" aria-pressed="${!auto && mode === kind}"><i class="fa-regular fa-${kind === 'light' ? 'sun' : 'moon'}" aria-hidden="true"></i></button>`).join('')}${ext ? '' : `<button type="button" data-act="palette-auto" aria-label="자동" aria-pressed="${auto}"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>`}</div></div>${ext ? '' : autoOptions}<div class="salty-palettes">${cards}${custom}</div>${customLibrary(s)}${ext ? '' : adeRows(s)}${mixControls(s,{slider,esc})}`;
 
 }
 
@@ -1782,6 +1786,7 @@ function profileControls(s, prefix = 'profile') {
     </div>${frameControls(prefix, p)}` : ''}${prefix === 'profile' ? multiAvatarSection(s) : ''}`;
 }
 
+const backCloseRow = s => row('뒤로 가기로 창 닫기', toggle('chat.backClose', s.chat.backClose !== false), '폰의 뒤로 가기를 누르면 테마가 연 창(설정 · 로그 복사 · 애드온 창 · 확인 창 · 목록 팝업 · 메뉴)이 맨 위부터 한 겹씩 닫혀요 · 창이 없을 때는 원래대로예요 · 끄면 뒤로 가기가 창을 안 닫고 원래대로(페이지 뒤로) 가요 · 미트볼 창은 아래 스위치를 따라가요');
 function tabChat(s, sub) {
     if (sub === 'profile') return profileControls(s);
     if (sub === 'user-profile') return profileControls(s, 'userProfile');
@@ -1825,7 +1830,7 @@ function tabChat(s, sub) {
         ${cap('단추 설명')}<div class="salty-group">
             ${row('단추 길게 누르면 설명 보기', toggle('longpressHelp', s.longpressHelp !== false), '실리태번 · 테마 단추를 꾹 누르면 무슨 기능인지 작은 창으로 알려 줘요 · PC 는 마우스를 올려 두면 풍선 글로 보여요 · 짧게 누르면 원래 동작 그대로예요')}
         </div>
-        ${cap('실리태번 한국어')}<div class="salty-group">
+        `, works = `${cap('실리태번 한국어')}<div class="salty-group">
             ${row('한국어 화면 다듬기', toggle('koUi', s.koUi !== false), '실리태번 화면에 영어로 남은 글과 어색한 번역을 자연스러운 한국어로 바꿔요 · 실리태번 언어가 한국어일 때만 바꾸고, 켜고 끈 것은 새로고침 뒤에 적용돼요')}
         </div>
         ${cap('채팅 저장')}<div class="salty-group">
@@ -1839,16 +1844,17 @@ function tabChat(s, sub) {
         ${cap('다른 기기')}<div class="salty-group">
             ${row('다른 기기 변경 알림', toggle('syncWatch', s.syncWatch !== false), '이 채팅이 다른 기기에서 바뀌면 위에 띠를 띄우고, 덮어쓰기 전에 물어요')}
         </div>
-        ${cap('입력창')}<div class="salty-group">
+        `, inputBox = `${cap('입력창')}<div class="salty-group">
             ${row('입력창 높이 고정', toggle('inputBox.hold', s.inputBox?.hold === true), '입력 중 자동 수정 밑줄이 잠깐 다른 줄에 보이면 켜 보세요 · 입력창을 다섯 줄 높이로 두고 넘치면 안에서 스크롤해요')}
             ${row('자동 수정 밑줄 끄기', toggle('inputBox.noCorrect', s.inputBox?.noCorrect === true), '입력창에서 키보드의 자동 수정 · 맞춤법 표시를 꺼요')}
         </div>
-        ${cap('진단', '지금 상태를 한 덩어리로')}<div class="salty-group">
+        `, diag = `${cap('진단', '지금 상태를 한 덩어리로')}<div class="salty-group">
             ${row('진단 복사', '<button class="salty-btn salty-btn-icon" data-act="diag-copy" aria-label="진단 복사"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>', '버전 · 화면 · 표시 옵션 · 커스텀 CSS · 확장 · 최근 오류(번역 중단 이유)를 글로 복사해요. 댓글에 붙여 넣으면 돼요')}
             ${row('진단 파일 만들기', '<button class="salty-btn salty-btn-icon" data-act="diag-file" aria-label="진단 파일 만들기"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i></button>', '판 · 켜진 기능 · 최근 오류 · 메시지 하나의 번역 검사를 JSON 파일 하나로')}
         </div>
 `;
-        return `${customCss}`;
+        if (usageMode(s) === 'extensions') return `${cap('창 닫기')}<div class="salty-group">${backCloseRow(s)}</div>${works}${diag}`;   // 확장만: 테마가 켜져야 듣는 묶음은 빼요
+        return `${customCss}${works}${inputBox}${diag}`;
     }
     if (sub === 'screen') {
         // 1.5.2 미트볼 꾸미기 칸(글꼴 · 얼굴 표시 · 색 톤): 사용자 「블루레몬에 넣지 말고 미트볼 꾸미기 쪽에」 — 보통 때는 이 화면에 안 보이고,
@@ -1898,7 +1904,7 @@ function tabChat(s, sub) {
         </div>
         ${cap('메시지 단추', '··· 메뉴 밖에 늘 보일 단추')}<div class="salty-group">
             ${mesPinPicker(s)}
-            ${row('뒤로 가기로 창 닫기', toggle('chat.backClose', s.chat.backClose !== false), '폰의 뒤로 가기를 누르면 테마가 연 창(설정 · 로그 복사 · 애드온 창 · 확인 창 · 목록 팝업 · 메뉴)이 맨 위부터 한 겹씩 닫혀요 · 창이 없을 때는 원래대로예요 · 끄면 뒤로 가기가 창을 안 닫고 원래대로(페이지 뒤로) 가요 · 미트볼 창은 아래 스위치를 따라가요')}
+            ${backCloseRow(s)}
         </div>
         ${cap('퀵 리플라이')}<div class="salty-group bl-control-grid bl-qr-controls">
             <div class="bl-inline-preview" data-pv="qr">${qrSample(s.chat.qrFind !== false && globalThis.quickReplyApi?.settings?.isEnabled === true, s.chat.qrCtxNames === true, s)}</div>
@@ -2057,6 +2063,7 @@ function tabPrompt(s,sub) {
     const head = `${cap('데우스 엑스 마키나')}<p class="bl-prompt-source">호환 대상 프롬프트 · <a href="https://www.reddit.com/r/SillyTavernAI/s/ldSEyIl3Gx" target="_blank" rel="noopener noreferrer">데우스 원문 보기 ↗</a></p>${promptToolsMarkup('deus')}<div class="salty-group">
             ${row('프롬프트 호환', toggle('deus.on', on), '이 프리셋의 트래커 · 장면 계획 · 상태 카드를 테마에 맞춰요')}
         </div>`;
+    if (usageMode(s) === 'extensions') return `${cap('데우스 엑스 마키나')}${promptToolsMarkup('deus')}`;   // 확장만: 빠른 설정 · 이름 한글화만 들어요
     if (!on) return `${head}<p class="salty-note">데우스 엑스 마키나 프리셋을 쓸 때만 켜 주세요. 끄면 아래 설정이 모두 쉬어요 (고른 값은 남아요).</p>${fruitTypographyGroup('deus')}`;
     return `${regexPreview()}${head}
         ${cap('카드')}<div class="salty-group">
@@ -2398,7 +2405,7 @@ function render(root) {
         section = `<p class="salty-note" role="alert">이 항목을 표시하지 못했어요. 다른 탭으로 이동할 수 있으며 저장된 설정은 유지됩니다.</p><button type="button" class="salty-btn" data-act="tab" data-tab="theme">테마 설정으로 돌아가기</button>`;
     }
     const subLabel = screenTitle(ui.tab, sub, SUBS) || '직접 테마 만들기';
-    const catalog = catalogMarkup(TABS, SUBS, { tab: ui.tab, sub }, changedByScreen(changedSettings(s), settingRoute));
+    const catalog = catalogMarkup(TABS, shownScreens(s, SUBS), { tab: ui.tab, sub }, changedByScreen(changedSettings(s), settingRoute));
     // 서랍은 실리태번 머리에 이미 'Blue Lemonade' 가 있어서 켜기 한 줄만 (팝업은 머리가 없으니 제목을 그림)
     const head = root.classList.contains('in-popup')
         ? `<div class="salty-head">
@@ -2415,10 +2422,10 @@ function render(root) {
         <section class="salty-sec" data-tab="${ui.tab}" data-sub="${sub}">${section}</section>
         <div class="bl-editor-catalog" role="dialog" aria-modal="true" aria-label="설정 선택 목록" ${root._catalogOpen ? '' : 'hidden'}>
             <button type="button" class="bl-editor-scrim" data-act="editor-catalog-close" aria-label="설정 선택 닫기"></button>
-            <div class="bl-editor-directory"><div class="bl-editor-directory-head"><b>설정 선택</b><button type="button" data-act="editor-catalog-close" aria-label="설정 선택 닫기">×</button></div>${searchMarkup(root._settingsQuery || '')}<div class="bl-editor-directory-list">${catalog}${head}${s.activeStyle ? '<p class="salty-note">캐릭터 스타일 적용 중</p>' : ''}<div class="salty-checks">${issues.map((issue, i) => `<div class="salty-check"><span>${issue.text}</span>${issue.fix ? `<button class="salty-btn" data-act="fix" data-i="${i}">${issue.fix}</button>` : ''}</div>`).join('')}</div></div></div>
+            <div class="bl-editor-directory"><div class="bl-editor-directory-head"><b>설정 선택</b><button type="button" data-act="editor-catalog-close" aria-label="설정 선택 닫기">×</button></div>${searchMarkup(root._settingsQuery || '')}<div class="bl-editor-directory-list">${catalog}${usageMode(s) === 'extensions' ? '<p class="salty-note bl-ext-only-note">「확장만」 모드라 테마를 켜야 쓸 수 있는 메뉴는 숨겼어요. 테마 › 기타 설정 › 사용 모드를 「테마 + 확장」으로 바꾸면 다시 보여요.</p>' : ''}${head}${s.activeStyle ? '<p class="salty-note">캐릭터 스타일 적용 중</p>' : ''}<div class="salty-checks">${issues.map((issue, i) => `<div class="salty-check"><span>${issue.text}</span>${issue.fix ? `<button class="salty-btn" data-act="fix" data-i="${i}">${issue.fix}</button>` : ''}</div>`).join('')}</div></div></div>
         </div>`;
     arrangeEditor(root, `${ui.tab}/${sub}`, subLabel);
-    root.querySelector('.bl-editor-directory-list').insertAdjacentHTML('afterbegin',favoritesMarkup({tab:ui.tab,sub,title:subLabel}));
+    root.querySelector('.bl-editor-directory-list').insertAdjacentHTML('afterbegin',favoritesMarkup({tab:ui.tab,sub,title:subLabel}, e => entryShown(s, e)));
     root.querySelector('[data-usage-apply]')?.addEventListener('click',async(event)=>{
         const button=event.currentTarget, status=root.querySelector('[data-usage-status]');
         button.disabled=true;status.textContent='설정을 저장하고 있어요…';

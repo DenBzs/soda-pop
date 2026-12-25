@@ -256,7 +256,7 @@ const byTitle = new Map();
 for (const entry of SEARCH_ENTRIES) if (!byTitle.has(entry.title)) byTitle.set(entry.title, entry);
 export const entryByTitle = title => byTitle.get(title);
 // [{ entry, quick }] — quick: 사전이 그 뜻의 첫 결과에 붙인 「바로 바꿀 것」 [{ path, only }]
-export function searchResults(query) {
+export function searchResults(query, shown = () => true) {
  const raw=searchNormalize(String(query).slice(0,160));
  if(!raw.replaceAll(' ',''))return [];
  // 6.9.5 치고 있는 마지막 낱말은 앞부분으로 (띄어쓰기 전 · 한 글자만 쳐도): 자판 순서로 펴서 낱말 앞머리와 견준다. 다 친 같은 낱말은 아래에서 이미 센다
@@ -320,7 +320,7 @@ export function searchResults(query) {
   if(transfer&&!frame)score+=['styles','backup'].includes(entry.sub)?35:-10;
   score+=bonus.get(entry.id)||0;
   return {entry,score};
- }).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.entry.id-b.entry.id).slice(0,10).map(r=>({entry:r.entry,quick:quickFor.get(r.entry.id)||[]}));
+ }).filter(r=>r.score>0&&shown(r.entry)).sort((a,b)=>b.score-a.score||a.entry.id-b.entry.id).slice(0,10).map(r=>({entry:r.entry,quick:quickFor.get(r.entry.id)||[]}));
 }
 export const searchSettings = query => searchResults(query).map(r => r.entry);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -379,7 +379,7 @@ export function paintSettingsSearch(root) {
  list.hidden=!query.trim();if(list.hidden){list.replaceChildren();return;}
  if(!dict&&!root._intentsAsked){root._intentsAsked=true;loadIntents().then(()=>{if(root._settingsQuery)paintSettingsSearch(root);},()=>{});}
  const ops=root._searchOps||{}, read=typeof ops.read==='function'?ops.read:null;
- const items=searchResults(query), undo=root._searchUndo;
+ const items=searchResults(query,ops.shown), undo=root._searchUndo;
  const aiOn=!!(typeof ops.ai==='function'&&ops.ai()?.on), asking=root._searchAi?.state==='asking';
  const count=`<p>${items.length?'관련 설정 '+items.length+'개':'찾는 설정이 없어요. 다른 말이나 초성(ㅂㄱ)으로도 찾아보세요.'}</p>`;
  const status=undo?`<div class="bl-search-status bl-search-done" role="status"><p>${esc(undo.text)}</p><button type="button" class="salty-btn bl-search-ctl" data-search-undo>되돌리기</button></div>`
