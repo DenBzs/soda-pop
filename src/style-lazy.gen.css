@@ -16950,8 +16950,8 @@ html body .salty-panel.bl-editor .salty-seg.bl-screen-chips { display:flex; flex
 
 html body .salty-panel .bl-editor-directory .bl-editor-category h4 { grid-column:1 / -1; margin:16px 0 4px; padding:0 4px; border:0; border-radius:0; background:none; color:var(--salty-muted); font-size:calc(13 * var(--sp)); font-weight:650; line-height:1.4; }
 .bl-editor-directory .bl-editor-category:first-child h4 { margin-top:4px; }
-html body.salty .salty-panel .bl-editor-directory .bl-editor-category button { display:flex; align-items:center; gap:8px; min-height:36px; margin:0; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--salty-text); font:inherit; line-height:1.3; text-align:left; box-shadow:none; }
-@media (min-width:761px) and (hover:hover) { html body.salty .salty-panel .bl-editor-directory .bl-editor-category button { min-height:34px; } }
+html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category button { display:flex; align-items:center; gap:8px; min-height:36px; margin:0; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--salty-text); font:inherit; line-height:1.3; text-align:left; box-shadow:none; }
+@media (min-width:761px) and (hover:hover) { html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category button { min-height:34px; } }
 .bl-editor-directory .bl-editor-category { gap:0 8px; }
 .bl-editor-directory .bl-editor-category button[data-count]::after { content:attr(data-count); flex:none; margin-left:auto; display:inline-flex; align-items:center; height:20px; padding:0 8px; border:1px solid var(--salty-line); border-radius:10px; color:var(--salty-muted); font-size:12px; font-weight:400; line-height:1; }
 .bl-editor-directory .bl-editor-category button > i { flex:none; width:16px; text-align:center; color:var(--salty-muted); font-size:calc(13 * var(--sp)); }
@@ -20547,6 +20547,8 @@ body.salty #rm_extensions_block #prompt_template_settings > .inline-drawer > .in
   order: 3;
 }
 /* css/83-theme-off.css */
+html body:not(.salty) .salty-panel button,
+html body:not(.salty) .salty-panel small { color: inherit; }
 html body:not(.salty) #pt-panel #pt-page-localization .pt-localization-list .pt-check { gap: 8px; min-height: 36px; margin: 0; }
 html body:not(.salty) #pt-panel #pt-page-localization .pt-localization-list .pt-check > input { margin: 0; }
 html body:not(.salty) #pt-panel #pt-page-localization .pt-localization-list .pt-bl-help { margin: 0 0 8px; padding-left: 24px; font-size: 12px; line-height: 1.5; }
@@ -20581,6 +20583,13 @@ html body:not(.salty) dialog.popup[data-bl-popup~="settings"] .popup-body::-webk
 html body:not(.salty) dialog.popup[data-bl-popup~="settings"] .popup-content::-webkit-scrollbar,
 html body:not(.salty) dialog.popup[data-bl-popup~="settings"] .salty-panel::-webkit-scrollbar,
 html body:not(.salty) dialog.popup[data-bl-popup~="settings"] :is(.salty-panel:not(*))::-webkit-scrollbar { display: none; }
+html body:not(.salty) .salty-panel .bl-preview-kinds:is(.bl-s, *),
+html body:not(.salty) .salty-panel .bl-preview-samples:not([hidden]) { display: flex; align-items: center; gap: 2px; }
+html body:not(.salty) .salty-panel .bl-frame-library .bl-pick-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 100px; margin: 0; padding: 10px 6px; border: 1px solid var(--salty-line); border-radius: 12px; background: none; color: var(--salty-text); font: inherit; }
+html body:not(.salty) .salty-panel .bl-frame-library img { width: 48px; height: 64px; object-fit: contain; }
+html body:not(.salty) .salty-panel button.bl-addon-ver { height: 20px; margin: 0 0 0 8px; padding: 0 8px; border: 1px solid var(--salty-line); border-radius: 10px; background: none; color: var(--salty-muted); font-size: 12px; line-height: 18px; }
+html body:not(.salty) .bl-ctsi-dialog small { color: var(--salty-muted, inherit); }
+html body:not(.salty) dialog.bl-notes-dialog .bl-notes-guide { box-sizing: border-box; width: 22px; height: 22px; margin: 0 0 0 6px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; font-size: 12px; line-height: 22px; text-align: center; }
 /* css/84-button-groups.css */
 html:not(#bl-groups-off) body.salty .bl-btn-grid:is(#bl-s, *):not([data-bl-cols="1"]), html:not(#bl-groups-off) body.salty :where(.translation-backup-buttons):where(.llmt-card .translation-backup-buttons):is(#bl-s, *):is(.bl-s, *):not([data-bl-cols="1"]), html:not(#bl-groups-off) body.salty .llmt-btn-group:is(#bl-s, *):not([data-bl-cols="1"]), html:not(#bl-groups-off) body.salty .llmt-gl-actions:is(#bl-s, *):not([data-bl-cols="1"]), html:not(#bl-groups-off) body.salty .llmt-check-actions:is(#bl-s, *):not([data-bl-cols="1"]), html:not(#bl-groups-off) body.salty :where(.lv-actions):is(#lv_settings .lv-actions):not([data-bl-cols="1"]), html:not(#bl-groups-off) body.salty .ms-fallback-actions:is(#bl-s, *):not([data-bl-cols="1"]), html:not(#bl-groups-off) body.salty :where(.bl-addon-actions:has(> button + button)):is(#bl-s, *):is(.bl-s, *):not([data-bl-cols="1"]) {
   display: grid !important;

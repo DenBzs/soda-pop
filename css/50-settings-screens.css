@@ -24,12 +24,12 @@ html body .salty-panel.bl-editor .salty-sec .salty-seg.bl-screen-chips > button 
 html body .salty-panel .bl-editor-directory .bl-editor-category h4 { grid-column:1 / -1; margin:16px 0 4px; padding:0 4px; border:0; border-radius:0; background:none; color:var(--salty-muted); font-size:calc(13 * var(--sp)); font-weight:650; line-height:1.4; }
 .bl-editor-directory .bl-editor-category:first-child h4 { margin-top:4px; }
 /* 화면 이름 칸: 글자 단추 높이(폰 36 · PC 34)에 딱 맞게 — 위아래 여백을 칸 높이에서 계산 */
-html body.salty .salty-panel .bl-editor-directory .bl-editor-category button { display:flex; align-items:center; gap:8px; min-height:36px; margin:0; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--salty-text); font:inherit; line-height:1.3; text-align:left; box-shadow:none; }
-@media (min-width:761px) and (hover:hover) { html body.salty .salty-panel .bl-editor-directory .bl-editor-category button { min-height:34px; } }
-html body.salty .salty-panel .bl-editor-directory .bl-editor-category button:hover { background:var(--salty-fill-shade, var(--salty-shade)); }
-html body.salty .salty-panel .bl-editor-directory .bl-editor-category button[hidden] { display:none; }
+html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category button { display:flex; align-items:center; gap:8px; min-height:36px; margin:0; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--salty-text); font:inherit; line-height:1.3; text-align:left; box-shadow:none; }
+@media (min-width:761px) and (hover:hover) { html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category button { min-height:34px; } }
+html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category button:hover { background:var(--salty-fill-shade, var(--salty-shade)); }
+html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category button[hidden] { display:none; }
 /* 지금 화면 표시는 예전 그대로(56-control-consistency 와 같은 값) — 위 칸 규칙이 덮지 않게 같은 범위로 다시 적어요 */
-html body.salty .salty-panel .bl-editor-directory .bl-editor-category button[aria-current="page"] { background:var(--salty-fill-accent-10, var(--salty-accent-10)); color:var(--salty-accent-ink, var(--salty-accent)); font-weight:650; box-shadow:inset 3px 0 0 var(--salty-accent); }
+html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category button[aria-current="page"] { background:var(--salty-fill-accent-10, var(--salty-accent-10)); color:var(--salty-accent-ink, var(--salty-accent)); font-weight:650; box-shadow:inset 3px 0 0 var(--salty-accent); }
 .bl-editor-directory .bl-editor-category { gap:0 8px; }
 /* 바꾼 설정 수: 판 알약과 같은 규격(12px · 높이 20 · 0 8 · 1px 선 · 모서리 10) — 글자에 섞지 않고 data-count 로 */
 .bl-editor-directory .bl-editor-category button[data-count]::after { content:attr(data-count); flex:none; margin-left:auto; display:inline-flex; align-items:center; height:20px; padding:0 8px; border:1px solid var(--salty-line); border-radius:10px; color:var(--salty-muted); font-size:12px; font-weight:400; line-height:1; }

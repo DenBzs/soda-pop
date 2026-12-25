@@ -1,4 +1,4 @@
-/* src/panel.gen.css — tools/build-css.cjs 가 tools/css-gates.cjs 기준으로 첫 장 · 전체 장에서 뗀 규칙 179개(테마 설정 창(.salty-panel — src/panel.js mountPanel 만 만들어요) 안에서만 맞는 규칙. index.js loadPanel · first-run.js 가 창을 만들기 전에 이 시트를 받아요) — 고치지 말 것. src/lite.js 가 테마 설정 창을 만들기 전에(index.js loadPanel · first-run.js) 테마 시트 뒤에 붙여요 (build 5b3f479660a4) */
+/* src/panel.gen.css — tools/build-css.cjs 가 tools/css-gates.cjs 기준으로 첫 장 · 전체 장에서 뗀 규칙 182개(테마 설정 창(.salty-panel — src/panel.js mountPanel 만 만들어요) 안에서만 맞는 규칙. index.js loadPanel · first-run.js 가 창을 만들기 전에 이 시트를 받아요) — 고치지 말 것. src/lite.js 가 테마 설정 창을 만들기 전에(index.js loadPanel · first-run.js) 테마 시트 뒤에 붙여요 (build 5b3f479660a4) */
 body.salty-dark .salty-panel {
   --danger: var(--salty-danger);
 }
@@ -153,9 +153,9 @@ html body .salty-panel.bl-editor .salty-sec .salty-seg.bl-screen-chips > button 
 html body .salty-panel.bl-editor .bl-editor-group-body > .salty-group.salty-sizes { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px 16px; }
 html body .salty-panel.bl-editor .bl-editor-group-body > .salty-group.salty-sizes > * { grid-column:auto; min-width:0; margin:0; }
 }
-html body.salty .salty-panel .bl-editor-directory .bl-editor-category button:hover { background:var(--salty-fill-shade, var(--salty-shade)); }
-html body.salty .salty-panel .bl-editor-directory .bl-editor-category button[hidden] { display:none; }
-html body.salty .salty-panel .bl-editor-directory .bl-editor-category button[aria-current="page"] { background:var(--salty-fill-accent-10, var(--salty-accent-10)); color:var(--salty-accent-ink, var(--salty-accent)); font-weight:650; box-shadow:inset 3px 0 0 var(--salty-accent); }
+html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category button:hover { background:var(--salty-fill-shade, var(--salty-shade)); }
+html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category button[hidden] { display:none; }
+html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category button[aria-current="page"] { background:var(--salty-fill-accent-10, var(--salty-accent-10)); color:var(--salty-accent-ink, var(--salty-accent)); font-weight:650; box-shadow:inset 3px 0 0 var(--salty-accent); }
 .salty-panel .bl-editor-directory .bl-favorite-chip > .bl-favorite-toggle { flex:0 0 32px; width:32px; min-height:32px; }
 html body .salty-panel.bl-editor .bl-advanced .bl-advanced-body > .bl-editor-group:first-child > .bl-editor-group-head { margin-top:4px; }
 @container bl-editor (min-width:340px) {
@@ -311,8 +311,6 @@ html:not(#bl-pill-off):not(#bl-pill-gap-off) body.salty .salty-panel .salty-titl
   font-weight: 650;
   color: var(--salty-accent);
 }
-html body:not(.salty) .salty-panel button,
-html body:not(.salty) .salty-panel small { color: inherit; }
 html body:not(.salty) .salty-panel {
   --SmartThemeBodyColor: var(--salty-text);
   --SmartThemeEmColor: var(--salty-muted, var(--salty-text));
@@ -326,6 +324,25 @@ html body:not(.salty) .salty-panel .bl-preview-tools button[aria-pressed="true"]
 html body:not(.salty):not(#bl-h1):not(#bl-h2) .salty-panel :is(.bl-help-btn, .bl-word-help) > i::before { content: "\f128" !important; }
 html body:not(.salty):not(#bl-h1):not(#bl-h2) .salty-panel .bl-help-btn:focus-visible,
 html body:not(.salty):not(#bl-h1):not(#bl-h2) .salty-panel .bl-word-help:focus-visible { outline: 2px solid var(--salty-accent) !important; outline-offset: 2px !important; }
+html body:not(.salty) .salty-panel {
+  --bl-fs-micro: calc(var(--mainFontSize, 15px) * 0.8); --bl-fs-sub: calc(var(--mainFontSize, 15px) * 0.867); --bl-fs-ctl: calc(var(--mainFontSize, 15px) * 0.933);
+  --bl-fs-body: var(--mainFontSize, 15px); --bl-fs-head: calc(var(--mainFontSize, 15px) * 1.2);
+  --bl-ts-meta: var(--bl-fs-sub); --bl-ts-ctl: var(--bl-fs-ctl); --bl-ts-ui: var(--bl-fs-body); --bl-ts-head: var(--bl-fs-head);
+  --bl-s2: 8px; --bl-s3: 12px; --bl-r-xs: 6px; --bl-r-sm: 8px; --bl-r-md: 12px; --bl-r-lg: 16px; --bl-r-pill: 999px;
+  --bl-h-icon: 34px; --bl-h-ctl: 36px; --bl-h-lg: 40px;
+  --bl-param-pad: 6px 0 4px; --bl-param-row-gap: 4px; --bl-param-col-gap: 8px; --bl-knob-size: 22px; --bl-track-h: 5px;
+  --bl-card: var(--salty-card, var(--salty-surface)); --bl-overlay: var(--salty-overlay, var(--salty-surface));
+  --bl-control: var(--salty-shade); --bl-control-hover: var(--salty-shade-2); --bl-field: var(--bl-control); --bl-field-face: color-mix(in srgb, var(--bl-control) 50%, var(--bl-card));
+  --bl-hover: var(--salty-shade); --bl-press-bg: var(--salty-shade-2); --bl-selected: var(--salty-tint-18); --bl-check-off: var(--salty-shade-2); --bl-danger: var(--salty-danger);
+  --bl-knob: var(--salty-knob, 0 1px 3px rgba(15, 34, 56, 0.3)); --bl-track: var(--salty-track, none); --bl-press: var(--salty-press, none);
+  --bl-pick-ring-card: 0 0 0 2px var(--bl-card), 0 0 0 4px var(--salty-accent);
+  --bl-ui-tab-fs: var(--bl-ts-meta); --bl-ui-btn-fs: var(--bl-ts-ctl); --bl-ui-sw-on: var(--salty-accent); --bl-ui-sw-off: var(--bl-check-off);
+  --bl-ui-pick-face: var(--bl-selected); --bl-ui-pick-ink: var(--salty-accent-ink, var(--salty-accent)); --bl-ui-line: var(--salty-line); --bl-ui-pill-line: var(--salty-line);
+}
+html body:not(.salty) .salty-panel select,
+html body:not(.salty) .salty-panel textarea { border: 0; border-radius: var(--bl-r-sm); background-color: var(--bl-field-face); box-shadow: inset 0 0 0 1px var(--salty-line); color: var(--salty-text); }
+html body:not(.salty) .salty-panel .bl-preview-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 0; }
+html body:not(.salty) .salty-panel .bl-frame-library { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; }
 html:not(#bl-groups-off) body.salty .salty-panel :is(.salty-group, .bl-editor-group-body, .bl-tool-body, .bl-addon-config, .salty-sec) > .salty-btns:where(html:not(#bl-groups-off) body.salty .salty-panel :is(.salty-group, .bl-editor-group-body, .bl-tool-body, .bl-addon-config, .salty-sec) > .salty-btns):has(> .salty-btn:nth-child(2)):not(:has(> .salty-btn-icon, > .bl-icon-btn, > .salty-icon-btn)) > .salty-btn {
   width: 100% !important; min-width: 0 !important; margin: 0 !important; flex: none !important; justify-content: center !important; white-space: nowrap !important; word-break: keep-all !important;
 }

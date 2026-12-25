@@ -56,3 +56,30 @@ html body:not(.salty):not(#bl-h1):not(#bl-h2) .salty-panel :is(.bl-help-btn, .bl
    테마가 켜졌을 때(css/77-scrollbars.css)처럼 설정 창 안 스크롤바는 숨기고 굴리기는 그대로 */
 html body:not(.salty) dialog.popup[data-bl-popup~="settings"] :is(.popup-body, .popup-content, .salty-panel, .salty-panel *) { scrollbar-width: none; }
 html body:not(.salty) dialog.popup[data-bl-popup~="settings"] :is(.popup-body, .popup-content, .salty-panel, .salty-panel *)::-webkit-scrollbar { display: none; }
+/* 소다팝: 확장만 모드 설정 창이 깨지던 것 — 크기 · 색 값(css/10 · 16 · 88 · 95)이 body.salty 에만 있어 고른 단추 표시 · 슬라이더 칸 사이 · 손잡이가 빠졌어요. 설정 창에만 같은 값을 줘요 */
+html body:not(.salty) .salty-panel {
+  --bl-fs-micro: calc(var(--mainFontSize, 15px) * 0.8); --bl-fs-sub: calc(var(--mainFontSize, 15px) * 0.867); --bl-fs-ctl: calc(var(--mainFontSize, 15px) * 0.933);
+  --bl-fs-body: var(--mainFontSize, 15px); --bl-fs-head: calc(var(--mainFontSize, 15px) * 1.2);
+  --bl-ts-meta: var(--bl-fs-sub); --bl-ts-ctl: var(--bl-fs-ctl); --bl-ts-ui: var(--bl-fs-body); --bl-ts-head: var(--bl-fs-head);
+  --bl-s2: 8px; --bl-s3: 12px; --bl-r-xs: 6px; --bl-r-sm: 8px; --bl-r-md: 12px; --bl-r-lg: 16px; --bl-r-pill: 999px;
+  --bl-h-icon: 34px; --bl-h-ctl: 36px; --bl-h-lg: 40px;
+  --bl-param-pad: 6px 0 4px; --bl-param-row-gap: 4px; --bl-param-col-gap: 8px; --bl-knob-size: 22px; --bl-track-h: 5px;
+  --bl-card: var(--salty-card, var(--salty-surface)); --bl-overlay: var(--salty-overlay, var(--salty-surface));
+  --bl-control: var(--salty-shade); --bl-control-hover: var(--salty-shade-2); --bl-field: var(--bl-control); --bl-field-face: color-mix(in srgb, var(--bl-control) 50%, var(--bl-card));
+  --bl-hover: var(--salty-shade); --bl-press-bg: var(--salty-shade-2); --bl-selected: var(--salty-tint-18); --bl-check-off: var(--salty-shade-2); --bl-danger: var(--salty-danger);
+  --bl-knob: var(--salty-knob, 0 1px 3px rgba(15, 34, 56, 0.3)); --bl-track: var(--salty-track, none); --bl-press: var(--salty-press, none);
+  --bl-pick-ring-card: 0 0 0 2px var(--bl-card), 0 0 0 4px var(--salty-accent);
+  --bl-ui-tab-fs: var(--bl-ts-meta); --bl-ui-btn-fs: var(--bl-ts-ctl); --bl-ui-sw-on: var(--salty-accent); --bl-ui-sw-off: var(--bl-check-off);
+  --bl-ui-pick-face: var(--bl-selected); --bl-ui-pick-ink: var(--salty-accent-ink, var(--salty-accent)); --bl-ui-line: var(--salty-line); --bl-ui-pill-line: var(--salty-line);
+}
+/* 고르기 칸 · 글 칸: 실리태번의 어두운 면(--black30a) 대신 설정 창의 입력칸 면 */
+html body:not(.salty) .salty-panel :is(select, textarea) { border: 0; border-radius: var(--bl-r-sm); background-color: var(--bl-field-face); box-shadow: inset 0 0 0 1px var(--salty-line); color: var(--salty-text); }
+/* 이미지 미리보기 단추 줄(css/24)과 장식 액자 보관함(css/20 — 채팅 모양 시트로 떼어져 확장만 모드에서는 안 받아요) */
+html body:not(.salty) .salty-panel .bl-preview-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 0; }
+html body:not(.salty) .salty-panel :is(.bl-preview-kinds, .bl-preview-samples:not([hidden])) { display: flex; align-items: center; gap: 2px; }
+html body:not(.salty) .salty-panel .bl-frame-library { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; }
+html body:not(.salty) .salty-panel .bl-frame-library .bl-pick-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 100px; margin: 0; padding: 10px 6px; border: 1px solid var(--salty-line); border-radius: 12px; background: none; color: var(--salty-text); font: inherit; }
+html body:not(.salty) .salty-panel .bl-frame-library img { width: 48px; height: 64px; object-fit: contain; }
+html body:not(.salty) .salty-panel button.bl-addon-ver { height: 20px; margin: 0 0 0 8px; padding: 0 8px; border: 1px solid var(--salty-line); border-radius: 10px; background: none; color: var(--salty-muted); font-size: 12px; line-height: 18px; }
+html body:not(.salty) .bl-ctsi-dialog small { color: var(--salty-muted, inherit); }
+html body:not(.salty) dialog.bl-notes-dialog .bl-notes-guide { box-sizing: border-box; width: 22px; height: 22px; margin: 0 0 0 6px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; font-size: 12px; line-height: 22px; text-align: center; }
