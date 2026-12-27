@@ -24,7 +24,7 @@
 }
 .llmt-selection::backdrop { background:rgba(0,6,16,.48); }
 .llmt-selection * { box-sizing:border-box; }
-.llmt-selection header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px 10px; position:sticky; top:0; z-index:1; background:var(--ba-bg); }
+.llmt-selection header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px 10px; position:sticky; top:0; z-index:10; background:var(--ba-bg); }
 .llmt-selection-title { display:flex; align-items:center; gap:10px; min-width:0; }
 .llmt-selection-title>i { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:12px; color:var(--ba-accent); background:color-mix(in srgb,var(--ba-accent) 12%,transparent); }
 .llmt-selection h3 { margin:0; font-size:1em; font-weight:650; letter-spacing:-.02em; }
@@ -56,6 +56,14 @@
 .llmt-term-memory select { display:block; width:100%; max-width:100%; min-height:44px; margin-top:6px; padding:8px; background:var(--ba-card); color:var(--ba-fg); border-radius:8px; font:inherit; }
 .llmt-term-memory > button { margin:4px 8px 8px 0; }
 .llmt-term-memory .llmt-rule-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0; }
+/* 접는 묶음 바탕과 단추 면이 같은 색(--ba-card)이라 묶음 안 단추가 글자로만 보였어요 — 면 · 테두리를 따로 줘요 */
+.llmt-selection details button:not([data-primary]) { background:color-mix(in srgb,var(--ba-fg) 9%,var(--ba-card)); }
+.llmt-selection details button[data-style-save] { display:flex; width:100%; margin:4px 0 8px; font-size:.94em; font-weight:650; background:var(--ba-fg); color:var(--ba-card); }
+.llmt-selection details textarea { border:1px solid color-mix(in srgb,var(--ba-fg) 20%,transparent); }
+.llmt-selection details details { border:1px solid color-mix(in srgb,var(--ba-fg) 15%,transparent); }
+.llmt-term-memory h4 { margin:16px 0 4px; font-size:.94em; line-height:1.5; font-weight:650; }
+.llmt-style-saved { margin:12px 0; padding:4px 12px; border:1px solid color-mix(in srgb,var(--ba-fg) 20%,transparent); border-radius:10px; }
+.llmt-style-saved h4 { margin-top:8px; }
 .llmt-rule-row > span { min-width:0; overflow-wrap:anywhere; }
 .llmt-rule-row > button { flex:none; min-width:64px; }
 .llmt-comparison [data-candidate] { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin:16px 0; padding-top:14px; border-top:1px solid color-mix(in srgb,var(--ba-fg) 15%,transparent); }
