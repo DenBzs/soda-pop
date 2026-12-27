@@ -5,7 +5,7 @@
 .blzi-dialog > header strong { flex:1; text-align:left; font-size:var(--bl-ts-ui, 14px); font-weight:600; }
 .blzi-dialog > [data-content] { padding:12px; }
 .blzi button { font:inherit; font-size:var(--bl-fs-ctl, 13.5px); cursor:pointer; min-height:var(--bl-h-ctl, 36px); padding:0 12px; border:1px solid var(--salty-line, var(--SmartThemeBorderColor)); border-radius:var(--bl-r-sm, 8px); background:var(--salty-surface, var(--SmartThemeBlurTintColor)); color:var(--salty-text, var(--SmartThemeBodyColor)); box-shadow:none; }
-.blzi-dialog > header button { display:inline-grid; place-items:center; flex:none; width:var(--bl-h-icon, 34px); height:var(--bl-h-icon, 34px); min-height:0; padding:0; border:0; border-radius:var(--bl-r-sm, 8px); background:transparent; color:var(--salty-text, var(--SmartThemeBodyColor)); font:inherit; font-size:16px; line-height:1; cursor:pointer; box-shadow:none; }
+.blzi-dialog > header button { margin-left:auto; display:inline-grid; place-items:center; flex:none; width:var(--bl-h-icon, 34px); height:var(--bl-h-icon, 34px); min-height:0; padding:0; border:0; border-radius:var(--bl-r-sm, 8px); background:transparent; color:var(--salty-text, var(--SmartThemeBodyColor)); font:inherit; font-size:16px; line-height:1; cursor:pointer; box-shadow:none; }
 .blzi button:hover:not(:disabled),.blzi-dialog > header button:hover { background:var(--salty-raised, var(--SmartThemeBlurTintColor)); }
 .blzi button:disabled { opacity:.5; cursor:default; }
 .blzi :focus-visible,.blzi-dialog > header button:focus-visible { outline:2px solid var(--salty-accent-ink, currentColor); outline-offset:3px; }

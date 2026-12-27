@@ -93,7 +93,7 @@ const SUBS = {
     // 1.0.0: 「흐림」 화면은 걷음 — 흰 배경 지우기는 「모양」(옛 id image/fade 로 오면 모양)
     image: [['layout', '배치'], ['shape', '모양'], ['frame', '테두리'], ['size', '크기'], ['cutedge', '투명 그림']],
     prompt: [['deus', '데우스 엑스 마키나'], ['fruit', '과일 계열'], ['sola', '솔라']],
-    extensions: [['words', '단어 치환'], ['capture', '채팅 캡처'], ['order', '확장 순서'], ['perf', '성능 보조'], ['models', '모델 관리'], ['bookmarks', '북마크'], ['notes', '메모'], ['zipinstall', 'ZIP 설치'], ['translator', 'LLM 번역'], ['prompt','한글화 패널'], ['customstyle','커스텀 CSS 조절'], ['mermaid','Mermaid 도표'], ['prompt-template','프롬프트 템플릿'], ['rewrite', '다시 쓰기'] ],
+    extensions: [['words', '단어 치환'], ['capture', '채팅 캡처'], ['order', '확장 순서'], ['perf', '성능 보조'], ['models', '모델 관리'], ['bookmarks', '북마크'], ['notes', '메모'], ['translator', 'LLM 번역'], ['prompt','한글화 패널'], ['customstyle','커스텀 CSS 조절'], ['mermaid','Mermaid 도표'], ['prompt-template','프롬프트 템플릿'], ['rewrite', '다시 쓰기'] ],
 };
 
 const panels = new Set();

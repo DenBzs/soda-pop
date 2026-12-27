@@ -15,7 +15,7 @@ let creditOf = () => '';
 let NOTES_VERSION = '';
 export function setNotesVersion(v) { NOTES_VERSION = String(v || ''); }
 export function setAddonCredits(fn) { creditOf = typeof fn === 'function' ? fn : () => ''; }
-const RELOAD_ADDONS=['order','perf','models','modelswitch','regexlink','rewrite','bookmarks','notes','zipinstall','translator','prompt','prompt-template','customstyle','mermaid',...EMBEDDED_PRIVATE];
+const RELOAD_ADDONS=['order','perf','models','modelswitch','regexlink','rewrite','bookmarks','notes','translator','prompt','prompt-template','customstyle','mermaid',...EMBEDDED_PRIVATE];
 // 처음 쓸 때 시작하는 애드온(LATE_ADDONS)은 아직 안 돌아도 켜진 애드온이에요 — 첫 사용 전에 「새로고침 필요」로 세지 않아요
 export const addonsNeedReload = s => switchNeedsReload(s, new Set([...running, ...(lateStarted ? [] : lateIds)]), RELOAD_ADDONS);
 let perfTail='';   // 1.0.3 성능 보조 맨 아래 칸 — 설정 창(panel.js)이 넘겨요

@@ -1,7 +1,7 @@
 // 애드온 CSS의 시작 순서·묶음 조건·첫 장 분리표예요. 번역기는 자기 시트를 써요.
 // build-addon-css.mjs가 만들고, css-cascade-diff와 addon-gated-bundle 시험이 순서·선택 결과를 확인해요.
 export const ADDON_STYLE_BUNDLE = 'style-addons.css';   // src/addons/ 아래
-export const ADDON_STYLE_IDS = Object.freeze(['perf', 'order', 'models', 'modelswitch', 'regexlink', 'rewrite', 'bookmarks', 'notes', 'zipinstall', 'prompt', 'prompt-template', 'customstyle', 'mermaid']);
+export const ADDON_STYLE_IDS = Object.freeze(['perf', 'order', 'models', 'modelswitch', 'regexlink', 'rewrite', 'bookmarks', 'notes', 'prompt', 'prompt-template', 'customstyle', 'mermaid']);
 // 기능 이름으로 상위를 찾는 코드와 겹치지 않는 번호 표식이에요.
 export const addonStyleMark = id => `bl-asc-${ADDON_STYLE_IDS.indexOf(id)}`;
 // 1.0.6 후보: 16개 중 15개 이상 켜면 조건부 묶음을 써요. 적게 켠 조합은 큰 묶음을 받지 않게 개별 시트로 남겨요.

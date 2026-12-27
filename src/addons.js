@@ -225,7 +225,7 @@ async function startAddonsOnce(layers){
         s.addonCarry=ADDON_CARRY;saveSettings();
     }
     const ids=[];
-    for(const id of ['perf','order','models','modelswitch','regexlink','rewrite','bookmarks','notes','zipinstall','translator','prompt','prompt-template','customstyle','words','mermaid',...EMBEDDED_PRIVATE]){
+    for(const id of ['perf','order','models','modelswitch','regexlink','rewrite','bookmarks','notes','translator','prompt','prompt-template','customstyle','words','mermaid',...EMBEDDED_PRIVATE]){
         if(!s.addons[id])continue;
         if(await conflict(id)){
             failed.set(id,'기존 단독 확장이 켜져 있어 테마 쪽은 대기 중이에요. 둘 중 하나를 끄고 새로고침해 주세요.');

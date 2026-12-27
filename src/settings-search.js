@@ -29,7 +29,6 @@ const rows = [
  ['prompt','fruit','캐릭터 이름 연동','캐릭터 이름 연동 프롬프트 정규식 자동 켜기 끄기 기본 짝 채팅 프리셋 대사 색상','캐릭터 이름 연동'],
  ['extensions','prompt','한글화 패널','실리태번 헬퍼 데우스 샤진 거문고 솔라 Sola 한글화 프리셋 월드인포 봇카드 페르소나 설명 정규식 번역 제목 검색 사용방법'],
  ['chat','etc','펼친 카드 아래에 접기 단추','삼각형 접기 카드 아래 접기 버튼','', 'chat.triangleFold'],
- ['extensions','zipinstall','ZIP 설치','압축 파일 설치 업데이트 덮어쓰기 백업 복원 도우미'],
  ['extensions','notes','메모','노트 북마크 채팅 기록 메모장 쪽지 포스트잇 태그 폴더 요술봉 입력창 메모 줄'],
  ['text','strike','취소선','가운데 줄 지우기 선 두께 색 기울임 흐림 흐리기 취소선 선 긋기 선 색 따로 정하기 기울이기'],
  ['extensions','mermaid','Mermaid 도표','머메이드 다이어그램 순서도 관계도 그래프 flowchart sequence diagram'],

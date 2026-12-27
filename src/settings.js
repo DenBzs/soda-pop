@@ -819,7 +819,7 @@ export function getSettings() {
     else if (!s.customFonts.every(isObj)) s.customFonts = s.customFonts.filter(isObj);
     if (!isObj(s.addons)) s.addons=structuredClone(DEFAULTS.addons);
     for (const key of Object.keys(DEFAULTS.addons)) s.addons[key]=s.addons[key]===true;
-    s.addons.tts = s.addons.direction = s.addons.assets = false;   // 개인용 가벼운 판: 파일을 뺀 애드온 — 예전에 켜 둔 값이 있어도 꺼요
+    s.addons.tts = s.addons.direction = s.addons.assets = s.addons.zipinstall = false;   // 개인용 가벼운 판: 뺀 애드온 — 예전에 켜 둔 값이 있어도 꺼요 (zipinstall 파일은 프롬프트 템플릿이 설치 · 복원 창으로 써서 남겨요)
     s.addonCarry=Number.isInteger(s.addonCarry)&&s.addonCarry>0?s.addonCarry:0;
     if (!isObj(s.addonUI)) s.addonUI=structuredClone(DEFAULTS.addonUI);
     if (!isObj(s.addonUI.perfMenu)) s.addonUI.perfMenu=structuredClone(DEFAULTS.addonUI.perfMenu);
