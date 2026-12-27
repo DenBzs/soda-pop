@@ -34,6 +34,7 @@ const rows = [
  ['text','strike','취소선','가운데 줄 지우기 선 두께 색 기울임 흐림 흐리기 취소선 선 긋기 선 색 따로 정하기 기울이기'],
  ['extensions','mermaid','Mermaid 도표','머메이드 다이어그램 순서도 관계도 그래프 flowchart sequence diagram'],
  ['extensions','prompt-template','프롬프트 템플릿','EJS 템플릿 프롬프트 카드 월드 인포 변수 조건 반복 시뮬 설치 업데이트 삭제 ST-Prompt-Template zonde306'],
+ ['extensions','customstyle','공통 CSS','공통 CSS 전체 모든 테마 계속 적용 유지 테마 바꿔도 남는 커스텀 CSS 가져오기 끄기','공통 CSS'],
  ['extensions','customstyle','커스텀 CSS 조절','IceFog 색 변수 슬라이더 입력 커스텀 스타일 CSS 변수 조절 다른 테마 CSS'],
  ['extensions','perf','저장 공간','저장 공간 용량 브라우저 서버 캐시 정리 지우기 점검 도구 진단 복사 최근 오류 요술봉'],
  ['chat','profile','프로필 여러 개','아바타 사진 여러 장 랜덤 고정 핀 코스튬 캐릭터 선택창 답변마다 메시지마다 채팅방 열 때마다 하루에 한 번', '', 'multiAvatar.on'],

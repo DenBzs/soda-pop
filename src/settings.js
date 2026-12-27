@@ -121,6 +121,7 @@ export const DEFAULTS = {
     wordTools: { messageView: 'translation', rules: [], presets: [], syntax: 'comma', caseSensitive: false, wholeWords: false, particles: true, maskWords: '' }, // maskWords: 6.0.4 잠시 가리기 낱말(한 줄에 하나 · 쉼표) — 스위치는 세션 안에서만, 저장하지 않는다 (wordmask.js) · 1.0.0 되살림(9.0.0 5357f89e 에서 걷었던 단어 치환)
     captureTools: { replace: false, replaceRules: [], preset: '', redact: false, names: [], mask: 'auto', maskWord: '○○', maskStyles: {}, format:'image', imagePages:false, duration:6, maxMB:8, maxParagraphs:4, resolution:1080, backgroundTint:60, includeWeather:true, includeBackground:true, showName:true, showAvatar:true, showAssets:true, showTimestamp:true, showModel:true, showMessageId:true, showTokens:true, showGenerationTime:true, filterPreset:'none', grain:0, brightness:0, contrast:0, saturation:0, temperature:0, vignette:0 }, // filterPreset · grain … vignette: 5.5.3 캡처 필터 (프리셋 none|mono|film|vintage|cool|warm|custom · 전부 0 이면 결과 픽셀 그대로)
     onehand: { on: false, swipe: true, imp: true, cont: true, regen: true, top: true, bottom: true, jump: true, delLast: true },
+    commonCss: { on: true, items: [] },   // 공통 CSS — 실리태번 테마를 바꿔도 남는 내 CSS: items [{ id, name, css, on }] (common-css.js)
     logCopy: { on: true, shape: 'kkangtong', palette: '', category: 'basic', recent: [], fav: [], custom: [], tagsOff: false, titleOff: false, dateOff: false, namesOff: false, topOff: false, bottomOff: false, blank: [], lemonLink: true, lemonAt: 'auto', basicInfo: 'off', basicHeight: '' },   // 로그 복사 — on 만 설정 창 · 나머지는 시트가 기억
     extcheck: { aiConsent: false, profileId: '' },   // 1.0.3 확장 충돌 검사 AI 전송 동의 · 연결(기억)
     searchAi: { on: false, profileId: '', provider: '', models: {}, customModels: {}, customUrl: '' },
@@ -440,6 +441,7 @@ function tidyFlags(s) {
     if (!isObj(s.bgWindow)) s.bgWindow = structuredClone(DEFAULTS.bgWindow);
     s.replyNotify = { on: isObj(s.replyNotify) && s.replyNotify.on === true };
     s.apiStatus = { on: isObj(s.apiStatus) && s.apiStatus.on === true };   // 1.0.3
+    s.commonCss = tidyCommonCss(s.commonCss);
     s.logCopy = tidyLogCopy(s.logCopy);
     const profile = v => typeof v === 'string' ? v.slice(0,120) : '';
     const xc = isObj(s.extcheck) ? s.extcheck : {}; s.extcheck = { aiConsent: xc.aiConsent === true, profileId: profile(xc.profileId) };
@@ -679,6 +681,13 @@ function keepOldLogCopy(s) {
     if (lc.lemonLink === undefined) lc.lemonLink = false;
 }
 /** 로그 복사 설정 정리 — 모양 id 는 짧은 글자만(모르는 id 는 시트가 「카드」로), 내 글꾸는 20개 · 60KB 까지 (html 은 시트가 소독해 넣은 것) */
+/** 공통 CSS 묶음 정리 — 모양이 틀린 묶음은 버려요 */
+export const COMMON_CSS_MAX = 50;
+function tidyCommonCss(v) {
+    const items = Array.isArray(v?.items) ? v.items : [], seen = new Set();
+    return { on: v?.on !== false, items: items.filter(x => x && typeof x.css === 'string' && typeof x.id === 'string' && x.id && !seen.has(x.id) && seen.add(x.id)).slice(0, COMMON_CSS_MAX)
+        .map(x => ({ id: x.id, name: String(x.name || 'CSS').slice(0, 40), css: x.css, on: x.on !== false })) };
+}
 function tidyLogCopy(value) {
     const v = isObj(value) ? value : {};
     const id = x => typeof x === 'string' && /^[a-z0-9-]{1,24}$/i.test(x);
@@ -888,7 +897,7 @@ export const RESET_GROUPS = { addons: ['addons', 'addonUI'], tools: ['wordTools'
 // 1.1.7: multiAvatar(프로필 여러 개 사진 목록 — 지우면 서버 사진이 「안 쓰는 파일」이 돼요) · addonCarry(개인 확장 이어받기 단계) 도 자료라 남겨요.
 //   settings-differences.js 의 OMITTED_KEYS(모습이 아닌 자료)는 전부 RESET_KEEP · RESET_GROUPS · RESET_CLEARED 중 한 곳에 있어야 해요 (tools/tests/reset-keep-drift.mjs 가 지켜요)
 // 1.5.9 쓰는 방식 넷도 남겨요(사용자 결정 11-16) — 한글화 · 길게 눌러 도움말 · 입력창 동작 · 머리 스위치 안내 줄. 전에는 「테마 모습」만 골라도 처음 값으로 돌아갔어요
-export const RESET_KEEP = ['multiAvatar', 'addonCarry', 'appearanceHistory', 'customFonts', 'noticeSeen', 'updateCheck', 'syncWatch', 'styles', 'charStyles', 'promptBinds', 'promptLink', 'promptFolders', 'chatOrganizer', 'quick', 'promptSaves', 'presetFolders', 'qrShelf', 'apiStatus', 'headSwitches', 'headSwitchMove', 'enabled', 'usageMode', 'settingLocks', 'compat', 'auto', 'onehand', 'reader', 'bgWindow', 'replyNotify', 'searchAi', 'extcheck', 'koUi', 'longpressHelp', 'inputBox', 'headSwitchRows', 'logCopy', 'sceneSound'];
+export const RESET_KEEP = ['commonCss', 'multiAvatar', 'addonCarry', 'appearanceHistory', 'customFonts', 'noticeSeen', 'updateCheck', 'syncWatch', 'styles', 'charStyles', 'promptBinds', 'promptLink', 'promptFolders', 'chatOrganizer', 'quick', 'promptSaves', 'presetFolders', 'qrShelf', 'apiStatus', 'headSwitches', 'headSwitchMove', 'enabled', 'usageMode', 'settingLocks', 'compat', 'auto', 'onehand', 'reader', 'bgWindow', 'replyNotify', 'searchAi', 'extcheck', 'koUi', 'longpressHelp', 'inputBox', 'headSwitchRows', 'logCopy', 'sceneSound'];
 // 「테마 모습」 초기화에서 일부러 처음 값으로 돌리는 자료 칸 — 판 번호, 입혀 둔 스타일 상태, 고른 내 팔레트(팔레트 자체는 library 묶음)
 export const RESET_CLEARED = ['version', 'activeStyle', 'baseStyle', 'activeCustomPalette'];
 export function resetSettings(groups = { look: true }) {

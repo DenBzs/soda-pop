@@ -1,6 +1,7 @@
 // 만든 파일 — 고치지 마요. node tools/build-extcheck-self.mjs (원본: src/ · 판정: src/extcheck/core.js)
 // [종류, 이름, 파일, 줄, 애드온 id, 쓰기 꼴, 이어 부르는 감싸기]
 export const SELF_ROWS = [
+["command","commoncssoff","src/common-css.js",30,"","",0],
 ["command","extconflict","src/natural-slash.js",281,"","",0],
 ["command","llmdbdeletetranslation","src/addons/translator/index.js",9293,"translator","",0],
 ["command","llmdbdownloadrestore","src/addons/translator/index.js",9222,"translator","",0],
@@ -190,8 +191,8 @@ export const SELF_ROWS = [
 ["id","bl-deus-popover","src/scripts/plain/deus-qr.js",653,"","",0],
 ["id","bl-deus-quick","src/scripts/plain/deus-qr.js",346,"","",0],
 ["id","bl-eb-css","src/geulkku-mart/edit-blocks.js",71,"","guarded",0],
-["id","bl-enabled-drawer","src/panel.js",2416,"","",0],
-["id","bl-enabled-popup","src/panel.js",2414,"","",0],
+["id","bl-enabled-drawer","src/panel.js",2417,"","",0],
+["id","bl-enabled-popup","src/panel.js",2415,"","",0],
 ["id","bl-flow","src/capture-resources.js",15,"","svg",0],
 ["id","bl-fr-title","src/first-run.js",174,"","",0],
 ["id","bl-frame-motion","src/frame-motion.js",128,"","",0],
@@ -205,7 +206,7 @@ export const SELF_ROWS = [
 ["id","bl-lt-style","src/log-copy-sheet.js",267,"","guarded",0],
 ["id","bl-mart-style","src/mart-import-ui.js",143,"","guarded",0],
 ["id","bl-mart-title","src/mart-import-ui.js",74,"","",0],
-["id","bl-mav-button","src/features.js",262,"","guarded",0],
+["id","bl-mav-button","src/features.js",265,"","guarded",0],
 ["id","bl-mav-title","src/multi-avatar/dialog.js",41,"","",0],
 ["id","bl-natural-slash","src/natural-slash.js",199,"","",0],
 ["id","bl-note-keep-style","src/an-keep.js",356,"","",0],
@@ -625,5 +626,5 @@ export const SELF_ROWS = [
 ["settingsKey","regex_link","src/addons/regexlink/index.js",36,"regexlink","??=",0],
 ["settingsKey","regex_perf_kit","src/addons/regexlink/regexperf.js",62,"regexlink","||=",0],
 ["settingsKey","request_log","src/addons/perf/state.js",125,"perf","=",0],
-["settingsKey","salty","src/panel.js",3263,"","=",0]
+["settingsKey","salty","src/panel.js",3265,"","=",0]
 ];

@@ -32,6 +32,7 @@ setAddonCredits(addonCreditHtml);
 // 1.0.3 확장 충돌 검사(src/extcheck/) — 9.0.0 에 걷은 「확장 충돌 진단」 자리. 켜 두는 기능이 아니라 누를 때만 받는 도구라 켜기 스위치 · 상태 줄이 없어요
 const EXTCHECK_CARD = `<section class="bl-addon-group-tool bl-extcheck-card" data-search-anchor="확장 충돌 검사"><div class="bl-addon-header"><h3><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i> 확장 충돌 검사</h3></div><p class="salty-note">설치된 확장끼리 같은 슬래시 명령 · 전역 이름 · 설정 칸 · 단추 id 를 쓰는지, 같은 함수를 덮어쓰는지 찾아요. 켜 둘 필요 없이 누를 때만 받아요. GitHub 주소로 설치 전 검사 · AI 검토(선택)도 돼요. 입력창 /extconflict 로도 열려요.</p><button type="button" class="salty-btn bl-tool-primary" data-extcheck-open><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> 검사 열기</button></section>`;
 setPerfTail(EXTCHECK_CARD);
+import { commonCssMarkup, bindCommonCss } from './common-css-ui.js';
 import { wordToolsMarkup, bindWordTools } from './word-tools.js';   // 1.0.0 되살림: 단어 치환 · 잠시 가리기 · 채팅 캡처 페이지(8.2.5 그대로 한 모듈)
 import { bindEditor, openEditorCatalog, arrangeEditor, revealEditorTarget, selectEditorGroup } from './settings-editor.js';
 import { openFoldsFor } from './settings-advanced.js';
@@ -2049,7 +2050,7 @@ function weatherSeg(s) {
 // ───────── 프롬프트 (3.4.0) ─────────
 // 프리셋마다 한 칸. 지금은 데우스 엑스 마키나 — 호환을 켜야 카드 표본 · 카드 설정 · 트래커 설정이 보이고 적용된다
 // 7.2.4 확장 탭 안내: 스위치가 꺼진 것과 사용 모드가 「테마만」인 것을 나눠 말한다 (1.0.0 사용 모드 되살림)
-function tabExtensions(s, sub) { if(!addonsEnabled(s))return s.enabled===false ? '<p class="salty-note">「소다팝 사용」 스위치가 꺼져 있어서 내장 확장도 쉬고 있어요. 위쪽 「설정 선택」(☰) 목록 안의 「소다팝 사용」을 켜면 저장한 설정 그대로 확장이 다시 켜져요. 사용 모드(테마 → 기타 설정)는 스위치를 켠 다음에 봐요.</p>' : '<p class="salty-note">사용 모드가 「테마만」이라 내장 확장을 실행하지 않아요. 테마 → 기타 설정 → 사용 모드에서 「테마 + 확장」이나 「확장만」을 고르면 저장한 설정으로 다시 사용할 수 있어요.</p>';  return addonMarkup(s,sub) + (['words','capture'].includes(sub) && s.addons[sub] ? wordToolsMarkup(s,sub) : ''); }
+function tabExtensions(s, sub) { if(!addonsEnabled(s))return s.enabled===false ? '<p class="salty-note">「소다팝 사용」 스위치가 꺼져 있어서 내장 확장도 쉬고 있어요. 위쪽 「설정 선택」(☰) 목록 안의 「소다팝 사용」을 켜면 저장한 설정 그대로 확장이 다시 켜져요. 사용 모드(테마 → 기타 설정)는 스위치를 켠 다음에 봐요.</p>' : '<p class="salty-note">사용 모드가 「테마만」이라 내장 확장을 실행하지 않아요. 테마 → 기타 설정 → 사용 모드에서 「테마 + 확장」이나 「확장만」을 고르면 저장한 설정으로 다시 사용할 수 있어요.</p>';  return (sub === 'customstyle' ? commonCssMarkup(s) : '') + addonMarkup(s,sub) + (['words','capture'].includes(sub) && s.addons[sub] ? wordToolsMarkup(s,sub) : ''); }
 
 function tabPrompt(s,sub) {
     if(sub==='fruit')return fruitPromptMarkup();
@@ -2456,6 +2457,7 @@ function render(root) {
     for (const button of root.querySelectorAll('[data-extcheck-open]')) button.onclick = async () => { try { (await import('./extcheck/index.js')).openExtCheck(); } catch (error) { console.warn('[Blue Lemonade] 확장 충돌 검사', error); globalThis.toastr?.warning('확장 충돌 검사 창을 열지 못했어요.'); } };
     root._scriptsCleanup=bindPromptTools(root);
     bindWordTools(root, refreshPanels);
+    bindCommonCss(root, update, refreshPanels);
     bindSceneSound(root, update, refreshPanels);   // 6.9.8 장면 소리: 들어 보기 · 내 파일 올리기 · 스위치를 켜면 아래 줄 그리기
     bindAddonLayout(root);
     syncSamples(s); // 미리보기 문단 클래스 맞추기

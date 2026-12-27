@@ -1,4 +1,4 @@
-/* Blue Lemonade style-ext.css — 「확장만」 · 테마 끔에서 style.css 대신 켜는 가벼운 사본(tools/build-css.cjs extText · src/theme-sheet.js). 고치지 말 것. 남은 규칙 1793 · 뺀 규칙 3882 (style.css 3b2b6f611fc4) */
+/* Blue Lemonade style-ext.css — 「확장만」 · 테마 끔에서 style.css 대신 켜는 가벼운 사본(tools/build-css.cjs extText · src/theme-sheet.js). 고치지 말 것. 남은 규칙 1801 · 뺀 규칙 3882 (style.css 3b2b6f611fc4) */
 /* src/style-lazy.gen.css — 원래 모듈 순서 전체예요. 처음 사용하면 첫 시트를 끄고 이 시트를 켜요. 99꼬리는 원문 그대로 별도 제어해요 (build 5b3f479660a4) */
 :root{--bl-css-split:1;--bl-compat-supports:"not ((anchor-name: --bl-drawer) and (width: anchor-size(--bl-drawer width, 0px)))|not ((scrollbar-width: none) and (not (font: -apple-system-body)))|not (-webkit-mask-clip: text)|not (container-type: inline-size)|not (font-synthesis: style)|not (grid-template-rows: subgrid)|not (scrollbar-gutter: stable)|not selector(:has(a))";--bl-compat-media:"(max-width:360px)|screen and (max-width: 1000px) and (hover: hover)|screen and (max-width: 380px)";--bl-dem-style-key:"9649ddc0c88522ab"}
 /* css/00-base.css */
@@ -2756,6 +2756,15 @@ html body .salty-panel.salty-panel .bl-editor-directory .bl-editor-category butt
 .bl-editor .bl-advanced > .bl-advanced-body { padding:0 .6em .6em; }
 html body .salty-panel.bl-editor .bl-advanced .bl-editor-group-head { margin:12px 0 4px; font-size:calc(13 * var(--sp)); color:var(--salty-muted); }
 .bl-editor .salty-sec .bl-editor-group-body > .bl-help-head:first-child { margin-top:8px; }
+html body .salty-panel .bl-ccss { margin-bottom:32px; }
+html body .salty-panel .bl-ccss-row { display:flex; align-items:center; gap:8px; padding:10px 12px; }
+html body .salty-panel .bl-ccss-row b { display:block; overflow-wrap:anywhere; font-weight:600; }
+html body .salty-panel .bl-ccss-row small { color:var(--salty-muted); }
+html body .salty-panel .bl-ccss-empty { margin:12px; }
+html body .salty-panel .bl-ccss-edit { padding:12px; }
+html body .salty-panel .bl-ccss-edit input,
+html body .salty-panel .bl-ccss-edit textarea { display:block; box-sizing:border-box; width:100%; margin:6px 0 0; padding:10px; border:1px solid var(--salty-line); border-radius:10px; background:var(--salty-surface); color:var(--salty-text); font-size:16px; }
+html body .salty-panel .bl-ccss-edit .bl-ccss-save { background:var(--salty-accent); color:var(--salty-on-accent, var(--salty-surface)); }
 /* css/51-integrations.css */
 .bl-addon-toggle, .bl-word-options label { display:flex; align-items:center; gap:8px; min-height:40px; }
 .bl-word-rules { display:grid; gap:10px; }

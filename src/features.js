@@ -215,6 +215,9 @@ export function syncFeatures(s, addonsOn = !!s.enabled) {
     // 1.8.8 원어 대사 뒤 영어 풀이 줄 접기: 번역본이 보일 때 같은 말이 두 번 보이던 것(gloss-fold.js · 끄기는 chat.glossFold=false — 접은 줄을 모두 폄)
     const glossFold = (on || addonsOn) && s.chat?.glossFold !== false;
     if (glossFold || modules.glossfold) load('glossfold', './gloss-fold.js').then(m => m?.syncGlossFold(glossFold));
+    // 공통 CSS: 실리태번 테마를 바꿔도 남는 내 CSS (common-css.js — 넣은 것이 있을 때만 · 테마 화면 켜짐과 따로)
+    const commonCss = addonsOn && s.commonCss?.items?.length > 0;
+    if (commonCss || modules.commoncss) load('commoncss', './common-css.js').then(m => m?.syncCommonCss(commonCss ? s.commonCss : null));
     // 데우스 감정 대사: 프리셋 정규식이 못 받는 「…」 대사를 화면에서 감싼다 (dem-expressive.js)
     const demfx = on && !!s.deus?.on && !!s.deus?.fx?.on;
     if (demfx || modules.demfx) load('demfx', './dem-expressive.js').then(m => m?.syncDemExpressive(demfx));

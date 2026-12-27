@@ -65,3 +65,17 @@ html body .salty-panel.bl-editor .bl-advanced .bl-advanced-body > .bl-editor-gro
 }
 /* 긴 설명을 모은 ? 의 제목 줄: 이름 없는 첫 묶음 · 칩 화면 묶음에만 생겨요(칩 화면에서도 보이게 묶음 몸 안에) */
 .bl-editor .salty-sec .bl-editor-group-body > .bl-help-head:first-child { margin-top:8px; }
+
+/* 공통 CSS (src/common-css-ui.js) */
+html body .salty-panel .bl-ccss { margin-bottom:32px; }
+html body .salty-panel .bl-ccss-row { display:flex; align-items:center; gap:8px; padding:10px 12px; }
+html body .salty-panel .bl-ccss-row > div { flex:1; min-width:0; }
+html body .salty-panel .bl-ccss-row b { display:block; overflow-wrap:anywhere; font-weight:600; }
+html body .salty-panel .bl-ccss-row small { color:var(--salty-muted); }
+html body .salty-panel .bl-ccss-row.off > div { opacity:.6; }
+html body .salty-panel .bl-ccss-empty { margin:12px; }
+html body .salty-panel .bl-ccss-edit { padding:12px; }
+html body .salty-panel .bl-ccss-edit label { display:block; margin:0 0 12px; font-size:13px; }
+html body .salty-panel .bl-ccss-edit :is(input, textarea) { display:block; box-sizing:border-box; width:100%; margin:6px 0 0; padding:10px; border:1px solid var(--salty-line); border-radius:10px; background:var(--salty-surface); color:var(--salty-text); font-size:16px; }
+html body .salty-panel .bl-ccss-edit textarea { min-height:200px; font-family:monospace; font-size:14px; line-height:1.5; resize:vertical; }
+html body .salty-panel .bl-ccss-edit .bl-ccss-save { background:var(--salty-accent); color:var(--salty-on-accent, var(--salty-surface)); }
