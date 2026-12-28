@@ -56,7 +56,7 @@ let panelApi = null, panelLoading = null;
 // 못 불러오면 기억을 지워 다음에 누를 때 다시 부른다 (실패한 약속을 붙들고 있으면 새로고침 전까지 서랍이 빈 채였다)
 // 1.1.6 설정 창(.salty-panel) 규칙은 첫 장 · 전체 장에 없고 src/panel.gen.css 에만 있어요 — 창을 만들기 전에 그 시트까지 받아요(못 받아도 창은 열어요)
 const loadPanel = () => panelLoading ||= Promise.all([import('./src/panel.js'), panelCssReady()]).then(([api]) => (panelApi = api), (error) => { panelLoading = null; throw error; });
-const panelFailed = () => toastr.warning('설정 창을 못 불러왔어요. 다시 누르거나 새로고침해 주세요.', '소다팝');
+const panelFailed = () => toastr.warning('설정 창을 못 불러왔어요. 다시 누르거나 새로고침해 주세요.', '🍧소다팝');
 const refreshPanels = (changes) => panelApi?.refreshPanels(changes); // 아직 안 불러왔으면 그려진 창도 없다
 import { setFeatureHooks } from './src/features.js';
 import { startThemeSettingsSync } from './src/settings-sync.js';
@@ -71,7 +71,7 @@ function mountDrawer() {
     // 다른 확장들과 같은 머리 모양: 속찬 레몬 + 이름 — 판 알약 · ⓒ 는 3층(version-pill.js)이 붙여요 (1.0.0 바탕에서 되살림)
     drawer.innerHTML = `
         <div class="inline-drawer-toggle inline-drawer-header">
-            <b><i class="bl-soda-mark">${SODA_SVG}</i> 소다팝</b>
+            <b><i class="bl-soda-mark">${SODA_SVG}</i> 🍧소다팝</b>
             <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
         </div>
         <div class="inline-drawer-content"></div>`;
@@ -127,7 +127,7 @@ function addMenuItem() {
     item.className = 'list-group-item flex-container flexGap5 interactable';
     item.tabIndex = 0;
     // 옆 줄들과 같은 속찬 FA 레몬 — 20px 칸 안에서 크기·높이가 맞음
-    item.innerHTML = `<div class="fa-fw fa-solid extensionsMenuExtensionButton">${SODA_SVG}</div><span>소다팝</span>`;
+    item.innerHTML = `<div class="fa-fw fa-solid extensionsMenuExtensionButton">${SODA_SVG}</div><span>🍧소다팝</span>`;
     item.addEventListener('click', () => openPopup());
     menu.appendChild(item);
     // 7.2.1 요술봉의 「화면 모드」 항목은 뺐다 (사용자 요청) — 어디서도 화면 모드를 열지 않는다

@@ -268,7 +268,7 @@ export async function openUpdate({ start = false, retryMs = NOTES_RETRY_MS } = {
     const wrap = document.createElement('div');
     wrap.className = 'salty-notice bl-update';
     wrap.innerHTML = `
-        <div class="salty-notice-head"><b>새 버전이 나왔어요</b><span>소다팝</span></div>
+        <div class="salty-notice-head"><b>새 버전이 나왔어요</b><span>🍧소다팝</span></div>
         <p class="bl-update-ask">업데이트할까요? <span class="bl-update-vers">v${esc(now)} → <b>v${esc(next)}</b></span></p>
         <p class="bl-update-status" role="status" aria-live="polite" hidden></p>
         <div class="bl-update-notes"><p class="salty-note">바뀐 내역을 불러오는 중…</p></div>`;
