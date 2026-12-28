@@ -243,6 +243,7 @@ function place() {
     const ceiling = Math.max(viewTop, chat ? chat.top + 4 : viewTop);
 
     bar.hidden = false;
+    bar.style.maxWidth=Math.max(1,viewRight-viewLeft)+'px';
     const width = bar.offsetWidth;
     const height = bar.offsetHeight;
     let left = Math.min(Math.max((line.left + line.right) / 2 - width / 2, viewLeft), viewRight - width);
@@ -441,6 +442,11 @@ const STYLE = `
 .cg-select-chip > .cg-select-act > i { font-size: 12px; color: inherit; }
 .cg-select-chip > .cg-select-sep { align-self: center; width: 1px; height: 16px; background: currentColor; opacity: .35; }
 .cg-select-chip > .cg-select-act:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; border-radius: 999px; }
+#cg-select-chip { box-sizing:border-box; flex-wrap:wrap; justify-content:center; border-radius:18px; }
+#cg-select-chip > .cg-select-act { flex:0 0 auto; white-space:nowrap; }
+@media(max-width:480px){
+ #cg-select-chip > .cg-select-act { padding:0 9px; gap:4px; min-height:40px; }
+}
 @keyframes cg-chip-in { from { opacity: 0; transform: translateY(-4px) scale(.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cg-select-chip { animation: none; } }
 `;

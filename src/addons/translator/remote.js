@@ -321,7 +321,6 @@ export function createRemote(host) {
         if (action === 'translate') return host.run.translate(t.id);
         if (action === 'retranslate') {
             if (host.busy?.(t.id)) { say('info', `#${t.id} 메시지는 지금 번역하는 중이에요.`); return; }
-            if (host.editedByHand?.(t.id) && !await host.ask(`#${t.id} 메시지의 번역은 손으로 고친 거예요. 새로 번역하면 고친 내용이 바뀌어요.\n다시 번역할까요?`, { ok: '다시 번역', cancel: '취소' })) return;
             return host.run.retranslate(t.id);
         }
         if (action === 'delete') {

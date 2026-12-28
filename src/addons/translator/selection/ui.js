@@ -45,7 +45,7 @@ export async function openTool(id) {
     let closed = false;
     box.addEventListener('close', () => { closed = true; }, { once: true });
     if (id === 'retranslate') {
-        body.innerHTML = (snapshot ? `<p class="llmt-wish-quote">${esc(snapshot.paragraph)}</p>` : '<p>창을 닫고 번역된 글에서 문장이나 문단을 고른 뒤, 나타나는 「다시 번역」을 눌러 주세요.</p>') + '<label class="llmt-wish">어떻게 바꿀까요?<textarea data-wish rows="2" placeholder="예: 더 자연스럽게, 반말로"></textarea></label><button data-translate data-primary><i class="fa-solid fa-rotate" aria-hidden="true"></i> 다시 번역</button><div data-preview></div>';
+        body.innerHTML = (snapshot ? `<p class="llmt-wish-quote">${esc(snapshot.paragraph)}</p>` : '<p>창을 닫고 번역된 글에서 문장이나 문단을 고른 뒤, 나타나는 「문단 수정」을 눌러 주세요.</p>') + '<label class="llmt-wish">이 문단에만 적용할 수정 지시<textarea data-wish rows="3" style="width:100%;font-size:16px" placeholder="예) 여기서만 토니가 상대를 ‘꼬맹이’라고 부르게 해 줘."></textarea></label><button data-translate data-primary><i class="fa-solid fa-rotate" aria-hidden="true"></i> 다시 번역</button><div data-preview></div>';
         const button = body.querySelector('[data-translate]'); button.disabled = !snapshot;
         attachComparison(body,snapshot,()=>closed||!box.open);
         attachStyleProfiles(body,snapshot,()=>closed||!box.open);

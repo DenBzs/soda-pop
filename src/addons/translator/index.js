@@ -1,3 +1,15 @@
+import { books, rules, learn, openBooks } from './notebooks.js';
+import { generateRaw as bookAI } from '../../../../../../../script.js';
+function showBooks(selected='',initial=''){
+ openBooks(extensionSettings,getContext,saveSettingsDebounced,saveMetadataDebounced,bookAI,getSortedEntries,
+ {put:upsertGlossaryEntry,remove:removeGlossaryEntry,refresh:renderGlossary},selected,initial);
+}
+function activeBooks(){return books(extensionSettings,getContext())}
+function bookStamp(){
+ const c=getContext(),shelf=extensionSettings.sodaBooksV1;
+ return [chatGlossarySignature(c.chatMetadata),activeBooks(),shelf?.global?.off,glossaryScopeKeys().map(id=>shelf?.['@'+id]?.off),glossarySignature(extensionSettings.glossary_entries)];
+}
+import { scopedTerms } from './notebooks.js';
 import { maskTranslatorNotes } from './translation-notes.js';
 import { ensureTemplateButtons, markSettled, settleTemplated } from './template-buttons.js';
 import { loadSheet } from '../../focus-copies.js';
@@ -145,6 +157,7 @@ export async function replayEvent(type, args = []) {
 }
 /** 껍데기가 받아 둔 메시지 단추 누름 — 아래 delegated 핸들러와 같은 일 */
 export function clickButton(kind, messageId) {
+    if(kind==='books')return showBooks();
     if (kind === 'legacy') return translateOrAsk(messageId);
     if (kind === 'translate') return handleTranslateButtonClick(messageId);
     if (kind === 'toggle') return toggleOriginalText(messageId);
@@ -218,7 +231,6 @@ const defaultSettings = {
     // [1.8.0] 용어집: 이름·호칭·고유명사의 번역을 고정한다. scope 는 'global' 또는 캐릭터 아바타 파일명(그룹은 'group:<id>').
     glossary_enabled: true,
     glossary_apply_send: true,   // 보내기·입력 번역(한→외국어)에는 방향을 뒤집어서 넣는다
-    glossary_sort: 'dst',        // [1.8.2] 목록 정렬: 'dst' 번역 가나다 / 'src' 원문 ABC
     glossary_entries: [],        // [{ id, scope, src, dst, exact? }] — exact: 대소문자 구분 (Aa)
     glossary_suggest: {},        // 6.4.5 새 이름 용어집 제안 { [범위 키 · 'global']: { items: [{ src, dst, n, at, strong, keys, votes }], skip, seen } } — 용어집과 따로 (캐시 서명 밖)
     throttle_delay: '0',
@@ -416,7 +428,7 @@ window.addEventListener('st:model-switch-applied', () => document.getElementById
 function loadSettings() {
     $('#llm_glossary_enabled').prop('checked', extensionSettings.glossary_enabled !== false);
     $('#llm_glossary_apply_send').prop('checked', extensionSettings.glossary_apply_send !== false);
-    if (extensionSettings.selection_retranslate_default !== 2) { extensionSettings.selection_retranslate = true; extensionSettings.selection_retranslate_default = 2; }   // 「다시 번역」 단추로 새로 만들며 한 번만 켠다 — 그 뒤 끄면 그대로
+    if (extensionSettings.selection_retranslate_default !== 3) { extensionSettings.selection_retranslate = true; extensionSettings.selection_retranslate_default = 3; }   // 「다시 번역」 단추로 새로 만들며 한 번만 켠다 — 그 뒤 끄면 그대로
     if (typeof extensionSettings.selection_delete !== 'boolean') extensionSettings.selection_delete = true;   // 6.4.4
     // [2.1.1] 예전 버전이 따로 쌓아 둔 겹치는 용어집 항목을 한 번 정리한다
     if (Array.isArray(extensionSettings.glossary_entries)) {
@@ -1986,8 +1998,8 @@ function activeConnectionFields(c) {
 // 통합된 번역 함수 (고정 패턴 + 스마트 보정 적용 + 프롬프트/매크로 로직 복구)
 async function translate(text, options = {}) {
     chatTermCachePolicy.mark(getContext().chatMetadata);
-    const chatTermStamp = JSON.stringify(chatGlossarySignature(getContext().chatMetadata));
-    if (options.report) { options.report.chatTermScoped = chatTermCachePolicy.blocked(getContext().chatMetadata); options.report.requestMetadata = getContext().chatMetadata; }
+    const chatTermStamp = JSON.stringify(bookStamp());
+    if (options.report) { options.report.chatTermScoped = activeBooks().length>0 || chatTermCachePolicy.blocked(getContext().chatMetadata); options.report.requestMetadata = getContext().chatMetadata; }
     const chatGuard = guards.capture();
     const connection = connectionSignature();
     let autoContextGuard = null;
@@ -1997,7 +2009,7 @@ async function translate(text, options = {}) {
     const compactTransport = extensionSettings.compact_tags !== false && !options.isInputTranslation && !options.isRetranslation && options.checkSource === undefined;
     const watcher = watchGuard(() => {
         chatGuard.assert(); options.assertValid?.();
-        if (JSON.stringify(chatGlossarySignature(getContext().chatMetadata)) !== chatTermStamp) throw Object.assign(Error('이 채팅의 표기가 바뀌어 번역을 멈췄어요. 다시 번역해 주세요.'), {cancelled:true});
+        if (JSON.stringify(bookStamp()) !== chatTermStamp) throw Object.assign(Error('이 채팅의 표기가 바뀌어 번역을 멈췄어요. 다시 번역해 주세요.'), {cancelled:true});
         if (connectionSignature() !== connection) throw Object.assign(new Error('번역 연결이나 모델 설정이 바뀌어 멈췄어요. 같은 설정으로 다시 번역하면 저장한 문단부터 이어가요.'), { cancelled: true });
     }, 500); // 5.3.4: 100ms → 500ms (매번 연결 설정을 문자열화한다. 단계마다 check() 도 따로 부른다)
     // 1.0.1 진행 표시에 지금 무엇을 기다리는지 (options.onStreamNote — 메시지 위 배지): 생각 중 · 첫 글 기다림 · 흘려받기 안 됨 → 통째로 · 번호 없이 통째로 다시.
@@ -2088,7 +2100,7 @@ async function translate(text, options = {}) {
         //       감사 4차: 사이 낱말은 꾸밈말만 — 「into English and keep Korean names」 · 「into Japanese, not Korean」 은 아님 (rp-lines.js NOTICE_KOREAN_TARGET 과 글자까지 같은 정규식 · 시험이 같은지 봐요)
         //       1.5.8 까지는 기본 칸 글(llm_prompt_chat)로만 판정해, 골라 둔 커스텀 프롬프트가 다른 말로 옮기는데도 카드 값만 한국어로 채웠어요 — 실제로 쓰는 프롬프트(위 koreanTarget)로 봐요
         const cardLocal = !options.isInputTranslation && /\b(?:to|into)\s+(?:(?:natural|fluent|native|casual|formal|informal|polite|modern|standard|contemporary|colloquial|idiomatic|literary|proper|plain|simple|everyday|smooth|good|clear|accurate|correct|[a-z]+ly)(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+)){0,3}korean\b|한국어로|한글로/i.test(String(koreanTarget ?? chatPrompt)) ? cardValues({
-            scope: String(getStringHash(JSON.stringify([chatPrompt, ...(styleProfileSignature(cardChat?.chatMetadata).length ? ['speech-alias-v2',styleProfileSignature(cardChat?.chatMetadata)] : []), extensionSettings.glossary_enabled === false ? null
+            scope: String(getStringHash(JSON.stringify([chatPrompt, ...bookStamp(), ...(styleProfileSignature(cardChat?.chatMetadata).length ? ['speech-alias-v2',styleProfileSignature(cardChat?.chatMetadata)] : []), extensionSettings.glossary_enabled === false ? null
                 : [cardChat?.groupId ?? null, cardChat?.characters?.[cardChat?.characterId]?.avatar ?? null, glossarySignature(extensionSettings.glossary_entries), ...chatGlossarySignature(cardChat?.chatMetadata)]]))),   // 2.7.5 updated 는 서명에서 뺀다
             remember: options.isRetranslation !== true,
         }) : null;
@@ -2120,10 +2132,12 @@ async function translate(text, options = {}) {
         // ==================================================================================
         const {
             prompt = extensionSettings.llm_prompt_chat,
-            additionalGuidance = '',
+            additionalGuidance: originalGuidance = '',
             isInputTranslation = false,
             isRetranslation = false
         } = options;
+        const notebookText=rules(activeBooks(),options.checkSource??text,isInputTranslation,getContext().name1);
+        const additionalGuidance=[notebookText,originalGuidance].filter(Boolean).join('\n\n');
         const suggestPairs = [];   // 6.4.5 남김 다시 보내기로 고쳐 온 이름 짝 (새 이름 용어집 제안 — 유료 호출 없음)
         // AI 답 번역 참고 정보 (기본 끔): 켠 사람만, 메시지 번호를 아는 번역에서 한 번 만들어 이 메시지의 모든 문단 요청이 같이 써요
         const replyRefAt = typeof replyReferenceIndex === 'function' ? replyReferenceIndex(options, text) : -1;   // typeof: translate 만 잘라 도는 시험
@@ -2229,7 +2243,7 @@ async function translate(text, options = {}) {
         const prepared = { get(body) { if (!built.has(body)) { watcher.check(); built.set(body, PROMPT_LAYOUTS.map(layout => buildFullPrompt(layout, body))); } return built.get(body); } };
         // 문단 캐시 · 이어하기 키의 서명: 준비된 프롬프트 전체 대신 연결 · 프롬프트 · 지침 · 용어집(범위 + 항목) 요약 하나 (paragraph-v2)
         const chatCtx = getContext();
-        const digestParts = [connection, finalPrompt, rulePrompt, additionalGuidance, ...(styleProfileSignature(chatCtx?.chatMetadata).length ? ['speech-alias-v2',styleProfileSignature(chatCtx?.chatMetadata)] : []), extensionSettings.glossary_enabled === false ? null
+        const digestParts = [bookStamp(),connection, finalPrompt, rulePrompt, additionalGuidance, ...(styleProfileSignature(chatCtx?.chatMetadata).length ? ['speech-alias-v2',styleProfileSignature(chatCtx?.chatMetadata)] : []), extensionSettings.glossary_enabled === false ? null
             : [chatCtx?.groupId ?? null, chatCtx?.characters?.[chatCtx?.characterId]?.avatar ?? null, glossarySignature(extensionSettings.glossary_entries), ...chatGlossarySignature(chatCtx?.chatMetadata)], ...(displayCards.count ? ['display-cards-v1'] : []), ...(autoContextGuard ? ['auto-context-v1', autoContextGuard.stamp] : []), ...(keptKorean.size ? ['korean-keep-v1'] : [])];
         // 참고 정보를 켠 번역만 열쇠가 달라요 (끄면 예전 열쇠 그대로). refHash = 참고 정보 몫 — 번역문 삭제는 아래에서 다른 몫으로도 한 번씩 더 불러요
         const digestOf = refHash => checkpointKey(JSON.stringify([...digestParts, ...(replyRefAt >= 0 ? ['reply-ref-v2', refHash || ''] : [])]));
@@ -3398,7 +3412,7 @@ function checkStateOf(id, mes) {
     const source = substituteParams(message.mes, context.name1, message.name);
     if (shown === source || !extra.original_text_hash || extra.original_text_hash !== originalHashOf(source)) return null;
     const protect = getCombinedRegexes(), policySignature = JSON.stringify(protect.map(rule => [rule.source, rule.flags]));
-    return { message, swipe: message.swipe_id, source, translation: shown, chatTermScoped: chatTermCachePolicy.blocked(context.chatMetadata), requestMetadata: context.chatMetadata, protect, policySignature, key: `${extra.original_text_hash}:${getStringHash(shown)}:${shown.length}:${getStringHash(policySignature)}` };
+    return { message, swipe: message.swipe_id, source, translation: shown, chatTermScoped: activeBooks().length>0 || chatTermCachePolicy.blocked(context.chatMetadata), requestMetadata: context.chatMetadata, protect, policySignature, key: `${extra.original_text_hash}:${getStringHash(shown)}:${shown.length}:${getStringHash(policySignature)}` };
 }
 // 판정 · 화면 모듈(translation-check.js 21KB + check-view.js 15KB)은 필요할 때만 불러온다 — 점검할 번역문이 처음 그려질 때.
 //   그 전까지 checkView 는 껍데기: 그리기 훅은 글을 그대로 두고 불러오기만 걸어 두며, 불러오면 그 메시지를 한가할 때 점검한다
@@ -3684,7 +3698,7 @@ async function translateMessage(messageId, forceTranslate = false, source = 'man
                 }
                 translation = dropStrayWords(translation, originalText); // 6.2.4 원문에 없는 낱말 한 줄 — 캐시에도 걷은 글을
                 if (report.partial) toastr.warning(`문단 ${report.blockedChunks}/${report.chunks}덩이는 차단돼 원문으로 남겼어요. 다시 번역하면 다시 시도해요.`, '번역', { timeOut: 8000 });
-                else if (!report.restoredBlocks && !report.cardFallback) { await storeTranslationQuietly(originalText, translation, report); cacheReport = report; } // 6.1.8 빠진 보호 블록을 되돌린 답 · 1.0.0 칸 몇 개를 원문으로 둔 상태 카드 답은 캐시하지 않는다
+                else if (!wish && !report.restoredBlocks && !report.cardFallback) { await storeTranslationQuietly(originalText, translation, report); cacheReport = report; } // 6.1.8 빠진 보호 블록을 되돌린 답 · 1.0.0 칸 몇 개를 원문으로 둔 상태 카드 답은 캐시하지 않는다
                 // 5.4.2: 문단이 모두 캐시에서 왔으면(요청 0) 알린다 — 전엔 '번역을 시작합니다' 뒤 같은 글만 조용히 다시 붙었다
                 if (source !== 'auto' && source !== 'batch' && !report.partial && report.reusedParagraphs > 0 && !report.translatedParagraphs) toastr.info('IndexedDB에서 번역문을 가져왔어요.');
             }
@@ -3916,6 +3930,7 @@ function updateButtonVisibility(root = document) {
         ['.mes_llm_translate', extensionSettings.hide_new_translate_button],
         ['.mes_toggle_original', extensionSettings.hide_toggle_button],
         ['.mes_paragraph_correction', extensionSettings.hide_paragraph_button],
+        ['.mes_soda_books', extensionSettings.hide_edit_button],
         ['.mes_edit_translation', extensionSettings.hide_edit_button],
         ['.mes_delete_translation', extensionSettings.hide_delete_button],
     ];
@@ -3955,9 +3970,10 @@ async function askRetranslate(messageId) {
     if (isTranslationInProgress(messageId)) { toastr.info(inProgressNotice(messageId)); return; }
     const context = getContext(), message = context.chat[messageId];
     if (!message) return;
+    const source=message.mes,swipe=message.swipe_id,display=message.extra?.display_text;
     const box = document.createElement('div');
     box.className = 'llmt-wish-ask';
-    box.innerHTML = '<h3>다시 번역</h3><label>어떻게 바꿀까요?<textarea class="text_pole" rows="3" placeholder="예: 더 자연스럽게, 반말로"></textarea></label>';
+    box.innerHTML = '<h3>메시지 전체 다시 번역</h3><label>이번에만 적용할 수정 지시<textarea class="text_pole" rows="4" style="width:100%;font-size:16px" placeholder="예) 대사는 반말로 바꾸고, 지문은 과거형으로 유지해 줘."></textarea></label><small>비워 두면 기존 설정으로 메시지 하나를 다시 번역해요.</small>';
     if (message.extra?.translation_edited && message.extra.translation_edited === originalHashOf(substituteParams(message.mes, context.name1, message.name))) {
         const note = document.createElement('small');
         note.textContent = '이 번역은 손으로 고친 적이 있어요. 새로 번역하면 고친 내용이 바뀌어요.';
@@ -3965,10 +3981,13 @@ async function askRetranslate(messageId) {
     }
     const popup = new context.Popup(box, context.POPUP_TYPE.CONFIRM, '', { okButton: '다시 번역', cancelButton: '취소' });
     if (await popup.show() !== context.POPUP_RESULT.AFFIRMATIVE) return;
+    const { wishGuidance } = await import('./selection/core.js');
+    const wish=box.querySelector('textarea').value.trim();
+    const previous=wish&&display&&!message.extra?.original_translation_backup?await localOrDisplayedTranslation(message,substituteParams(source,context.name1,message.name)):'';
+    if(message.mes!==source||message.swipe_id!==swipe||message.extra?.display_text!==display||getContext().chatId!==context.chatId){toastr.info('메시지가 바뀌어 취소했어요.');return}
     const id = getContext().chat.indexOf(message);   // 창을 띄운 사이 채팅이 바뀌었거나 앞 메시지가 지워졌으면 지금 자리로
     if (id < 0) { toastr.info('메시지가 바뀌어서 다시 번역하지 않았어요.'); return; }
-    const { wishGuidance } = await import('./selection/core.js');
-    await translateMessage(id, true, 'fresh', wishGuidance(box.querySelector('textarea').value));
+    await translateMessage(id, true, 'fresh', wishGuidance(wish,{previous}));
 }
 /** 번역 단추(뇌): 이미 제대로 번역된 메시지면 다시 번역 창, 아니면(번역 없음 · 원문이 바뀜 · 실패한 문단이 남음) 예전처럼 바로 번역 */
 function translateOrAsk(messageId) {
@@ -4218,13 +4237,11 @@ async function onTranslationsClearClick() {
 }
 
 // 메세지 블록에 번역 버튼 생성
-// 8.2.7 단추 여섯 개를 메시지마다 jQuery 로 하나씩 짓고(요소 · 클래스 · 속성 · 숨김) 따로 여섯 번 붙이던 것을, 숨김 설정마다 한 번 만든 틀을 복제해 한 번에 붙여요.
-//       붙는 DOM 은 예전과 같아요 — 순서(뇌 · ⇄ · 돋보기 · 연필 · 렌치 · 휴지통 · 그 뒤에 원래 단추), 클래스 · title · data-i18n · tabindex="0", 숨긴 단추의 style="display: none;".
-//       긴 채팅을 열면 메시지 수만큼 돌던 일이라(폰 4배 300메시지 · 감시자 한 번) 실리태번 keyboard.js · a11y.js 감시자가 받는 변경 기록도 메시지마다 여섯 → 하나로 줄어요
 const TRANSLATE_BUTTONS = [
     ['mes_legacy_translate fa-solid fa-brain', 'LLM 번역 (기존)', 'hide_legacy_translate_button'],
     ['mes_llm_translate fa-solid fa-right-left', 'LLM 번역/전환', 'hide_new_translate_button'],
     ['mes_toggle_original fa-solid fa-magnifying-glass', '원문/번역 전환', 'hide_toggle_button'],
+    ['mes_soda_books fa-solid fa-book-open', '서책 세 권', 'hide_edit_button'],
     ['mes_edit_translation fa-solid fa-pen-to-square', '번역문 수정', 'hide_edit_button'],
     ['mes_paragraph_correction fa-solid fa-wrench', '문단 수 교정', 'hide_paragraph_button'],
     ['mes_delete_translation fa-solid fa-trash', '번역문 삭제', 'hide_delete_button'],
@@ -4403,6 +4420,7 @@ async function editTranslation(messageId) {
                 await context.saveChat();
                 
                 // UI 이벤트 발송
+                if(getContext().chatMetadata===context.chatMetadata&&learn(extensionSettings,context,message,originalDbTranslation,newText))saveSettingsDebounced();
                 emitTranslationUIUpdate(messageId, 'edit_save');
                 toastr.success('번역문을 수정했어요.');
 
@@ -4465,7 +4483,7 @@ function remoteHost(m) {
         toast: toastr,
         run: {
             translate: id => handleTranslateButtonClick(id),
-            retranslate: id => (getContext().chat?.[id]?.extra?.display_text ? askRetranslate(id) : translateMessage(id, true, 'manual')),
+            retranslate: id => askRetranslate(id),
             edit: id => editTranslation(id),
             delete: id => deleteTranslationById(id),
             toggleAll: () => toggleAllTranslations(),
@@ -5464,10 +5482,6 @@ const GLOSSARY_CONTENT_CHARS = 4000;
 const GLOSSARY_CALL_RETRY = Object.freeze({ maxTokens: 12_000, temperature: 0.2, timeoutMs: 90_000 });
 /** 한국어인지 (자모·완성형) */
 const isKoreanText = text => /[가-힯㄰-㆏]/.test(String(text ?? ''));
-let glossaryScopeView = 'char';   // 설정 화면에서 보고 있는 범위 ('char' | 'global')
-let glossaryEditingId = null;     // 고치는 중인 항목 id
-let glossaryEditingKey = null;    // [2.1.3] 고치기를 시작한 캐릭터 키 (채팅을 바꾸면 견준다)
-
 /** 지금 열려 있는 캐릭터(또는 그룹)의 용어집 키. 아무것도 안 열려 있으면 null */
 function glossaryScopeKey() {
     return glossaryScopeKeyOf(getContext());
@@ -5498,15 +5512,7 @@ function glossaryScopeKeys() {
 
 /** 범위 차례대로(문자열 하나도 됨) 항목을 고른다 — 표기가 하나라도 겹치면 먼저 온 범위가 이기고, 전체 범위는 맨 뒤 */
 function activeGlossaryEntries(scopes = glossaryScopeKeys()) {
-    return pickGlossaryEntries(glossaryEntries(), scopes, arguments.length === 0 ? chatGlossaryEntries(getContext().chatMetadata) : []);
-}
-
-/** [2.7.4] 그룹 채팅에서 지금 쓰이는 멤버 캐릭터 용어집 항목 수 (그룹 것과 겹쳐 밀린 것은 빼고) — 용어집 창의 「멤버 것 N개도 쓰는 중」 */
-function glossaryMemberCount() {
-    const keys = glossaryScopeKeys();
-    if (keys.length < 2) return 0;
-    const members = new Set(keys.slice(1));
-    return activeGlossaryEntries(keys).filter(entry => members.has(entry.scope)).length;
+    return arguments.length ? pickGlossaryEntries(glossaryEntries(),scopes,[]) : pickGlossaryEntries(...scopedTerms(extensionSettings,getContext(),scopes,chatGlossaryEntries(getContext().chatMetadata)));
 }
 
 // 한 요청에 넣는 용어집 줄 상한을 넘으면 알려요 — 같은 채팅에서는 한 번만
@@ -5671,55 +5677,8 @@ function escapeHtmlText(text) {
     return String(text ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[ch]));
 }
 
-/** [1.8.5] 용어집 UI가 붙어 있는 곳: 보통은 설정 카드, "크게 보기" 중에는 팝업 */
-let glossaryHost = null;
+function glossaryCard() { return document.getElementById('llmt_glossary_card'); }
 
-/** [1.8.5] 잘린 이름을 누르면 전광판처럼 왼쪽으로 흘러가서 끝을 보여 주고 되돌아온다 */
-function runGlossaryMarquee(holder) {
-    const text = holder.querySelector('.llmt-gl-text');
-    if (!text || holder.classList.contains('is-marquee')) return;
-    const distance = text.scrollWidth - holder.clientWidth;
-    if (distance <= 2) return;
-    const duration = Math.min(12, Math.max(2.5, distance / 40 + 1.5));
-    holder.style.setProperty('--llmt-marquee', `-${distance}px`);
-    holder.style.setProperty('--llmt-marquee-time', `${duration}s`);
-    holder.classList.add('is-marquee');
-    const done = () => {
-        holder.classList.remove('is-marquee');
-        text.removeEventListener('animationend', done);
-    };
-    text.addEventListener('animationend', done);
-    setTimeout(done, duration * 1000 + 500);
-}
-
-function glossaryCard() {
-    return glossaryHost ?? document.getElementById('llmt_glossary_card');
-}
-
-/** [2.1.3] 고치던 항목을 놓는다 — 다른 캐릭터로 넘어간 뒤 ✓ 를 누르면 그 항목이 새 캐릭터 용어집으로 옮겨 갔다 */
-function resetGlossaryEditor() {
-    glossaryEditingId = null;
-    glossaryEditingKey = null;
-    glossaryPendingSuggest = null;
-    const card = glossaryCard();
-    if (!card) return;
-    card.querySelector('#llm_glossary_add')?.classList.remove('is-editing');
-    for (const input of card.querySelectorAll('#llm_glossary_src, #llm_glossary_dst')) input.value = '';
-    card.querySelector('#llm_glossary_exact')?.setAttribute('aria-pressed', 'false');
-}
-
-/** 6.4.5 고치던 항목 · 제안 입력의 캐릭터가 바뀌었는지. 같은 캐릭터의 다른 채팅 · 공통 페르소나 제안은 그대로 둔다. */
-function glossaryEditorScopeChanged() {
-    const key = glossaryScopeKey();
-    return Boolean((glossaryEditingId && glossaryScopeView === 'char' && key !== glossaryEditingKey)
-        || (glossaryPendingSuggest && glossaryPendingSuggest.home !== SUGGEST_GLOBAL && key !== glossaryPendingSuggest.home));
-}
-
-/** 설정 화면의 용어집 카드를 다시 그린다 (범위 탭·목록·입력 가능 여부) */
-// 6.4.5 새 이름 용어집 제안 (glossary-suggest.js) — 모은 것은 extensionSettings.glossary_suggest[범위 키] 에 따로 (용어집 · 캐시 서명 밖).
-//   메시지 번역 · 다시 번역에서만 모은다 (translate 옵션 collectNames). 페르소나 이름은 공통 칸(SUGGEST_GLOBAL) — 두 탭 모두에 보이고 × 도 모두에 먹는다.
-//   칩의 + 는 지금 보는 범위(이 캐릭터 · 전체)에, 페르소나 이름은 전체에 넣는다 (한글을 몰라 입력칸만 채울 때는 탭을 전체로). 용어집이 바뀌면 모든 캐릭터의 문단 캐시가 새로 된다
-//   (setupDigest 가 용어집을 통째로 넣는다 — 예전 그대로, 키 구조는 그대로 둔다).
 function suggestStore() {
     const all = extensionSettings.glossary_suggest;
     if (!all || typeof all !== 'object' || Array.isArray(all)) extensionSettings.glossary_suggest = {};
@@ -5775,16 +5734,6 @@ function noteGlossarySuggestions(source, out, pairs, keySource = source) {
         renderGlossarySuggestions();
     } catch (error) { console.warn('[LLM Translator] 새 이름 모으기 실패', error); }
 }
-/** 칩의 ＋ 로 입력칸을 채운 이름 { home, src } — 「추가」로 넣으면 그 칸(공통 칸 · 이 캐릭터)의 제안을 지운다 */
-let glossaryPendingSuggest = null;
-function dropPendingSuggestion(src) {
-    const pending = glossaryPendingSuggest;
-    glossaryPendingSuggest = null;
-    if (!pending || suggestFold(src) !== suggestFold(pending.src)) return;
-    const all = suggestStore();
-    all[pending.home] = dropSuggestion(all[pending.home], pending.src);
-    saveSettingsDebounced();
-}
 /** 그려질 칩 — 공통 칸(페르소나) 먼저, 이 캐릭터 칸, 모두 8개까지. 용어집을 끄면 없음 (그리기와 저장 판단이 같은 목록을 본다) */
 function suggestionChips(key) {
     const shown = [];
@@ -5838,42 +5787,6 @@ function renderGlossary() {
     const card = glossaryCard();
     if (!card) return;
     const key = glossaryScopeKey();
-    const scope = glossaryScopeView === 'global' ? 'global' : key;
-    // [1.8.2] 정렬: 번역 가나다(기본) 또는 원문 ABC
-    const sortKey = extensionSettings.glossary_sort === 'src' ? 'src' : 'dst';
-    const entries = glossaryEntries().filter(entry => entry.scope === scope)
-        .sort((a, b) => String(a[sortKey]).localeCompare(String(b[sortKey]), 'ko') || a.src.localeCompare(b.src, 'ko'));
-    const sortButton = card.querySelector('#llm_glossary_sort');
-    if (sortButton) {
-        sortButton.textContent = sortKey === 'dst' ? '가' : 'A';
-        sortButton.setAttribute('aria-label', sortKey === 'dst' ? '번역 가나다순 (누르면 원문순)' : '원문 ABC순 (누르면 번역순)');
-    }
-    for (const button of card.querySelectorAll('.llmt-gl-scope')) button.classList.toggle('active', button.dataset.scope === glossaryScopeView);
-
-    const list = card.querySelector('.llmt-gl-list');
-    if (glossaryScopeView === 'char' && !key) {
-        list.innerHTML = '<small class="llmt-desc">캐릭터를 열면 그 캐릭터의 용어집이 여기 나와요.</small>';
-    } else if (!entries.length) {
-        list.innerHTML = `<small class="llmt-desc">${glossaryScopeView === 'global' ? '모든 캐릭터에 쓰는 항목이 아직 없어요.' : '이 캐릭터의 항목이 아직 없어요. 아래에 적거나 번역문에서 뽑아 보세요.'}</small>`;
-    } else {
-        list.innerHTML = entries.map(entry => `
-            <div class="llmt-gl-row" data-id="${escapeHtmlText(entry.id)}">
-                <span class="llmt-gl-src" data-act="marquee"><span class="llmt-gl-text">${escapeHtmlText(entry.src)}</span></span>
-                <i class="fa-solid fa-arrow-right llmt-gl-arrow"></i>
-                <span class="llmt-gl-dst" data-act="marquee"><span class="llmt-gl-text">${escapeHtmlText(entry.dst)}</span></span>
-                ${/[A-Za-z\u00c0-\u024f\u0370-\u052f]/.test(entry.src) ? `<button type="button" class="llmt-gl-icon llmt-gl-case" data-act="case" aria-label="대소문자 구분" aria-pressed="${entry.exact === true}">Aa</button>` : '<span></span>'}
-                <button type="button" class="llmt-gl-icon" data-act="edit" aria-label="고치기"><i class="fa-solid fa-pen"></i></button>
-                <button type="button" class="llmt-gl-icon" data-act="delete" aria-label="지우기"><i class="fa-solid fa-xmark"></i></button>
-            </div>`).join('');
-    }
-    // [2.7.4] 그룹 채팅: 멤버 캐릭터 용어집도 번역에 쓰인다 — 목록은 그룹 것만 보이니 한 줄로 알린다
-    const memberCount = glossaryScopeView === 'char' && key ? glossaryMemberCount() : 0;
-    if (memberCount) list.insertAdjacentHTML('beforeend', `<small class="llmt-desc llmt-gl-members">멤버 것 ${memberCount}개도 쓰는 중</small>`);
-    const count = card.querySelector('.llmt-gl-count');
-    const total = glossaryEntries().length;
-    count.textContent = total ? `${entries.length} / ${total}` : '';
-    const canAdd = glossaryScopeView === 'global' || !!key;
-    for (const element of card.querySelectorAll('#llm_glossary_src, #llm_glossary_dst, #llm_glossary_exact, #llm_glossary_add')) element.disabled = !canAdd;
     card.querySelector('#llm_glossary_extract').disabled = !key;
     const wiButton = card.querySelector('#llm_glossary_from_wi');
     if (wiButton) wiButton.disabled = !key;
@@ -5881,6 +5794,10 @@ function renderGlossary() {
 }
 
 function initGlossaryUI() {
+    const host=document.querySelector('#llmt_glossary_card .llmt-card-body');
+    if(host&&!host.querySelector('.soda-books')){
+        const button=document.createElement('button');button.className='menu_button soda-books';button.type='button';button.style.cssText='width:100%;min-height:40px';button.textContent='서책 열기 · 낱말과 말씨';button.onclick=()=>showBooks();host.prepend(button);
+    }
     const card = document.getElementById('llmt_glossary_card');
     if (!card) return;
     const s = extensionSettings;
@@ -5894,89 +5811,6 @@ function initGlossaryUI() {
         saveSettingsDebounced();
     });
 
-    const srcInput = card.querySelector('#llm_glossary_src');
-    const dstInput = card.querySelector('#llm_glossary_dst');
-    const addButton = card.querySelector('#llm_glossary_add');
-    const exactButton = card.querySelector('#llm_glossary_exact');
-    exactButton.addEventListener('click', () => exactButton.setAttribute('aria-pressed', String(exactButton.getAttribute('aria-pressed') !== 'true')));
-    const submit = () => {
-        // 6.4.5 채팅 변경 알림 · 다시 그리기보다 먼저 눌러도 다른 캐릭터에 넣지 않는다.
-        if (glossaryEditorScopeChanged()) { resetGlossaryEditor(); renderGlossary(); return; }
-        const scope = glossaryScopeView === 'global' ? 'global' : glossaryScopeKey();
-        if (!scope) return toastr.warning('캐릭터를 먼저 열어 주세요.', '용어집');
-        if (!srcInput.value.trim() || !dstInput.value.trim()) return toastr.warning('원문과 번역을 둘 다 적어 주세요.', '용어집');
-        upsertGlossaryEntry(scope, srcInput.value, dstInput.value, glossaryEditingId, false, exactButton.getAttribute('aria-pressed') === 'true');
-        dropPendingSuggestion(srcInput.value);   // 6.4.5 칩의 ＋ 로 채운 이름이면 그 칸의 제안을 지운다
-        resetGlossaryEditor();
-        renderGlossary();
-        srcInput.focus();
-    };
-    addButton.addEventListener('click', submit);
-    for (const input of [srcInput, dstInput]) {
-        input.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); submit(); }   // 8.2.7 한글 조합 중 Enter(맥 크롬은 두 번 옴)로 저장 · 비우면 마지막 음절이 빈칸에 남았어요
-        });
-    }
-    card.querySelector('.llmt-gl-scopes').addEventListener('click', (event) => {
-        if (event.target.closest('#llm_glossary_sort')) {
-            extensionSettings.glossary_sort = extensionSettings.glossary_sort === 'src' ? 'dst' : 'src';
-            saveSettingsDebounced();
-            renderGlossary();
-            return;
-        }
-        const button = event.target.closest('.llmt-gl-scope');
-        if (!button) return;
-        glossaryScopeView = button.dataset.scope;
-        glossaryEditingId = null;
-        addButton.classList.remove('is-editing');
-        renderGlossary();
-    });
-    // [1.8.5] 크게 보기: 카드 본문을 넓은 팝업으로 옮겼다가 닫으면 되돌린다 (이벤트는 요소에 붙어 있어 그대로 산다)
-    card.querySelector('#llm_glossary_expand')?.addEventListener('click', async () => {
-        const body = card.querySelector('.llmt-card-body');
-        if (!body || glossaryHost) return;
-        const root = document.createElement('div');
-        root.className = 'llmt-gl-expanded';
-        root.innerHTML = '<div class="llmt-gl-expanded-head"><i class="fa-solid fa-book"></i><b>용어집</b></div>';
-        root.append(body);
-        glossaryHost = root;
-        renderGlossary();
-        try {
-            await callGenericPopup(root, POPUP_TYPE.TEXT, '', { okButton: '닫기', wide: true, large: true, allowVerticalScrolling: true });
-        } finally {
-            card.append(body);
-            glossaryHost = null;
-            renderGlossary();
-        }
-    });
-    card.querySelector('.llmt-gl-list').addEventListener('click', (event) => {
-        const button = event.target.closest('[data-act]');
-        if (!button) return;
-        if (button.dataset.act === 'marquee') return runGlossaryMarquee(button);
-        const id = button.closest('[data-id]')?.dataset.id;
-        const entry = glossaryEntries().find(item => item.id === id);
-        if (!entry) return;
-        if (button.dataset.act === 'delete') {
-            removeGlossaryEntry(id);
-            if (glossaryEditingId === id) resetGlossaryEditor();
-            renderGlossary();
-        } else if (button.dataset.act === 'case') {
-            upsertGlossaryEntry(entry.scope, entry.src, entry.dst, id, false, entry.exact !== true);
-            if (glossaryEditingId === id) resetGlossaryEditor();
-            renderGlossary();
-        } else if (button.dataset.act === 'edit') {
-            resetGlossaryEditor();
-            glossaryEditingId = id;
-            glossaryEditingKey = glossaryScopeKey();
-            addButton.classList.add('is-editing');
-            srcInput.value = entry.src;
-            dstInput.value = entry.dst;
-            exactButton.setAttribute('aria-pressed', String(entry.exact === true));
-            dstInput.focus();
-        }
-    });
-    // 6.4.5 새 이름 용어집 제안 — + 는 지금 보는 범위(이 캐릭터 · 전체)에, 페르소나 이름은 전체에 넣는다. 한글 표기를 모르면 입력칸에 원문만 채운다 (페르소나 이름이면 탭을 전체로) ·
-    //   × 는 다시 제안하지 않는다 (페르소나 이름은 모든 캐릭터에서) · 용어집을 꺼 두면 아무것도 하지 않는다
     card.querySelector('.llmt-gl-suggest')?.addEventListener('click', (event) => {
         const button = event.target.closest('[data-act]');
         const chip = button?.closest('.llmt-gl-chip');
@@ -5986,19 +5820,13 @@ function initGlossaryUI() {
         const home = chip.dataset.scope === 'global' ? SUGGEST_GLOBAL : key;
         const all = suggestStore();
         if (button.dataset.act === 'sg-skip') {
-            if (glossaryPendingSuggest?.home === home && suggestFold(glossaryPendingSuggest.src) === suggestFold(src)) resetGlossaryEditor();
             all[home] = skipSuggestion(all[home], src);
         } else if (button.dataset.act === 'sg-add') {
-            resetGlossaryEditor();
             if (!dst) {
-                if (home === SUGGEST_GLOBAL && glossaryScopeView !== 'global') { glossaryScopeView = 'global'; renderGlossary(); }   // 6.4.5 페르소나 이름은 전체 범위에
-                glossaryPendingSuggest = { home, src };
-                srcInput.value = src;
-                dstInput.value = '';
-                dstInput.focus();
+                showBooks(src,home===SUGGEST_GLOBAL?'global':'@'+key);
                 return;
             }
-            const scope = home === SUGGEST_GLOBAL || glossaryScopeView === 'global' ? 'global' : key;
+            const scope = home === SUGGEST_GLOBAL ? 'global' : key;
             if (!upsertGlossaryEntry(scope, src, dst)) return;
             all[home] = dropSuggestion(all[home], src);
         } else return;
@@ -6319,7 +6147,6 @@ async function pickAndAddGlossaryProposals(proposals, scope, { note = '이미 �
     const merged = mergeGlossaryDuplicates(glossaryEntries()); // [2.1.1] 한 번에 합치고 한 번만 알린다
     // [1.8.12] 뽑는 동안 다른 캐릭터를 열었을 수 있다. 그때 목록을 그 캐릭터로 바꿔 버리면 아무것도 안 들어간 것처럼 보인다.
     const sameCharacter = glossaryScopeKey() === scope;
-    if (sameCharacter) glossaryScopeView = 'char';
     renderGlossary();
     const mergedNote = merged ? ` 겹치는 ${merged}개는 하나로 합쳤어요.` : '';
     toastr.success((sameCharacter ? `${added}개를 넣었어요.` : `${added}개를 넣었어요. 뽑기를 시작한 캐릭터에 저장했어요.`) + mergedNote, '용어집', { timeOut: sameCharacter && !merged ? 3000 : 8000 });
@@ -6887,6 +6714,7 @@ function initializeEventHandlers() {
             const messageId = $(this).closest('.mes').attr('mesid');
             toggleOriginalText(messageId);
         })
+        .on('click','.mes .mes_soda_books',function(){ const sel=window.getSelection();showBooks(this.closest('.mes').contains(sel?.anchorNode)?String(sel).trim().slice(0,120):'') })
         .on('click', '.mes .mes_edit_translation', function () {
             const messageId = $(this).closest('.mes').attr('mesid');
             editTranslation(messageId);
@@ -6924,6 +6752,10 @@ function initializeEventHandlers() {
     // 7.0.2 캐릭터 이름을 바꾸면 그 캐릭터 용어집 범위(아바타 파일 이름)도 새 파일로 (glossary-sync renameGlossaryScope)
     if (event_types.CHARACTER_RENAMED) listen(event_types.CHARACTER_RENAMED, (oldAvatar, newAvatar) => {
         try {
+            const shelf=extensionSettings.sodaBooksV1;
+            if(oldAvatar&&newAvatar&&shelf?.['@'+oldAvatar]&&!shelf['@'+newAvatar]){
+                shelf['@'+newAvatar]=shelf['@'+oldAvatar];delete shelf['@'+oldAvatar];saveSettingsDebounced();
+            }
             const out = renameGlossaryScope(extensionSettings, String(oldAvatar || ''), String(newAvatar || ''));
             if (out.moved || out.suggest) { saveSettingsDebounced(); setTimeout(() => { try { renderGlossary(); } catch { /* 다음 채팅 바꾸기에서 */ } }, 0); }   // renderGlossary 가 이름 다리도 다시 낸다
         } catch (error) { console.warn('[번역] 캐릭터 이름 바꾸기 — 용어집 범위 옮기기 실패', error); }
@@ -6932,7 +6764,6 @@ function initializeEventHandlers() {
     eventSource.on(event_types.CHAT_CHANGED, function () {
         publishGlossaryNames();   // 6.3.5 채팅을 바꾸면 바로 — 첫 인사말 렌더 · TTS 팔레트보다 먼저 (100ms 뒤 renderGlossary 는 같으면 아무 일 없음)
         if (typeof checkView !== 'undefined') checkView.close();   // 2.6.0 번역 점검 작은 창
-        if (glossaryEditorScopeChanged()) resetGlossaryEditor();
         renderGlossarySuggestions();   // 6.4.5 100ms 뒤 다시 그리기 전에도 이전 캐릭터의 칩이 남지 않게
         migrateOriginalCopies(getContext().chat); // [1.7.1] 원문 사본 → 해시 (파일 크기)
         pruneSources(getContext().chat);   // 6.9.6 표시가 없어진 기기 간 공유 기록 (메시지 · 스와이프 기록) — 다음 저장 때 같이 빠진다
@@ -6941,8 +6772,6 @@ function initializeEventHandlers() {
             addButtonsToExistingMessages();
             updateButtonVisibility(); // 설정에 따라 버튼 가시성 업데이트
             loadRulePrompt(); // 채팅이 바뀔 때마다 해당 채팅의 규칙 프롬프트 로드
-            // 6.4.5 지연 중 캐릭터가 한 번 더 바뀌어도 고치던 항목 · 제안 입력을 견준다.
-            if (glossaryEditorScopeChanged()) resetGlossaryEditor();
             renderGlossary(); // [1.8.0] 캐릭터가 바뀌면 그 캐릭터의 용어집으로
         }, 100);
     });
@@ -6967,7 +6796,7 @@ function initializeEventHandlers() {
 
     // 규칙 프롬프트 이벤트 핸들러
     $('#llm_rule_prompt').on('input change', saveRulePrompt);
-    initGlossaryUI(); // [1.8.0] 용어집 카드
+    initGlossaryUI();
 
 
     // 사용자 정의 정규식 입력 이벤트 핸들러
@@ -7129,10 +6958,10 @@ async function addTranslationToDB(originalText, translation, cacheContext = {}) 
     const requestMetadata = cacheContext.requestMetadata ?? getContext().chatMetadata;
     // Legacy full-message cache is keyed only by source. Keep chat-specific
     // choices in the message and scoped segment cache, never in that global row.
-    if (cacheContext.chatTermScoped || requestMetadata !== getContext().chatMetadata || chatTermCachePolicy.blocked(requestMetadata)) return;
+    if (cacheContext.chatTermScoped || requestMetadata !== getContext().chatMetadata || activeBooks().length>0 || chatTermCachePolicy.blocked(requestMetadata)) return;
     if (hasFailMark(translation)) return 'skipped';   // 6.9.6 실패 표시가 든 글은 어느 길(수정 저장 · 고른 글 지우기 · 가져오기 …)로도 캐시에 넣지 않는다
     const db = await openDB();
-    if (requestMetadata !== getContext().chatMetadata || chatTermCachePolicy.blocked(requestMetadata)) { db.close(); return; }
+    if (requestMetadata !== getContext().chatMetadata || activeBooks().length>0 || chatTermCachePolicy.blocked(requestMetadata)) { db.close(); return; }
     const provider = extensionSettings.llm_provider;
     const model = extensionSettings.llm_model;
 
@@ -7157,7 +6986,7 @@ async function addTranslationToDB(originalText, translation, cacheContext = {}) 
         //         새 번역을 넣어도 계속 '없음' 으로 보여 번역할 때마다 API 를 다시 부르고 줄만 늘었다.
         const lookup = store.index('originalText').getAll(originalText);
         lookup.onsuccess = () => {
-            if (requestMetadata !== getContext().chatMetadata || chatTermCachePolicy.blocked(requestMetadata)) { resolve("skipped"); return; }
+            if (requestMetadata !== getContext().chatMetadata || activeBooks().length>0 || chatTermCachePolicy.blocked(requestMetadata)) { resolve("skipped"); return; }
             // 1.5.9 서명에 따라 고쳐 쓸 줄 · 지울 줄을 골라요 (pickWholeRows) — 서명 없는 길은 [1.9.2] 그대로: 첫 줄을 고쳐 쓰고 남은 중복 줄은 지움
             const { target, drop } = typeof pickWholeRows === 'function' ? pickWholeRows(lookup.result, sig) : { target: (lookup.result || [])[0], drop: (lookup.result || []).slice(1) };
             drop.forEach(row => store.delete(row.id));
@@ -7469,9 +7298,9 @@ async function storeTranslationQuietly(originalText, translation, cacheContext =
 
 async function getTranslationFromDB(originalText, { anySig = false } = {}) {
     const requestMetadata = getContext().chatMetadata;
-    if (chatTermCachePolicy.blocked(requestMetadata)) return null;
+    if (activeBooks().length>0 || chatTermCachePolicy.blocked(requestMetadata)) return null;
     const db = await openDB();
-    if (requestMetadata !== getContext().chatMetadata || chatTermCachePolicy.blocked(requestMetadata)) { db.close(); return null; }
+    if (requestMetadata !== getContext().chatMetadata || activeBooks().length>0 || chatTermCachePolicy.blocked(requestMetadata)) { db.close(); return null; }
     return new Promise((resolve, reject) => {
         const transaction = db.transaction(STORE_NAME, 'readonly');
         const store = transaction.objectStore(STORE_NAME);
@@ -7479,7 +7308,7 @@ async function getTranslationFromDB(originalText, { anySig = false } = {}) {
         const request = index.getAll(originalText);
 
         request.onsuccess = (event) => {
-            if (requestMetadata !== getContext().chatMetadata || chatTermCachePolicy.blocked(requestMetadata)) { resolve(null); return; }
+            if (requestMetadata !== getContext().chatMetadata || activeBooks().length>0 || chatTermCachePolicy.blocked(requestMetadata)) { resolve(null); return; }
             // [1.9.0] 예전 버전이 캐시에 넣어 둔 거절문은 없는 셈 친다 (다시 번역하게)
             // [1.9.2] 같은 원문 줄이 여럿이면(예전 버전의 중복) 가장 새 줄부터 거절문이 아닌 것을 쓴다 — 가장 오래된 줄이 거절문이면
             //         뒤에 넣은 좋은 번역이 있어도 '없음' 이었다
@@ -10098,7 +9927,8 @@ class PresetManager {
         delete settingsSnapshot.selection_delete;   // 6.4.4 고른 글 지우기 켜짐은 프리셋에 담지 않는다 (기기 상태)
         if ('send_translate' in settingsSnapshot) delete settingsSnapshot.send_translate; // [1.6.0] 켜고 끄는 상태는 프리셋에 안 담음
         delete settingsSnapshot.remote;   // 번역 리모컨 켬 · 대표 기능은 기기 상태 (프리셋에 안 담음)
-		if ('glossary_entries' in settingsSnapshot) delete settingsSnapshot.glossary_entries; // [1.8.0] 용어집은 캐릭터별 데이터라 프리셋에 안 담음
+		if ('glossary_entries' in settingsSnapshot) delete settingsSnapshot.glossary_entries;
+        delete settingsSnapshot.sodaBooksV1; // [1.8.0] 용어집은 캐릭터별 데이터라 프리셋에 안 담음
 		if ('glossary_suggest' in settingsSnapshot) delete settingsSnapshot.glossary_suggest; // 6.4.5 새 이름 제안도 캐릭터별 데이터라 프리셋에 안 담음
 		if (GLOSSARY_GONE in settingsSnapshot) delete settingsSnapshot[GLOSSARY_GONE]; // 2.7.5 용어집 지운 기록도 프리셋에 안 담음
 
@@ -10148,6 +9978,7 @@ class PresetManager {
         const myModelLists = extensionSettings.custom_model_lists || {};
         // [1.9.2] 프리셋에 안 담는 용어집(1.8.0) · 보내기 번역 켜짐(1.6.0)도 지키기. 예전에는 아래에서 설정을 싹 지운 뒤 되살리지 않아
         //         프리셋을 고르기만 해도 용어집 항목이 전부 사라지고 보내기 번역이 꺼졌다.
+        const myBooks=extensionSettings.sodaBooksV1;
         const myGlossary = Array.isArray(extensionSettings.glossary_entries) ? extensionSettings.glossary_entries : [];
         const mySuggest = extensionSettings.glossary_suggest;   // 6.4.5 새 이름 제안도 프리셋과 무관하게 지킨다
         const myGlossaryGone = extensionSettings[GLOSSARY_GONE];   // 2.7.5
@@ -10169,6 +10000,7 @@ class PresetManager {
         extensionSettings.presets = myCurrentPresets;
         extensionSettings.customPrompts = loadedCustomPrompts;
         extensionSettings.custom_model_lists = myModelLists;
+        extensionSettings.sodaBooksV1=myBooks;
         extensionSettings.glossary_entries = myGlossary;       // [1.9.2]
         if (myGlossaryGone) extensionSettings[GLOSSARY_GONE] = myGlossaryGone;   // 2.7.5 지운 기록도 프리셋과 무관
         if (mySuggest) extensionSettings.glossary_suggest = mySuggest;   // 6.4.5
@@ -10289,7 +10121,8 @@ class PresetManager {
         delete settingsSnapshot.selection_delete;   // 6.4.4 고른 글 지우기 켜짐은 프리셋에 담지 않는다 (기기 상태)
         if ('send_translate' in settingsSnapshot) delete settingsSnapshot.send_translate; // [1.6.0] 켜고 끄는 상태는 프리셋에 안 담음
         delete settingsSnapshot.remote;   // 번역 리모컨 켬 · 대표 기능은 기기 상태 (프리셋에 안 담음)
-		if ('glossary_entries' in settingsSnapshot) delete settingsSnapshot.glossary_entries; // [1.8.0] 용어집은 캐릭터별 데이터라 프리셋에 안 담음
+		if ('glossary_entries' in settingsSnapshot) delete settingsSnapshot.glossary_entries;
+        delete settingsSnapshot.sodaBooksV1; // [1.8.0] 용어집은 캐릭터별 데이터라 프리셋에 안 담음
 		if ('glossary_suggest' in settingsSnapshot) delete settingsSnapshot.glossary_suggest; // 6.4.5 새 이름 제안도 캐릭터별 데이터라 프리셋에 안 담음
 		if (GLOSSARY_GONE in settingsSnapshot) delete settingsSnapshot[GLOSSARY_GONE]; // 2.7.5 용어집 지운 기록도 프리셋에 안 담음
 

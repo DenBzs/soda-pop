@@ -21,7 +21,7 @@ export function syncSelectionRetranslate(options) {
     if ((any || deleteEnabled()) && !style) { style = document.createElement('link'); style.rel = 'stylesheet'; style.href = new URL('./style.css', import.meta.url).href; document.head.append(style); }
     if (any && !listening) {
         registerSelectionTool({
-            id: 'retranslate', order: 15, label: '다시 번역', aria: '고른 문단 다시 번역', icon: () => 'fa-rotate',
+            id: 'retranslate', order: 11, label: '문단 수정', aria: '수정 지시로 고른 문단 다시 번역', icon: () => 'fa-pen-to-square',
             enabled: () => enabled('retranslate'), accepts: translated, capture: selectionSnapshot,
             run: async ({ captured }) => { (await loadUI()).setSelection(captured); await openTool('retranslate'); },
         });

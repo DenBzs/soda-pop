@@ -1,3 +1,4 @@
+import { scopedTerms } from './notebooks.js';
 // LLM 번역 껍데기 (1.0.0 극한 최적화) — 부팅 3층에서는 이것만 받아요: 메시지 번역 단추(같은 DOM · 보이기) · ✦ 메뉴 두 줄(buttons.html) · 스타일 · 용어집 이름 다리 ·
 //   전역 다리 자리 · 슬래시 명령 이름. 본체(index.js ≈ 1.2MB: 설정 화면 · 번역 · 용어집 · 점검 · 리모컨)는 처음 쓸 때(어디든 처음 누름 = 문 press · 단추 · 보냄 · 답 그려짐 ·
 //   스와이프 · 고침 · 이름 바꿈 · 명령 · 바깥 API · 설정 창)만 받고, 받는 동안 들어온 실리태번 사건은 쌓아 두었다가 본체의 제 리스너에만 넘겨요(replayEvent).
@@ -33,6 +34,7 @@ const TRANSLATE_BUTTONS = [
     ['mes_legacy_translate fa-solid fa-brain', 'LLM 번역 (기존)', 'hide_legacy_translate_button'],
     ['mes_llm_translate fa-solid fa-right-left', 'LLM 번역/전환', 'hide_new_translate_button'],
     ['mes_toggle_original fa-solid fa-magnifying-glass', '원문/번역 전환', 'hide_toggle_button'],
+    ['mes_soda_books fa-solid fa-book-open', '서책 세 권', 'hide_edit_button'],
     ['mes_edit_translation fa-solid fa-pen-to-square', '번역문 수정', 'hide_edit_button'],
     ['mes_paragraph_correction fa-solid fa-wrench', '문단 수 교정', 'hide_paragraph_button'],
     ['mes_delete_translation fa-solid fa-trash', '번역문 삭제', 'hide_delete_button'],
@@ -73,6 +75,7 @@ function updateButtonVisibility(root = document) {
         ['.mes_llm_translate', extensionSettings.hide_new_translate_button],
         ['.mes_toggle_original', extensionSettings.hide_toggle_button],
         ['.mes_paragraph_correction', extensionSettings.hide_paragraph_button],
+        ['.mes_soda_books', extensionSettings.hide_edit_button],
         ['.mes_edit_translation', extensionSettings.hide_edit_button],
         ['.mes_delete_translation', extensionSettings.hide_delete_button],
     ];
@@ -96,7 +99,7 @@ function glossaryScopeKeys() {
     return glossaryScopeKeysOf(getContext());
 }
 function activeGlossaryEntries(scopes = glossaryScopeKeys()) {
-    return pickGlossaryEntries(glossaryEntries(), scopes, arguments.length === 0 ? chatGlossaryEntries(getContext().chatMetadata) : []);
+    return arguments.length ? pickGlossaryEntries(glossaryEntries(),scopes,[]) : pickGlossaryEntries(...scopedTerms(extensionSettings,getContext(),scopes,chatGlossaryEntries(getContext().chatMetadata)));
 }
 // ── 같은 글 끝 ──
 
@@ -144,10 +147,10 @@ function record(type, args) {
 const stillHere = event => event.chatId === chatKey() && (!MESSAGE_EVENTS.has(event.type) || (!!event.target && msgAt(event.args[0]) === event.target));
 
 // ── 메시지 단추 누름: 본체를 받은 뒤 같은 일을 (index.js clickButton)
-const BUTTON_KINDS = [['mes_legacy_translate', 'legacy'], ['mes_llm_translate', 'translate'], ['mes_toggle_original', 'toggle'], ['mes_edit_translation', 'edit'], ['mes_paragraph_correction', 'paragraph'], ['mes_delete_translation', 'delete']];
+const BUTTON_KINDS = [['mes_legacy_translate', 'legacy'], ['mes_llm_translate', 'translate'], ['mes_toggle_original', 'toggle'], ['mes_soda_books','books'], ['mes_edit_translation', 'edit'], ['mes_paragraph_correction', 'paragraph'], ['mes_delete_translation', 'delete']];
 function onButton(e) {
     if (body) return;
-    const el = e.target?.closest?.('.mes .mes_legacy_translate, .mes .mes_llm_translate, .mes .mes_toggle_original, .mes .mes_edit_translation, .mes .mes_paragraph_correction, .mes .mes_delete_translation');
+    const el = e.target?.closest?.('.mes .mes_legacy_translate, .mes .mes_llm_translate, .mes .mes_toggle_original, .mes .mes_soda_books, .mes .mes_edit_translation, .mes .mes_paragraph_correction, .mes .mes_delete_translation');
     if (!el) return;
     const kind = BUTTON_KINDS.find(([cls]) => el.classList.contains(cls))?.[1];
     const messageId = el.closest('.mes')?.getAttribute('mesid');

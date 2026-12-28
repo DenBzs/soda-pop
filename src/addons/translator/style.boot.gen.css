@@ -69,13 +69,6 @@ body.expandMessageActions .mes .mes_buttons .extraMesButtons:has(> .mes_llm_tran
     margin: 0;
     cursor: pointer;
 }
-@keyframes llmt-marquee {
-    0%   { transform: translateX(0); }
-    15%  { transform: translateX(0); }
-    70%  { transform: translateX(var(--llmt-marquee, -100px)); }
-    85%  { transform: translateX(var(--llmt-marquee, -100px)); }
-    100% { transform: translateX(0); }
-}
 #custom_model_container {
     margin-top: 6px;
 }

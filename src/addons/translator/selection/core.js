@@ -80,7 +80,7 @@ export function pairedParagraphs(blocks, translated, span) {
 export function wishGuidance(wish, { previous = '', picked = '' } = {}) {
     wish = trimEdge(wish);
     if (!wish) return '';
-    const lines = ['The reader asked for a new translation with this request. Follow it while keeping the meaning of the source:', wish];
+    const lines = ['For this request only, prioritize the following revision over conflicting preferences. Follow it while keeping the meaning of the source:', wish];
     if (previous) lines.push('', 'Current translation the reader wants changed (for reference only, do not output it as is):', previous);
     if (picked && norm(picked) !== norm(previous)) lines.push('', `Part the reader pointed at: ${picked}`);
     return lines.join('\n');
