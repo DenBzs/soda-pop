@@ -1,5 +1,5 @@
 import { preserveCase } from "./glossary-match.js";
-import { books, rules, learn, openBooks } from './notebooks.js';
+import { keepWords, books, rules, learn, openBooks } from './notebooks.js';
 import { generateRaw as bookAI } from '../../../../../../../script.js';
 function showBooks(selected='',initial=''){
  openBooks(extensionSettings,getContext,saveSettingsDebounced,saveMetadataDebounced,bookAI,getSortedEntries,
@@ -2054,6 +2054,13 @@ async function translate(text, options = {}) {
             });
         });
 
+        const protectWords = keepWords(activeBooks());
+        if (protectWords) maskedText = protectWords(maskedText, word => {
+            const token = createPlaceholder(protectedBlocks.length);
+            protectedBlocks.push(word);
+            return token;
+        });
+
         // 2.7.9 이미 한국어인 문단 · 대사는 보내지 않고 글자 그대로 되돌린다 (korean-keep.js). 한국어로 옮기는 메시지 번역만 —
         //       다시 번역(기존 번역문을 함께 보낸다) · 입력 번역 · 점검 원문 견주기는 예전처럼. 보호 블록 뒤 번호라 앞 번호는 그대로이고,
         //       모델이 자리표시자를 빠뜨려도 아래 6.1.8 길로 제자리에 되돌린다
@@ -2101,6 +2108,7 @@ async function translate(text, options = {}) {
         if (options.checkSource !== undefined) {
             let index = 0;
             for (const regex of regexes) compareText = compareText.replace(regex, () => createPlaceholder(index++));
+            if (protectWords) compareText = protectWords(compareText, () => createPlaceholder(index++));
             compareText = displayCards.compare(compareText);
         }
 

@@ -25,11 +25,12 @@ export function scopedTerms(s, c, scopes, chatTerms) {
 const key = 'sodaBooksV1';
 const fields = {
   words: '낱말 · 원문 = 번역',
+  keep: '번역 금지 단어 · 한 줄에 하나씩',
   slang: '속어·관용 표현 · 원문 = 뜻과 느낌',
   voices: '말씨 · 인물 = 존댓말, 말끝, 사투리, 호칭, 욕 강도 등',
   instruction: '받는 번역 지시문',
   outInstruction: '보내는 번역 지시문',
-  banned: '금지어 · 대체 표현도 적을 수 있어요',
+  banned: '금지어 · 금지어 = 대체 표현',
 };
 const pairs = ['words', 'slang', 'voices'];
 const clean = (x) => (typeof x === 'string' ? x.trim() : '');
@@ -71,7 +72,7 @@ export function rules(list, source, out = false, user = '') {
   const terms = new Map(),
     voices = new Map(),
     notes = [],
-    avoid = new Set(),
+    avoid = new Map(),
     fixes = [];
   for (const b of list) {
     for (const k of ['voices', 'slang'])
@@ -81,7 +82,11 @@ export function rules(list, source, out = false, user = '') {
       }
     const note = clean(out ? b.outInstruction : b.instruction);
     if (note && !notes.includes(note)) notes.push(note);
-    for (const item of lines(b.banned)) avoid.add(item);
+    for (const item of lines(b.banned)) {
+      const pair=item.match(/^(.+?)\s*(?:=|＝|→|->)\s*(.+)$/);
+      if(pair) avoid.set(pair[1].trim(),pair[2].trim());
+      else avoid.set(item,'');
+    }
     if (!out) fixes.push(...(b.fixes || []));
   }
   const text = glossaryFold(source),
@@ -93,7 +98,8 @@ export function rules(list, source, out = false, user = '') {
   for (const { a, v } of voices.values())
     if (!out || a === '{{user}}' || a === user)
       result.push('Voice · ' + (a === '{{user}}' ? user : a) + ' — ' + v);
-  if (avoid.size) result.push('Avoid in output: ' + [...avoid].join(', '));
+  for (const [term, replacement] of avoid)
+    result.push('Avoid in output: '+JSON.stringify(term)+(replacement?'. Use instead: '+JSON.stringify(replacement):''));
   if (fixes.length) result.push('Editing examples only: ' + JSON.stringify(fixes.slice(-6)));
   result.push(...notes);
   return result.length
@@ -229,7 +235,7 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
   tabs.className = 'shelf-nav';
   const scroll = add('div');
   scroll.className = 'shelf-scroll';
-  const pages = ['낱말', '말투', '지시문', '관리'].map((name, i) => {
+  const pages = ['지시문', '낱말', '말투', '관리'].map((name, i) => {
     const page = add('div', '', scroll);
     btn(name, () => activate(i), tabs);
     return page;
@@ -246,14 +252,14 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
     g.className = 'shelf-grid';
     return g;
   }
-  const [words, speech, guide, manage] = pages;
+  const [guide, words, speech, manage] = pages;
   add('small', '이 채팅 → 이 캐릭터 → 모든 채팅 순으로 우선해요.', words);
   const prefs = add('div', '', manage);
   const voiceOptions = add('div', '', speech);
   const voiceButtons = grid(speech);
   const imports = grid(manage);
-  const section = (k) => (k === 'voices' ? speech : pairs.includes(k) ? words : guide);
-  activate(0);
+  const section = (k) => (k === 'voices' ? speech : (pairs.includes(k) || k==='keep') ? words : guide);
+  activate(selection?1:0);
   selector.value = initial || (c.groupId ? '@group:' + c.groupId : ids.length ? '@' + ids[0] : 'global');
   const snapshot = JSON.stringify([s.glossary_entries, s[key], meta?.[key], meta?.llmRulePrompt]);
   const form = add('div', '', words),
@@ -352,6 +358,8 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
       x.value = b[k] || '';
       x.placeholder =
         {
+          keep: 'hey\nJARVIS',
+          banned: '당신 = 너\n그녀석',
           words: 'Stark Tower = 스타크 타워',
           slang: 'break a leg = 잘하고 와',
           voices: 'Tony = 반말, 짧고 재치 있게. 피터는 꼬맹이라고 부름',
@@ -360,6 +368,8 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
         b[k] = x.value;
         changed();
       };
+      if(k==='keep') add('small','hey만 적으면 hey, Hey, HEY 모두 원문 그대로 남아요. 낱말에 따로 등록할 필요가 없어요.',wrap);
+      if(k==='banned') add('small','한 줄에 하나씩 적으세요. 예를 들어 당신 = 너는 ‘당신’ 대신 ‘너’를 쓰도록 요청해요. 금지어만 적으면 그 표현을 피하도록 요청해요.',wrap);
       if (k === 'words') {
         x.rows = 5;
         const controls = grid(wrap);
@@ -477,7 +487,7 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
       'AI ' + mode,
       async () => {
         await suggest(mode);
-        activate(mode === '지시문' ? 2 : mode === '내 말씨' ? 1 : 0);
+        activate(mode === '지시문' ? 0 : mode === '내 말씨' ? 2 : 1);
       },
       aiButtons,
     );
@@ -609,4 +619,13 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
     inputs.words.oninput();
     inputs.words.focus();
   }
+}
+
+// Protect literal terms with the translator's existing placeholder sequence.
+export function keepWords(list) {
+  const terms=[...new Set(list.flatMap(b=>lines(b.keep)))].sort((a,b)=>b.length-a.length);
+  if (!terms.length) return null;
+  const escaped=terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const pattern=new RegExp('\\[\\[__VAR_\\d+__\\]\\]|<[^>\\n]+>|https?://\\S+|\\[(?:Original|Translated) Text\\]:|(?<![a-z0-9_])('+escaped.join('|')+')(?![a-z0-9_])','gi');
+  return (text,token)=>text.replace(pattern,(match,word)=>word?token(match):match);
 }

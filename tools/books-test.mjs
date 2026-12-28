@@ -52,12 +52,12 @@ const page = (v) => {
   el.onchange();
 };
 const edit = (i, v) => {
-  const x = document.querySelectorAll('textarea')[i];
+  const x = document.querySelector(i===0?'[data-field=words] textarea':'[data-field=voices] textarea');
   x.value = v;
   x.oninput();
 };
 ui();
-assert.equal(document.querySelector('textarea').value, 'Stark = 스타크');
+assert.equal(document.querySelector('[data-field=words] textarea').value, 'Stark = 스타크');
 await click('수정');
 await click('AI 낱말·말씨');
 await click('모두 저장');
@@ -67,7 +67,7 @@ c.characterId = 1;
 assert.equal(first(), '공통');
 c.characterId = 0;
 ui();
-assert.match(document.querySelector('textarea').value, /개인/);
+assert.match(document.querySelector('[data-field=words] textarea').value, /개인/);
 page('chat');
 edit(0, 'Will = 채팅');
 edit(2, 'Tony = 존댓말');
@@ -107,3 +107,9 @@ assert.deepEqual(glossaryLines([{ ...terms[0], exact: true }], 'Hey!').lines, []
 import {chatBook} from '../src/addons/translator/notebooks.js';
 assert.equal(chatBook({llmRulePrompt:'A',sodaBooksV1:{instruction:'A'}}).instruction,'A');
 assert.equal(chatBook({llmRulePrompt:'A',sodaBooksV1:{instruction:'B'}}).instruction,'A\n\nB');
+import {keepWords} from '../src/addons/translator/notebooks.js';
+const protect=keepWords([{keep:'hey\nC++'}]);
+const kept=[];
+assert.equal(protect('hey Hey HEY they C++ [[__VAR_2__]]',m=>{kept.push(m);return '#'}),'# # # they # [[__VAR_2__]]');
+assert.deepEqual(kept,['hey','Hey','HEY','C++']);
+assert.match(rules([{banned:'당신 = 너'}],'hi'),/Use instead: "너"/);
