@@ -1,4 +1,4 @@
-import { sodaCollect, sodaOpenShelf } from "./jewels.js";
+import { sodaCollect, initShelf, drawShelf } from "./jewels.js";
 // 북마크 — 모아 보기 패널
 import { holdPreviewRules, releasePreviewRules } from '../../lite.js';
 let holdingPreviewRules = false;   // 5.6.6 (점검 PAB-4): 창을 여는 동안만 채팅 서식 사본 규칙을 켠다
@@ -67,7 +67,7 @@ function buildShell() {
                     <div class="cg-eyebrow"><i class="fa-solid ${iconName()}"></i>북마크</div>
                     <div class="cg-title"></div>
                 </div>
-                <div class="cg-header-actions"><button type="button" class="cg-icon-btn" data-act="collection" title="보석함" aria-label="보석함"><i class="fa-solid fa-gem"></i></button>
+                <div class="cg-header-actions">
                     <button type="button" class="cg-icon-btn" data-act="search" title="검색" aria-label="검색"><i class="fa-solid fa-magnifying-glass"></i></button>
                     <button type="button" class="cg-icon-btn" data-act="settings" title="설정" aria-label="설정"><i class="fa-solid fa-sliders"></i></button>
                     <button type="button" class="cg-icon-btn" data-act="close" title="닫기" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
@@ -218,6 +218,7 @@ export async function openPanel({ keepState = false } = {}) {
     view.root.classList.add('is-open');
     if (!reuse) view.root.classList.add('cg-chat-intro');
     view.open = true;
+    if (!keepState || arguments[0]?.jewels) initShelf(view,arguments[0]||{});
     watchBack();   // 7.0.2 안드로이드 뒤로 가기
     // 1.6.9 공용 뒤로 가기 겹(src/back-close.js): 기록 한 칸 — 뒤로 가기면 Esc 와 같은 차례로 한 단계, 창이 남으면 겹도 남아요
     view.backDone ||= backLayer(() => {
@@ -596,6 +597,7 @@ function renderListState(state, detail = '') {
 }
 
 function renderMain() {
+    if (drawShelf(view,selectedRecord(),{draw:renderMain,settings:settings(),reset:setAllMessages,marks:visibleBookmarks,toolbar:renderToolbar,card:renderCard,activate:activateCards,pager:renderPager,jump:enterPreview,context:openContextViewer,close:closePanel})) return;
     view.bodyObserver?.disconnect();
     if (view.sourceCollapse !== settings().collapseLong) {
         view.sourceCollapse = settings().collapseLong;
@@ -925,7 +927,7 @@ function renderCard(record, fav, index) {
                 </div>
             </header>` : ''}
             ${content}
-            <footer class="cg-card-actions">${missing ? '' : '<button type="button" class="cg-icon-btn" style="width:auto;min-width:3em;font-size:13px" data-card-act="collect" title="메시지 전체 담기 (원문·번역·메모)">담기</button>'}
+            <footer class="cg-card-actions" style="flex-wrap:wrap">${missing ? '' : '<button type="button" class="cg-action" data-card-act="collect" title="메시지 전체 담기 (원문·번역·메모)"><i class="fa-regular fa-gem"></i><span>담기</span></button>'}
                 ${footer}
             </footer>
             ${fav.virtual ? '' : translateRow(fav, record, index, message, missing)}
@@ -1148,7 +1150,7 @@ async function onCardAction(action, card, element = null) {
     if (!fav) return;
     if (fav.blOrphaned && !['note', 'delete', 'excerpt-remove', 'excerpt-edit', 'image-open', 'image-remove'].includes(action)) return;
     switch (action) {
-        case 'collect': return sodaCollect(record, fav, bookmarkMessage(record, fav));
+        case 'collect': if (sodaCollect(record, fav, bookmarkMessage(record, fav)) && view.sodaMode==='both') renderMain(); return;
         case 'image-open': {
             const src = element?.closest('[data-image-src]')?.dataset.imageSrc;
             const images = imageList(fav);
@@ -1331,7 +1333,7 @@ function onClick(event) {
             return closeDrawer();
         case 'settings':
             return openSettings();
-        case 'collection': return sodaOpenShelf();
+        
         case 'search': {
             const bar = $('.cg-searchbar');
             bar.hidden = !bar.hidden;

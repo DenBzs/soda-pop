@@ -1,4 +1,4 @@
-import { sodaExcerpt } from './jewels.js';
+import { sodaExcerpt, attachGem, holdShelf, messageShelf } from './jewels.js';
 import { registerSelectionTool } from '../../selection-bar.js';
 // 북마크 — 채팅 메시지 북마크. 단독 확장(chat-bookmarks)의 코드를 블루 레몬에이드 애드온으로 옮긴 것 (설정 칸 chaekgalpi · 자료 chat_metadata.favorites 는 그대로라 서로 이어진다)
 import { verifyAddonCss } from '../../addon-files-check.js';
@@ -45,12 +45,13 @@ function ensureMessageButton(mes) {
     if (!buttons || buttons.querySelector(`:scope > .${BUTTON_CLASS}`)) return;
     const button = document.createElement('div');
     button.className = `mes_button ${BUTTON_CLASS} fa-regular ${iconName()} interactable`;
-    button.title = '북마크 (길게 누르면 메모)';
+    button.title = '북마크 (길게 누르면 보석함)';
     button.tabIndex = 0;
     button.setAttribute('role', 'button');
     const anchor = buttons.querySelector(':scope > .mes_bookmark') ?? buttons.querySelector(':scope > .mes_edit');
     if (anchor) anchor.before(button);
     else buttons.append(button);
+    attachGem(button,targetRecord,messageIndexOf,bookmarkAt);
 }
 function ensureMessageButtons() {
     document.querySelectorAll('#chat .mes').forEach(ensureMessageButton);
@@ -157,7 +158,7 @@ function openNoteOnce(button) {
     const now = Date.now();
     if (now - lastNoteAt < NOTE_GUARD_MS) return;
     lastNoteAt = now;
-    noteFromButton(button);
+    messageShelf(button,targetRecord,messageIndexOf,bookmarkAt,openPanel,noteFromButton);
 }
 
 document.addEventListener('pointerdown', (event) => {
@@ -272,6 +273,7 @@ function addWandButton(attempt = 0) {
     item.tabIndex = 0;
     item.title = '북마크 모아 보기';
     item.innerHTML = `<div class="fa-solid ${iconName()} extensionsMenuExtensionButton"></div><span>북마크</span>`;
+    holdShelf(item,openPanel);
     item.addEventListener('click', () => openPanel());
     container.append(item);
 }
@@ -525,7 +527,7 @@ globalThis[BRIDGE_KEY] = Object.freeze({
 // ── 블루 레몬에이드 애드온 연결 (addons.js) ──────────────────
 /** 테마 설정 창 안 칸: 북마크 창은 제 화면이 따로 있어 여는 단추만 둔다 */
 export function mountInline(host) {
-    host.innerHTML = '<p class="salty-note">메시지의 북마크 단추를 누르면 표시가 남고, 길게 누르면 메모를 적어요. 모아 보기는 ✦ 메뉴의 북마크로도 열려요.</p><button type="button" class="salty-btn bl-tool-primary">북마크 모아 보기</button>';
+    host.innerHTML = '<p class="salty-note">메시지의 북마크 단추를 누르면 표시가 남고, 길게 누르면 보석함을 열어요. 모아 보기는 ✦ 메뉴의 북마크로도 열려요.</p><button type="button" class="salty-btn bl-tool-primary">북마크 모아 보기</button>';
     host.querySelector('button').onclick = (event) => { leaveSettingsDialog(event.currentTarget); openPanel(); }; // 5.3.7 설정 dialog 아래에 깔리지 않게
     return () => host.replaceChildren();
 }
