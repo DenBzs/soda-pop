@@ -1,3 +1,4 @@
+import { sodaCollect, sodaOpenShelf } from "./jewels.js";
 // 북마크 — 모아 보기 패널
 import { holdPreviewRules, releasePreviewRules } from '../../lite.js';
 let holdingPreviewRules = false;   // 5.6.6 (점검 PAB-4): 창을 여는 동안만 채팅 서식 사본 규칙을 켠다
@@ -66,7 +67,7 @@ function buildShell() {
                     <div class="cg-eyebrow"><i class="fa-solid ${iconName()}"></i>북마크</div>
                     <div class="cg-title"></div>
                 </div>
-                <div class="cg-header-actions">
+                <div class="cg-header-actions"><button type="button" class="cg-icon-btn" data-act="collection" title="보석함" aria-label="보석함"><i class="fa-solid fa-gem"></i></button>
                     <button type="button" class="cg-icon-btn" data-act="search" title="검색" aria-label="검색"><i class="fa-solid fa-magnifying-glass"></i></button>
                     <button type="button" class="cg-icon-btn" data-act="settings" title="설정" aria-label="설정"><i class="fa-solid fa-sliders"></i></button>
                     <button type="button" class="cg-icon-btn" data-act="close" title="닫기" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
@@ -924,7 +925,7 @@ function renderCard(record, fav, index) {
                 </div>
             </header>` : ''}
             ${content}
-            <footer class="cg-card-actions">
+            <footer class="cg-card-actions">${missing ? '' : '<button type="button" class="cg-icon-btn" style="width:auto;min-width:3em;font-size:13px" data-card-act="collect" title="메시지 전체 담기 (원문·번역·메모)">담기</button>'}
                 ${footer}
             </footer>
             ${fav.virtual ? '' : translateRow(fav, record, index, message, missing)}
@@ -1147,6 +1148,7 @@ async function onCardAction(action, card, element = null) {
     if (!fav) return;
     if (fav.blOrphaned && !['note', 'delete', 'excerpt-remove', 'excerpt-edit', 'image-open', 'image-remove'].includes(action)) return;
     switch (action) {
+        case 'collect': return sodaCollect(record, fav, bookmarkMessage(record, fav));
         case 'image-open': {
             const src = element?.closest('[data-image-src]')?.dataset.imageSrc;
             const images = imageList(fav);
@@ -1329,6 +1331,7 @@ function onClick(event) {
             return closeDrawer();
         case 'settings':
             return openSettings();
+        case 'collection': return sodaOpenShelf();
         case 'search': {
             const bar = $('.cg-searchbar');
             bar.hidden = !bar.hidden;
@@ -1382,7 +1385,7 @@ function onClick(event) {
 
 // Esc: 맨 위 창부터 하나씩 닫는다. 실리태번의 Esc 처리보다 먼저 받는다.
 document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || document.querySelector(".soda-collection[open]")) return;
     // 페이지 입력의 Escape는 입력 자체가 취소한다. 패널을 닫으면 blur가 입력값을 적용한다.
     if (event.target.closest?.('.cg-page-now input')) return;
     let handled = false;
@@ -1394,3 +1397,4 @@ document.addEventListener('keydown', (event) => {
         event.stopPropagation();
     }
 }, true);
+

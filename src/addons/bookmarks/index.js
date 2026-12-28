@@ -1,3 +1,5 @@
+import { sodaExcerpt } from './jewels.js';
+import { registerSelectionTool } from '../../selection-bar.js';
 // 북마크 — 채팅 메시지 북마크. 단독 확장(chat-bookmarks)의 코드를 블루 레몬에이드 애드온으로 옮긴 것 (설정 칸 chaekgalpi · 자료 chat_metadata.favorites 는 그대로라 서로 이어진다)
 import { verifyAddonCss } from '../../addon-files-check.js';
 import { leaveSettingsDialog } from '../../settings-dialog.js';
@@ -379,6 +381,13 @@ jQuery(() => {
     applyChatColors();
     syncBookmarks();
     refreshMessageIcons();
+registerSelectionTool({
+        id:'soda-gem', order:11, label:'보석함', aria:'선택한 부분 보석함에 담기',
+        icon:()=> 'fa-gem', enabled:selectionChipEnabled,
+        accepts:t=>t.single===true,
+        capture:t=>t.range.toString().trim(),
+        run:({target,captured})=>sodaExcerpt(targetRecord(),target.index,captured)
+    });
     startSelectionChip({ enabled: selectionChipEnabled, iconName, onBookmark: bookmarkSelection });
 
     // 블루 레몬에이드는 팔레트 변수를 <head>의 <style id="salty-vars"> 글자로 써 넣는다 (html의 style 속성이 아님)
