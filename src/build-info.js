@@ -1,5 +1,5 @@
 // Generated: installed runtime integrity, excluding this manifest itself.
-export const BUILD_VERSION = "2.0.10";
+export const BUILD_VERSION = "2.0.11";
 export const FILE_HASHES = {
   "dist/c--1GajsRW.js": "10012:393229a6:c8e7a571",
   "dist/c-0XCJ3kOq.js": "25033:635491ae:1b535d83",
@@ -335,7 +335,7 @@ export const FILE_HASHES = {
   "dist/c-zs6tr_X1.js": "3394:3583128e:5534585a",
   "dist/c-ztfSevZ6.js": "13081:98656b02:8b2b308a",
   "dist/index.js": "279524:fc910a12:f3f931e7",
-  "dist/jewels.js": "17791:19cd0085:1c7a5e63",
+  "dist/jewels.js": "24245:d8c8e22d:04531556",
   "dist/plain/deus-qr.js": "70871:dcd13371:ff751d91",
   "dist/plain/deus.js": "118927:653eecbb:177fba57",
   "dist/plain/fruit-heart.js": "171384:29fd2041:f53fe773",
@@ -349,7 +349,7 @@ export const FILE_HASHES = {
   "dist/titles/fruit.gen.js": "80636:f1e750de:1c592e00",
   "dist/titles/sola.gen.js": "47756:6f5d99b6:89288ca3",
   "index.js": "43795:073439ac:52e435dd",
-  "manifest.json": "439:2bb1afd8:6b8b3a4c",
+  "manifest.json": "439:31f6c2d7:9e7520f0",
   "server-plugin/README.md": "6633:9108a3d8:1ebc4cba",
   "src/addon-credits.js": "2241:8c12255d:258ffaa4",
   "src/addon-files-check.js": "5188:a2791d8e:3a509190",
@@ -373,7 +373,7 @@ export const FILE_HASHES = {
   "src/addons/bookmarks/image-viewer.js": "7198:dad0b190:3ec74e25",
   "src/addons/bookmarks/images.js": "7527:36a8baf2:78634ad1",
   "src/addons/bookmarks/index.js": "27867:bb936a4b:b5d9d18a",
-  "src/addons/bookmarks/jewels.js": "17791:19cd0085:1c7a5e63",
+  "src/addons/bookmarks/jewels.js": "24245:d8c8e22d:04531556",
   "src/addons/bookmarks/panel.js": "75724:aff4860a:4c8a2b6e",
   "src/addons/bookmarks/preview-guard.js": "2019:a2379d1e:e5daa71e",
   "src/addons/bookmarks/render.js": "19392:1e0c0e12:3692d6b9",
