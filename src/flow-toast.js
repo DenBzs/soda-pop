@@ -121,7 +121,7 @@ export function createFlowToast({ toastr = () => globalThis.toastr, setTimer = (
     function close(k) {
         const c = cards.get(k); if (!c) return;
         stopTimers(c); cards.delete(k);
-        const t = toastr(); if (c.el && t?.clear) t.clear(c.el);
+        const t = toastr(); if (c.el && t?.clear) t.clear(c.el, { force: true });   // force: × 를 누르면 그 단추에 초점이 남는데, toastr 는 초점이 든 알림의 clear 를 무시해요
     }
     function scheduleClose(k, c) {
         if ([...c.lines.values()].some(l => l.sticky)) return;   // 실패 · 멈춤은 사용자가 닫아요

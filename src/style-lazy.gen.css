@@ -1,4 +1,4 @@
-/* src/style-lazy.gen.css — 원래 모듈 순서 전체예요. 처음 사용하면 첫 시트를 끄고 이 시트를 켜요. 99꼬리는 원문 그대로 별도 제어해요 (build 5b3f479660a4) */
+/* src/style-lazy.gen.css — 원래 모듈 순서 전체예요. 처음 사용하면 첫 시트를 끄고 이 시트를 켜요. 99꼬리는 원문 그대로 별도 제어해요 (build ae8ec0bf3b99) */
 :root{--bl-css-split:1;--bl-compat-supports:"not ((anchor-name: --bl-drawer) and (width: anchor-size(--bl-drawer width, 0px)))|not ((scrollbar-width: none) and (not (font: -apple-system-body)))|not (-webkit-mask-clip: text)|not (container-type: inline-size)|not (font-synthesis: style)|not (grid-template-rows: subgrid)|not (scrollbar-gutter: stable)|not selector(:has(a))";--bl-compat-media:"(max-width:360px)|screen and (max-width: 1000px) and (hover: hover)|screen and (max-width: 380px)";--bl-dem-style-key:"9649ddc0c88522ab"}
 /* css/00-base.css */
 :root{--bl-release:"2.0.4";}
@@ -11444,6 +11444,8 @@ body.salty #toast-container > div.bl-flow-toast .bl-flow-close:active:where(:not
 background:var(--bl-fill-press-bg, var(--bl-press-bg));
 color:var(--salty-text);
 }
+body:not(.salty) #toast-container .bl-flow-toast .bl-flow-more { display: block; }
+body:not(.salty) #toast-container .bl-flow-toast .bl-flow-close { min-width: 32px; min-height: 32px; padding: 2px 6px; border: 0; border-radius: 8px; background: none; color: inherit; line-height: 1; cursor: pointer; }
 body.salty #toast-container .toast-progress {
 height:3px;
 }

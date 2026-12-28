@@ -3754,6 +3754,7 @@ async function translateMessage(messageId, forceTranslate = false, source = 'man
             syncMesToSwipe(targetId);
             await context.saveChat();
             if (runToken.flow) runToken.flowApi.end(runToken.flow, 'translate', { title: '번역', text: '번역했어요.', kind: 'success' });
+            else if (typeof flowToast === 'function') for (const key of new Set([message, target])) flowToast().drop(key, 'translate');   // 손으로 다시 번역해 됐으면 앞서 남은 자동 번역 실패 알림을 치워요
         } else startToast?.();
         // 같은 채팅이 제자리에서 다시 불렸으면 원래 객체는 배열에 없어요 — 옮겨 탄 대상으로 알려요(재번역과 같게)
         const published = runToken.guard.target?.() || message;

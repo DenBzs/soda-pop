@@ -242,6 +242,9 @@ body.salty #toast-container > div.bl-flow-toast .bl-flow-close {
   body.salty #toast-container > div.bl-flow-toast .bl-flow-close:hover { background: var(--bl-fill-hover, var(--bl-hover)); color: var(--salty-text); }
 }
 body.salty #toast-container > div.bl-flow-toast .bl-flow-close:active { background: var(--bl-fill-press-bg, var(--bl-press-bg)); color: var(--salty-text); }
+/* 「확장만」: 위 규칙이 안 걸려 까닭이 앞 문장에 붙고 × 가 브라우저 기본 단추로 나왔어요 — 줄만 나누고 단추 바탕만 비워요 */
+body:not(.salty) #toast-container .bl-flow-toast .bl-flow-more { display: block; }
+body:not(.salty) #toast-container .bl-flow-toast .bl-flow-close { min-width: 32px; min-height: 32px; padding: 2px 6px; border: 0; border-radius: 8px; background: none; color: inherit; line-height: 1; cursor: pointer; }
 
 /* 남은 시간 띠: 상태 색 얇은 선 */
 body.salty #toast-container .toast-progress {

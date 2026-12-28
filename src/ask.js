@@ -39,7 +39,7 @@ export function attachUndo(toast, onUndo, { label = '되돌리기', icon = 'fa-r
         event.preventDefault(); event.stopPropagation();
         if (used) return;
         used = true; button.disabled = true;
-        try { globalThis.toastr?.clear?.(toast); } catch { /* 이미 닫힘 */ }
+        try { globalThis.toastr?.clear?.(toast, { force: true }); } catch { /* 이미 닫힘 */ }
         Promise.resolve().then(onUndo).catch(error => console.warn('[Blue Lemonade] 되돌리기', error));
     });
     host.append(button);
