@@ -145,7 +145,7 @@ export async function replayEvent(type, args = []) {
 }
 /** 껍데기가 받아 둔 메시지 단추 누름 — 아래 delegated 핸들러와 같은 일 */
 export function clickButton(kind, messageId) {
-    if (kind === 'legacy') return translateMessage(messageId, true, 'manual');
+    if (kind === 'legacy') return translateOrAsk(messageId);
     if (kind === 'translate') return handleTranslateButtonClick(messageId);
     if (kind === 'toggle') return toggleOriginalText(messageId);
     if (kind === 'edit') return editTranslation(messageId);
@@ -191,7 +191,7 @@ const outgoingTypes = [autoModeOptions.ALL, autoModeOptions.USER]; // 유저 메
 
 // [수정] defaultSettings 상수 (auto_translate_new_messages 제거, auto_mode 추가)
 const defaultSettings = {
-    selection_retranslate: false,
+    selection_retranslate: true,    // 고른 글 도구 줄의 「다시 번역」 단추
     selection_delete: true,   // 6.4.4 고른 글 지우기 (북마크 옆 「삭제」 단추 · selection/delete.js)
     show_chat_translate_menu: true,
     show_input_translate_menu: true,
@@ -219,7 +219,7 @@ const defaultSettings = {
     glossary_enabled: true,
     glossary_apply_send: true,   // 보내기·입력 번역(한→외국어)에는 방향을 뒤집어서 넣는다
     glossary_sort: 'dst',        // [1.8.2] 목록 정렬: 'dst' 번역 가나다 / 'src' 원문 ABC
-    glossary_entries: [],        // [{ id, scope, src, dst }]
+    glossary_entries: [],        // [{ id, scope, src, dst, exact? }] — exact: 대소문자 구분 (Aa)
     glossary_suggest: {},        // 6.4.5 새 이름 용어집 제안 { [범위 키 · 'global']: { items: [{ src, dst, n, at, strong, keys, votes }], skip, seen } } — 용어집과 따로 (캐시 서명 밖)
     throttle_delay: '0',
     show_input_translate_button: false,
@@ -416,7 +416,7 @@ window.addEventListener('st:model-switch-applied', () => document.getElementById
 function loadSettings() {
     $('#llm_glossary_enabled').prop('checked', extensionSettings.glossary_enabled !== false);
     $('#llm_glossary_apply_send').prop('checked', extensionSettings.glossary_apply_send !== false);
-    if (typeof extensionSettings.selection_retranslate !== 'boolean') extensionSettings.selection_retranslate = extension_settings.salty?.addons?.retranslate === true;
+    if (extensionSettings.selection_retranslate_default !== 2) { extensionSettings.selection_retranslate = true; extensionSettings.selection_retranslate_default = 2; }   // 「다시 번역」 단추로 새로 만들며 한 번만 켠다 — 그 뒤 끄면 그대로
     if (typeof extensionSettings.selection_delete !== 'boolean') extensionSettings.selection_delete = true;   // 6.4.4
     // [2.1.1] 예전 버전이 따로 쌓아 둔 겹치는 용어집 항목을 한 번 정리한다
     if (Array.isArray(extensionSettings.glossary_entries)) {
@@ -3480,7 +3480,7 @@ async function runCheckAction(kind, id, index, row, { auto = false, expectedStat
     assertReview();
     const info = auto ? () => {} : (text, title) => toastr.info(text, title);
     // 1.1.3 의심받은 번역을 다시 번역하는 길 — 캐시를 먼저 읽으면 그 의심받은 번역이 요청 없이 그대로 다시 붙었다 (번역 리모컨 「다시 번역」과 같은 fresh)
-    if (kind === 'whole') { await translateMessage(id, true, 'fresh'); return; }
+    if (kind === 'whole') { if (auto) await translateMessage(id, true, 'fresh'); else await askRetranslate(id); return; }
     const state = checkStateOf(id);
     if (!message || !state) { info('번역문이 바뀌었어요. 표시가 다시 붙으면 그때 눌러 주세요.', '번역 점검'); return; }
     const { paragraphRange, replaceParagraph, insertAfterParagraph, cleanLeaks, standaloneParagraphs } = await loadCheckLib();
@@ -3557,7 +3557,7 @@ async function hideStaleTranslation(message, onHide = null) {
 }
 
 // 단순화된 메시지 번역 함수
-async function translateMessage(messageId, forceTranslate = false, source = 'manual') {
+async function translateMessage(messageId, forceTranslate = false, source = 'manual', wish = '') {
     const context = getContext();
     const message = context.chat[messageId];
 
@@ -3678,7 +3678,7 @@ async function translateMessage(messageId, forceTranslate = false, source = 'man
                 const onProgress = stage => { const info = stage && typeof stage === 'object' ? { ...stage, edited } : stage; if (startToast) { clearTimeout(startTimer); startToast(startNotice(info, messageId)); } badge.update(info); };   // 7.3.1
                 try {
                     // 6.5.2 같은 채팅을 다시 불러오는 사이(배열이 빈 순간)는 「바뀜」이 아니다 — 가라앉은 뒤에 판단한다
-                    translation = await translate(originalText, { segmentCache, prior: segmentCache ? prior : null, collectNames: true, auto: source === 'auto', contextAt: Number(messageId), ride: Number(messageId), assertValid: () => { if (runToken.guard.settled()) runToken.guard.assert(); }, onStreamNote: badge.note, onProgress, onPreview: preview.show, report });
+                    translation = await translate(originalText, { segmentCache, prior: segmentCache ? prior : null, collectNames: true, auto: source === 'auto', contextAt: Number(messageId), ride: Number(messageId), assertValid: () => { if (runToken.guard.settled()) runToken.guard.assert(); }, onStreamNote: badge.note, ...(wish ? { additionalGuidance: wish } : {}), onProgress, onPreview: preview.show, report });
                 } finally {
                     clearTimeout(startTimer); startToast = null; preview.stop(); badge.remove();
                 }
@@ -3948,6 +3948,34 @@ async function showOriginalText(messageId) {
 	
     // updateMessageBlock 후 DOM이 완전히 업데이트된 후 플래그 설정
     markShowingLater(messageId, message, true);
+}
+
+/** 메시지 전체 다시 번역: 어떻게 바꿀지 적는 창(비워도 됨)을 띄우고 새로 받는다. 취소하면 아무 일 없음 */
+async function askRetranslate(messageId) {
+    if (isTranslationInProgress(messageId)) { toastr.info(inProgressNotice(messageId)); return; }
+    const context = getContext(), message = context.chat[messageId];
+    if (!message) return;
+    const box = document.createElement('div');
+    box.className = 'llmt-wish-ask';
+    box.innerHTML = '<h3>다시 번역</h3><label>어떻게 바꿀까요?<textarea class="text_pole" rows="3" placeholder="예: 더 자연스럽게, 반말로"></textarea></label>';
+    if (message.extra?.translation_edited && message.extra.translation_edited === originalHashOf(substituteParams(message.mes, context.name1, message.name))) {
+        const note = document.createElement('small');
+        note.textContent = '이 번역은 손으로 고친 적이 있어요. 새로 번역하면 고친 내용이 바뀌어요.';
+        box.append(note);
+    }
+    const popup = new context.Popup(box, context.POPUP_TYPE.CONFIRM, '', { okButton: '다시 번역', cancelButton: '취소' });
+    if (await popup.show() !== context.POPUP_RESULT.AFFIRMATIVE) return;
+    const id = getContext().chat.indexOf(message);   // 창을 띄운 사이 채팅이 바뀌었거나 앞 메시지가 지워졌으면 지금 자리로
+    if (id < 0) { toastr.info('메시지가 바뀌어서 다시 번역하지 않았어요.'); return; }
+    const { wishGuidance } = await import('./selection/core.js');
+    await translateMessage(id, true, 'fresh', wishGuidance(box.querySelector('textarea').value));
+}
+/** 번역 단추(뇌): 이미 제대로 번역된 메시지면 다시 번역 창, 아니면(번역 없음 · 원문이 바뀜 · 실패한 문단이 남음) 예전처럼 바로 번역 */
+function translateOrAsk(messageId) {
+    const context = getContext(), message = context.chat[messageId], extra = message?.extra;
+    const done = extra?.display_text && !String(extra.display_text).includes(MARK_TAIL)
+        && extra.original_text_hash === originalHashOf(substituteParams(message.mes, context.name1, message.name));
+    return done ? askRetranslate(messageId) : translateMessage(messageId, true, 'manual');
 }
 
 // 번역 버튼 클릭 시 상태에 따른 동작 처리
@@ -4431,17 +4459,13 @@ function remoteHost(m) {
         autoMode: () => extensionSettings.auto_mode ?? autoModeOptions.NONE,
         setAutoMode: mode => { extensionSettings.auto_mode = mode; $('#llm_auto_mode').val(mode); saveSettingsDebounced(); },
         hasTranslation: id => !!getContext().chat?.[id]?.extra?.display_text,
-        editedByHand: id => {
-            const context = getContext(), message = context.chat?.[id];
-            return !!message?.extra?.translation_edited && message.extra.translation_edited === originalHashOf(substituteParams(message.mes, context.name1, message.name));
-        },
         busy: id => isTranslationInProgress(id),
         batch: () => (batchRun && batchRun.total != null && !batchRun.stopped ? { done: batchRun.done, total: batchRun.total } : null),
         ask: (text, options) => ask(text, options),
         toast: toastr,
         run: {
             translate: id => handleTranslateButtonClick(id),
-            retranslate: id => translateMessage(id, true, getContext().chat?.[id]?.extra?.display_text ? 'fresh' : 'manual'),
+            retranslate: id => (getContext().chat?.[id]?.extra?.display_text ? askRetranslate(id) : translateMessage(id, true, 'manual')),
             edit: id => editTranslation(id),
             delete: id => deleteTranslationById(id),
             toggleAll: () => toggleAllTranslations(),
@@ -5557,12 +5581,12 @@ function glossaryNewId() {
  */
 function mergeGlossaryDuplicates(entries) {
     if (!Array.isArray(entries) || entries.length < 2) return 0;
-    const forms = value => glossaryAlternatives(value).map(glossaryFold).filter(Boolean);
+    const forms = (value, exact = false) => glossaryAlternatives(value).map(form => glossaryFold(form, exact)).filter(Boolean);
     const setKey = value => [...new Set(forms(value))].sort().join('');
-    const union = (a, b) => {
+    const union = (a, b, exact = false) => {
         const seen = new Set(), out = [];
         for (const part of [...glossaryAlternatives(a), ...glossaryAlternatives(b)]) {
-            const key = glossaryFold(part);
+            const key = glossaryFold(part, exact);
             if (!key || seen.has(key)) continue;
             seen.add(key); out.push(part.trim());
         }
@@ -5571,10 +5595,10 @@ function mergeGlossaryDuplicates(entries) {
     let merged = 0;
     // [2.1.3] 짝마다 같은 글자를 다시 쪼개고 정규화했다 (72개면 부팅마다 폰에서 30ms 쯤). 한 번 부르는 동안만 기억한다
     const formCache = new Map(), keyCache = new Map();
-    const formsOf = value => {
-        const key = String(value ?? '');
+    const formsOf = (value, exact) => {
+        const key = `${exact ? 1 : 0}${String(value ?? '')}`;
         let found = formCache.get(key);
-        if (!found) { found = forms(value); formCache.set(key, found); }
+        if (!found) { found = forms(value, exact); formCache.set(key, found); }
         return found;
     };
     const setKeyOf = value => {
@@ -5589,11 +5613,13 @@ function mergeGlossaryDuplicates(entries) {
         for (let j = i + 1; j < entries.length; j++) {
             const other = entries[j];
             if (!other?.src || !other?.dst || other.scope !== base.scope) continue;
+            const exact = base.exact === true;
+            if (exact !== (other.exact === true)) continue;   // 대소문자를 구분하는 항목과 아닌 항목은 합치지 않는다
             const sameDst = setKeyOf(other.dst) === setKeyOf(base.dst);
-            const baseForms = formsOf(base.src);
-            const shareSrc = formsOf(other.src).some(form => baseForms.includes(form));
+            const baseForms = formsOf(base.src, exact);
+            const shareSrc = formsOf(other.src, exact).some(form => baseForms.includes(form));
             if (!sameDst && !shareSrc) continue;
-            base.src = union(base.src, other.src);
+            base.src = union(base.src, other.src, exact);
             base.dst = union(base.dst, other.dst);
             base.updated = Date.now();                                  // 2.7.5 합쳐진 쪽이 새 값 · 사라진 쪽은 지운 기록 (다른 기기가 되살리지 않게)
             if (entries === extensionSettings.glossary_entries) glossaryGone(extensionSettings, other.id);
@@ -5608,21 +5634,25 @@ function mergeGlossaryDuplicates(entries) {
  * 항목 추가·수정. 같은 범위에 같은 원문이 있으면 번역만 바꾸고, 겹치는 항목이 생기면 바로 합친다 (2.1.1)
  * [2.1.3] quiet 가 매개변수에 없어 부를 때마다 ReferenceError 로 멈췄다 (+ 추가 · ✓ · 뽑기 넣기). quiet = 합치기는 부른 쪽이 끝에 한 번.
  */
-function upsertGlossaryEntry(scope, src, dst, id = null, quiet = false) {
+function upsertGlossaryEntry(scope, src, dst, id = null, quiet = false, exact = undefined) {   // exact 를 안 주면(뽑기 · 제안) 있던 항목의 것을 그대로
     src = String(src ?? '').trim();
     dst = String(dst ?? '').trim();
     if (!src || !dst) return false;
     const entries = glossaryEntries();
     const existing = id
         ? entries.find(entry => entry.id === id)
-        : entries.find(entry => entry.scope === scope && entry.src.toLowerCase() === src.toLowerCase());
+        : entries.find(entry => entry.scope === scope && (entry.exact || exact ? entry.src === src : entry.src.toLowerCase() === src.toLowerCase()));
     if (existing) {
         if (existing.src !== src || existing.dst !== dst || existing.scope !== scope) existing.updated = Date.now();   // 2.7.5 실제로 바뀔 때만 (기기 합치기의 늦은 쪽 판정)
         existing.src = src;
         existing.dst = dst;
         existing.scope = scope;
+        if (exact !== undefined && exact !== (existing.exact === true)) {
+            if (exact) existing.exact = true; else delete existing.exact;
+            existing.updated = Date.now();
+        }
     } else {
-        entries.push({ id: glossaryNewId(), scope, src, dst, updated: Date.now() });
+        entries.push({ id: glossaryNewId(), scope, src, dst, ...(exact ? { exact: true } : {}), updated: Date.now() });
     }
     const merged = quiet ? 0 : mergeGlossaryDuplicates(entries);
     if (merged) toastr.info(`겹치는 항목 ${merged}개를 하나로 합쳤어요.`, '용어집');
@@ -5675,6 +5705,7 @@ function resetGlossaryEditor() {
     if (!card) return;
     card.querySelector('#llm_glossary_add')?.classList.remove('is-editing');
     for (const input of card.querySelectorAll('#llm_glossary_src, #llm_glossary_dst')) input.value = '';
+    card.querySelector('#llm_glossary_exact')?.setAttribute('aria-pressed', 'false');
 }
 
 /** 6.4.5 고치던 항목 · 제안 입력의 캐릭터가 바뀌었는지. 같은 캐릭터의 다른 채팅 · 공통 페르소나 제안은 그대로 둔다. */
@@ -5830,6 +5861,7 @@ function renderGlossary() {
                 <span class="llmt-gl-src" data-act="marquee"><span class="llmt-gl-text">${escapeHtmlText(entry.src)}</span></span>
                 <i class="fa-solid fa-arrow-right llmt-gl-arrow"></i>
                 <span class="llmt-gl-dst" data-act="marquee"><span class="llmt-gl-text">${escapeHtmlText(entry.dst)}</span></span>
+                ${/[A-Za-z\u00c0-\u024f\u0370-\u052f]/.test(entry.src) ? `<button type="button" class="llmt-gl-icon llmt-gl-case" data-act="case" aria-label="대소문자 구분" aria-pressed="${entry.exact === true}">Aa</button>` : '<span></span>'}
                 <button type="button" class="llmt-gl-icon" data-act="edit" aria-label="고치기"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="llmt-gl-icon" data-act="delete" aria-label="지우기"><i class="fa-solid fa-xmark"></i></button>
             </div>`).join('');
@@ -5841,7 +5873,7 @@ function renderGlossary() {
     const total = glossaryEntries().length;
     count.textContent = total ? `${entries.length} / ${total}` : '';
     const canAdd = glossaryScopeView === 'global' || !!key;
-    for (const element of card.querySelectorAll('#llm_glossary_src, #llm_glossary_dst, #llm_glossary_add')) element.disabled = !canAdd;
+    for (const element of card.querySelectorAll('#llm_glossary_src, #llm_glossary_dst, #llm_glossary_exact, #llm_glossary_add')) element.disabled = !canAdd;
     card.querySelector('#llm_glossary_extract').disabled = !key;
     const wiButton = card.querySelector('#llm_glossary_from_wi');
     if (wiButton) wiButton.disabled = !key;
@@ -5865,13 +5897,15 @@ function initGlossaryUI() {
     const srcInput = card.querySelector('#llm_glossary_src');
     const dstInput = card.querySelector('#llm_glossary_dst');
     const addButton = card.querySelector('#llm_glossary_add');
+    const exactButton = card.querySelector('#llm_glossary_exact');
+    exactButton.addEventListener('click', () => exactButton.setAttribute('aria-pressed', String(exactButton.getAttribute('aria-pressed') !== 'true')));
     const submit = () => {
         // 6.4.5 채팅 변경 알림 · 다시 그리기보다 먼저 눌러도 다른 캐릭터에 넣지 않는다.
         if (glossaryEditorScopeChanged()) { resetGlossaryEditor(); renderGlossary(); return; }
         const scope = glossaryScopeView === 'global' ? 'global' : glossaryScopeKey();
         if (!scope) return toastr.warning('캐릭터를 먼저 열어 주세요.', '용어집');
         if (!srcInput.value.trim() || !dstInput.value.trim()) return toastr.warning('원문과 번역을 둘 다 적어 주세요.', '용어집');
-        upsertGlossaryEntry(scope, srcInput.value, dstInput.value, glossaryEditingId);
+        upsertGlossaryEntry(scope, srcInput.value, dstInput.value, glossaryEditingId, false, exactButton.getAttribute('aria-pressed') === 'true');
         dropPendingSuggestion(srcInput.value);   // 6.4.5 칩의 ＋ 로 채운 이름이면 그 칸의 제안을 지운다
         resetGlossaryEditor();
         renderGlossary();
@@ -5926,6 +5960,10 @@ function initGlossaryUI() {
             removeGlossaryEntry(id);
             if (glossaryEditingId === id) resetGlossaryEditor();
             renderGlossary();
+        } else if (button.dataset.act === 'case') {
+            upsertGlossaryEntry(entry.scope, entry.src, entry.dst, id, false, entry.exact !== true);
+            if (glossaryEditingId === id) resetGlossaryEditor();
+            renderGlossary();
         } else if (button.dataset.act === 'edit') {
             resetGlossaryEditor();
             glossaryEditingId = id;
@@ -5933,6 +5971,7 @@ function initGlossaryUI() {
             addButton.classList.add('is-editing');
             srcInput.value = entry.src;
             dstInput.value = entry.dst;
+            exactButton.setAttribute('aria-pressed', String(entry.exact === true));
             dstInput.focus();
         }
     });
@@ -6838,7 +6877,7 @@ function initializeEventHandlers() {
     // 메시지 버튼 클릭 이벤트 (통합된 위임 방식)
     $(document).on('click', '.mes .mes_legacy_translate', function () {
         const messageId = $(this).closest('.mes').attr('mesid');
-        translateMessage(messageId, true, 'manual');
+        translateOrAsk(messageId);
     })
         .on('click', '.mes .mes_llm_translate', function () {
             const messageId = $(this).closest('.mes').attr('mesid');

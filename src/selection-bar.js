@@ -10,7 +10,7 @@ import { trimRange, trimToRoot } from './selection-range.js';   // 6.4.4 세 번
 
 const DELAY = 300;
 const BAR_ID = 'cg-select-chip';   // 번역기 「고른 글 지우기」가 이 id 로 자리를 비킨다 (translator/selection/delete.js)
-const OBSTACLES = '.bwr_quickban:not([hidden]), #llmt-selection-selection';
+const OBSTACLES = '.bwr_quickban:not([hidden])';
 const TEXT_INPUT = /^(text|search|url|tel|email|password|number)$/;
 const MAX_MESSAGES = 400;   // 로그 복사가 한 번에 담는 메시지 수 상한 (긴 채팅 전체를 끌어 골라도 멈추지 않게)
 

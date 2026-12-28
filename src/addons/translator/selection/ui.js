@@ -40,12 +40,12 @@ async function action(box, button, fn, busy = '처리 중…') {
     finally { button.disabled = false; }
 }
 export async function openTool(id) {
-    if (!enabled(id)) { globalThis.toastr?.info('번역 설정 → 번역 동작에서 선택 부분 재번역을 켜 주세요.'); return; }
+    if (!enabled(id)) { globalThis.toastr?.info('번역 설정 → 번역 동작에서 「고른 문단 다시 번역」을 켜 주세요.'); return; }
     const snapshot = selected; dialog?.close(); const box = frame(id), body = box.querySelector('.llmt-selection-body');
     let closed = false;
     box.addEventListener('close', () => { closed = true; }, { once: true });
     if (id === 'retranslate') {
-        body.innerHTML = '<p>선택한 문단을 원문으로 다시 번역해요. 확인한 뒤 교체하세요.</p>' + (snapshot ? textBlock('선택한 번역문', snapshot.text) : '<p>창을 닫고 채팅 본문에서 문장이나 문단을 선택한 뒤, 나타나는 언어 버튼을 눌러 주세요.</p>') + '<button data-translate data-primary><i class="fa-solid fa-language" aria-hidden="true"></i> 다시 번역</button><div data-preview></div>';
+        body.innerHTML = (snapshot ? `<p class="llmt-wish-quote">${esc(snapshot.paragraph)}</p>` : '<p>창을 닫고 번역된 글에서 문장이나 문단을 고른 뒤, 나타나는 「다시 번역」을 눌러 주세요.</p>') + '<label class="llmt-wish">어떻게 바꿀까요?<textarea data-wish rows="2" placeholder="예: 더 자연스럽게, 반말로"></textarea></label><button data-translate data-primary><i class="fa-solid fa-rotate" aria-hidden="true"></i> 다시 번역</button><div data-preview></div>';
         const button = body.querySelector('[data-translate]'); button.disabled = !snapshot;
         attachComparison(body,snapshot,()=>closed||!box.open);
         attachStyleProfiles(body,snapshot,()=>closed||!box.open);
@@ -92,9 +92,9 @@ export async function openTool(id) {
             });
         },'번역 기록 확인 중…');
         button.onclick = () => action(box, button, async () => {
-            const job = await prepareTranslation(snapshot, () => closed || !box.open); if (!box.isConnected) return;
+            const job = await prepareTranslation(snapshot, () => closed || !box.open, { wish: body.querySelector('[data-wish]').value }); if (!box.isConnected) return;
             const preview = body.querySelector('[data-preview]');
-            preview.innerHTML = textBlock('교체할 기존 문단', job.translated.slice(job.span.start,job.span.end)) + textBlock('대응 원문 확인 (AI 대조)', job.original) + `<label>새 번역<textarea data-new rows="7">${esc(job.result)}</textarea></label><div class="llmt-selection-actions"><button data-apply data-primary><i class="fa-solid fa-check" aria-hidden="true"></i> 이 부분 교체</button><button data-undo disabled><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> 되돌리기</button></div>`;
+            preview.innerHTML = `<label>새 번역<textarea data-new rows="7">${esc(job.result)}</textarea></label><div class="llmt-selection-actions"><button data-apply data-primary><i class="fa-solid fa-check" aria-hidden="true"></i> 바꾸기</button><button data-undo disabled><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> 되돌리기</button></div>` + textBlock('지금 번역', job.translated.slice(job.span.start,job.span.end)) + textBlock('원문', job.original);
             let undo = null;
             preview.querySelector('[data-apply]').onclick = event => action(box, event.currentTarget, async () => {
                 job.result = preview.querySelector('[data-new]').value;
@@ -107,6 +107,6 @@ export async function openTool(id) {
                 await applyTranslation(undo); preview.replaceChildren(); button.disabled = true;
                 globalThis.toastr?.success('기존 번역으로 되돌렸어요.');
             });
-        }, '원문을 대조하고 재번역하는 중… (모델 호출 2회)');
+        }, '다시 번역하는 중…');
     }
 }

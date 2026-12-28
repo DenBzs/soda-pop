@@ -92,7 +92,7 @@
                     <header class="llmt-card-head"><i class="fa-solid fa-sliders"></i><span>번역 동작</span></header>
                     <div class="llmt-card-body llmt-checks">
                         <small class="llmt-desc">긴 답변은 문단별로 번역해요. 중단되면 같은 설정으로 다시 눌러 이어갈 수 있어요. 진행분은 이 브라우저에 하루 동안 보관돼요.</small>
-                        <label class="checkbox_label llmt-check"><input type="checkbox" id="llm_selection_retranslate"><span>선택 부분 재번역</span></label>
+                        <label class="checkbox_label llmt-check"><input type="checkbox" id="llm_selection_retranslate"><span>고른 문단 다시 번역</span></label>
                         <small class="llmt-desc">한글 번역문을 선택하고 언어 버튼을 누르면 대응 원문으로 해당 문단을 다시 번역해요. 확인 후 교체·되돌릴 수 있어요.</small>
                         <label class="checkbox_label llmt-check"><input type="checkbox" id="llm_selection_delete"><span>고른 글 지우기</span></label>
                         <small class="llmt-desc">채팅에서 글을 고르면 북마크 옆에 삭제 단추가 떠요. 번역문 · 본문 · 둘 다에서 지울 수 있어요. 반대쪽 글은 같은 줄에 하나뿐일 때만 자리를 보여 주고 지워요.</small>
@@ -680,7 +680,7 @@
                         </label>
                     </header>
                     <div class="llmt-card-body">
-                        <small class="llmt-desc">이름·호칭·고유명사를 정해 둔 번역으로 고정해요. 원문에 그 말이 있을 때만 프롬프트에 들어가요. 번역을 쉼표로 여러 개 적으면 (길드, 조합, 상인회) 맥락에 맞는 것을 골라 쓰고, 원문도 쉼표로 여러 표기를 적을 수 있어요 (Guild, Merchant Guild).</small>
+                        <small class="llmt-desc">이름·호칭·고유명사를 정해 둔 번역으로 고정해요. 원문에 그 말이 있을 때만 프롬프트에 들어가요. 번역을 쉼표로 여러 개 적으면 (길드, 조합, 상인회) 맥락에 맞는 것을 골라 쓰고, 원문도 쉼표로 여러 표기를 적을 수 있어요 (Guild, Merchant Guild). <b>Aa</b>를 켜면 대소문자까지 똑같은 말에만 써요 (Will은 이름, will은 그대로).</small>
                         <div class="llmt-gl-scopes" role="tablist">
                             <button type="button" class="llmt-gl-scope active" data-scope="char">이 캐릭터</button>
                             <button type="button" class="llmt-gl-scope" data-scope="global">전체</button>
@@ -692,6 +692,7 @@
                             <input type="text" class="text_pole" id="llm_glossary_src" placeholder="원문" autocomplete="off">
                             <i class="fa-solid fa-arrow-right llmt-gl-arrow"></i>
                             <input type="text" class="text_pole" id="llm_glossary_dst" placeholder="번역" autocomplete="off">
+                            <button type="button" class="llmt-gl-icon llmt-gl-case" id="llm_glossary_exact" aria-label="대소문자 구분" aria-pressed="false">Aa</button>
                             <button type="button" class="llmt-gl-icon llmt-gl-addbtn" id="llm_glossary_add" aria-label="넣기"><i class="fa-solid fa-plus"></i><i class="fa-solid fa-check"></i></button>
                         </div>
                         <div class="llmt-gl-suggest" hidden></div>

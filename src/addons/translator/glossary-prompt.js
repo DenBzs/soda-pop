@@ -1,7 +1,7 @@
 // 1.0.5 용어집 공용 — 실시간 번역기(index.js · shell.js)와 한글화 패널(prompt/glossary.js)이 같은 항목 · 같은 차례 · 같은 지시 꼴을 써요.
 // 11-06 제보: 한글화 패널로 월드인포를 옮기니 인물 이름이 용어집과 다른 표기가 됐어요. 패널 요청에 용어집이 없었어요.
 // 실리태번 없이 돌아가는 순수 함수만 둬요(tools/tests/prompt-glossary.mjs · translator-group-glossary.mjs 가 그대로 불러요).
-import { glossaryFold, glossaryAlternatives, glossaryLines, glossaryLinesFor } from './glossary-match.js';
+import { glossaryFold, sameGlossaryForm, glossaryAlternatives, glossaryLines, glossaryLinesFor } from './glossary-match.js';
 
 /** 번역기 설정 자리(extension_settings[...]) — 용어집 항목(glossary_entries) · 켜기(glossary_enabled)가 여기 있어요 */
 export const GLOSSARY_SETTINGS_KEY = 'llm-translator-custom';
@@ -33,12 +33,15 @@ export function pickGlossaryEntries(entries, scopes = [], chatEntries = []) {
     const list = Array.isArray(entries) ? entries : [];
     const keys = Array.isArray(scopes) ? scopes : scopes ? [scopes] : [];
     const chosen = [];
-    const claimed = new Set();
+    const claimed = new Map();   // 정규화한 표기 → 먼저 가져간 표기들 (대소문자를 구분하는 항목끼리는 Will · will 이 따로)
     const take = entry => {
         if (!entry?.src || !entry?.dst) return;
-        const forms = glossaryAlternatives(entry.src).map(glossaryFold).filter(Boolean);
-        if (!forms.length || forms.some(form => claimed.has(form))) return;
-        for (const form of forms) claimed.add(form);
+        const exact = entry.exact === true;
+        const forms = glossaryAlternatives(entry.src).filter(form => glossaryFold(form));
+        if (!forms.length) return;
+        const keys = forms.map(form => glossaryFold(form));
+        if (forms.some((form, i) => claimed.get(keys[i])?.some(other => sameGlossaryForm(form, exact, other.form, other.exact)))) return;
+        forms.forEach((form, i) => { if (!claimed.has(keys[i])) claimed.set(keys[i], []); claimed.get(keys[i]).push({ form, exact }); });
         chosen.push(entry);
     };
     for (const entry of chatEntries || []) take(entry);

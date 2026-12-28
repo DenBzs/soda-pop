@@ -1,11 +1,11 @@
-import {glossaryAlternatives,glossaryFold}from'./glossary-match.js';
+import {glossaryAlternatives,glossaryFold,sameGlossaryForm}from'./glossary-match.js';
 // Read-only explanation of activeGlossaryEntries' whole-entry precedence.
 export function glossaryPriority({entries=[],chatEntries=[],scopes=[],enabled=true,limit=100}={}){
  const rows=[],claimed=new Map();let count=0;
  const take=(entry,label)=>{
-  if(!entry?.src||!entry?.dst)return;const forms=glossaryAlternatives(entry.src).map(glossaryFold).filter(Boolean);if(!forms.length)return;
-  const winner=forms.map(form=>claimed.get(form)).find(Boolean),row={src:entry.src,dst:entry.dst,scope:label,applied:!winner};count++;
-  if(winner)row.overlap={scope:winner.scope,src:winner.src,dst:winner.dst,same:winner.dst===entry.dst};else for(const form of forms)claimed.set(form,row);
+  if(!entry?.src||!entry?.dst)return;const exact=entry.exact===true,forms=glossaryAlternatives(entry.src).filter(form=>glossaryFold(form));if(!forms.length)return;
+  const winner=forms.map(form=>(claimed.get(glossaryFold(form))||[]).find(c=>sameGlossaryForm(form,exact,c.form,c.exact))?.row).find(Boolean),row={src:entry.src,dst:entry.dst,scope:label,applied:!winner};count++;
+  if(winner)row.overlap={scope:winner.scope,src:winner.src,dst:winner.dst,same:winner.dst===entry.dst};else for(const form of forms){const key=glossaryFold(form);if(!claimed.has(key))claimed.set(key,[]);claimed.get(key).push({form,exact,row});}
   if(rows.length<limit)rows.push(row);
  };
  for(const entry of chatEntries)take(entry,'이 채팅');

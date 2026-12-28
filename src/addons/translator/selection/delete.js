@@ -28,8 +28,7 @@ import * as D from './delete-core.js';
 
 const CHIP_ID = 'llmt-select-delete';
 const BOOKMARK_CHIP = 'cg-select-chip';
-const RETRANSLATE_BAR = 'llmt-selection-selection';
-const OBSTACLES = '.bwr_quickban:not([hidden]), #llmt-selection-selection';
+const OBSTACLES = '.bwr_quickban:not([hidden])';
 const DELAY = 340;   // 북마크 단추(300ms)가 자리 잡은 뒤
 const TEXT_INPUT = /^(text|search|url|tel|email|password|number)$/;
 const BLOCKS = new Set(['P', 'DIV', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE', 'DETAILS', 'SUMMARY', 'TR', 'UL', 'OL', 'TABLE', 'HR']);
@@ -761,7 +760,6 @@ async function commit() {
     pressing = false;
     clearTimeout(pressTimer);
     hideDeleteChip();
-    document.getElementById(RETRANSLATE_BAR)?.remove();   // 선택이 풀리니 재번역 언어 단추도 (그 창이 이 창을 재번역 창으로 보지 않게)
     if (!snap) { globalThis.toastr?.warning('글을 다시 골라 주세요.', '', { timeOut: 1800 }); return; }
     document.getSelection()?.removeAllRanges();
     try { await openDialog(snap); } catch (error) { console.warn('[LLM Translator] 고른 글 지우기:', error); globalThis.toastr?.error(error?.message || '지우지 못했어요.'); }

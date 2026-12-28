@@ -7,10 +7,13 @@ import { foldBlank } from '../../blank-fold.js';   // 버그 사냥 7 점자 빈
  * [1.8.1] 찾기용 정규화: 소문자로, 하이픈·밑줄·가운뎃점·연속 공백은 한 칸으로.
  * "Sky Tower And River-side Office" 와 "Sky Tower And River side Office" 를 같은 말로 본다. 프롬프트에는 사용자가 적은 형태가 들어간다.
  */
-export function glossaryFold(text) {
+export function glossaryFold(text, exact = false) {   // exact: 대소문자는 그대로 (항목의 exact — 「Aa」 켬)
     // 버그 사냥 7 점자 빈칸(U+2800)도 빈칸 — 「공백마다 점자 빈칸」 프리셋 원문 `Central⠀Records⠀Bureau` 에 여러 낱말 항목이 안 걸렸다
-    return foldBlank(text).toLowerCase().replace(/[\s\-‐‑–—_·・]+/g, ' ').trim();
+    const folded = foldBlank(text).replace(/[\s\-‐‑–—_·・]+/g, ' ').trim();
+    return exact === true ? folded : folded.toLowerCase();   // === true: map(glossaryFold) 의 차례 번호를 받지 않게
 }
+/** 두 항목의 표기가 같은 말인가 — 한쪽이라도 대소문자를 구분하면 글자까지 같아야 한다 (Will ≠ will) */
+export const sameGlossaryForm = (a, exactA, b, exactB) => glossaryFold(a, exactA || exactB) === glossaryFold(b, exactA || exactB);
 
 /** 6.4.0 찾기 전에 태그를 뺀다 — 속성 글자(style="…" 의 따옴표 · alt 의 이름)가 용어집에 걸리지 않게. 프롬프트에 들어가는 원문은 그대로 */
 const withoutTags = text => String(text ?? '').replace(/<\/?[A-Za-z][^<>]*>|<!--[\s\S]*?-->/g, ' ');
@@ -20,10 +23,10 @@ const withoutTags = text => String(text ?? '').replace(/<\/?[A-Za-z][^<>]*>|<!--
  * 알파벳·숫자로 시작하거나 끝나는 말은 앞뒤가 알파벳·숫자가 아니어야 한다 ("Klein" 이 "Kleinstein" 에 걸리지 않게).
  * 한자·가나·한글에는 낱말 경계가 없으니 예전처럼 그냥 들어 있으면 맞는 것으로 본다.
  */
-export function glossaryOccursIn(haystack, probe) {
-    const folded = glossaryFold(probe);
+export function glossaryOccursIn(haystack, probe, exact = false) {
+    const folded = glossaryFold(probe, exact);
     if (!folded) return false;
-    const isWordChar = ch => !!ch && /[a-z0-9]/.test(ch);
+    const isWordChar = ch => !!ch && /[a-z0-9]/i.test(ch);
     const needsLeft = isWordChar(folded[0]);
     const needsRight = isWordChar(folded[folded.length - 1]);
     if (!needsLeft && !needsRight) return haystack.includes(folded);
@@ -134,6 +137,19 @@ function addKanaVariants(hits, text) {
     }
 }
 
+/** 대소문자를 구분하는 항목(Will)이 가져간 자리뿐이면, 구분하지 않는 항목(will)의 같은 표기는 나오지 않은 것으로 */
+function dropExactOwned(hits, exactHaystack) {
+    const owned = hits.filter(hit => hit.entry.exact).flatMap(hit => hit.matched.map(form => glossaryFold(form, true)));
+    if (!owned.length) return;
+    for (const hit of hits) {
+        if (hit.entry.exact) continue;
+        hit.matched = hit.matched.filter((form) => {
+            const same = owned.filter(other => other.toLowerCase() === glossaryFold(form));
+            return !same.length || glossaryOccursIn(same.reduce((rest, other) => rest.split(other).join('\u0000'), exactHaystack).toLowerCase(), form);
+        });
+    }
+}
+
 /**
  * 원문에 나오는 항목. reverse: 한국어 → 외국어(보내기·입력 번역)라 dst 로 찾는다.
  * 돌려주는 것: [{ entry, sources, targets, matched(원문에 나온 표기), variants(그중 표기 흔들림으로 찾은 것) }]
@@ -141,15 +157,17 @@ function addKanaVariants(hits, text) {
 export function glossaryHits(entries, text, { reverse = false } = {}) {
     const haystack = glossaryFold(withoutTags(text));
     if (!haystack) return [];
+    const exactHaystack = (entries || []).some(entry => entry?.exact) ? glossaryFold(withoutTags(text), true) : '';
     const hits = [];
     for (const entry of entries || []) {
         if (!entry?.src || !entry?.dst) continue;
         const sources = glossaryAlternatives(entry.src);
         const targets = glossaryAlternatives(entry.dst);
         const probes = reverse ? targets : sources;
-        const matched = probes.filter(probe => glossaryOccursIn(haystack, probe));
+        const matched = probes.filter(probe => (entry.exact ? glossaryOccursIn(exactHaystack, probe, true) : glossaryOccursIn(haystack, probe)));
         hits.push({ entry, sources, targets, probes, matched, variants: [] });
     }
+    if (!reverse && exactHaystack) dropExactOwned(hits, exactHaystack);
     if (!reverse) addKanaVariants(hits, withoutTags(text));
     return hits.filter(hit => hit.matched.length);
 }
@@ -173,9 +191,10 @@ export function glossaryLines(entries, text, { reverse = false, maxLines = 60 } 
             const folded = glossaryFold(form);
             const containing = longest.filter(other => other.length > folded.length && other.includes(folded)); // 긴 것부터
             if (!containing.length) return false;
-            let rest = haystack;
-            for (const other of containing) rest = rest.split(other).join('\u0000');
-            return !glossaryOccursIn(rest, form);
+            const exact = !reverse && hit.entry.exact === true;
+            let rest = exact ? glossaryFold(withoutTags(text), true) : haystack;
+            for (const other of containing) rest = exact ? rest.replace(new RegExp(escapePattern(other), 'gi'), '\u0000') : rest.split(other).join('\u0000');
+            return !glossaryOccursIn(rest, form, exact);
         });
         if (covered) continue;
         const from = hit.matched.join(' / ');
@@ -296,7 +315,7 @@ export function prepareGlossaryNames(entries, names = []) {
         if (!wanted.has(fold(targets[0])) && !sources.some(form => wanted.has(fold(form))) && !transliteratedName(sources)) continue;
         for (const form of sources) {
             const spelled = String(form).trim();
-            if (LATIN_NAME.test(spelled)) candidates.push({ form: spelled, lower: spelled.toLowerCase(), dst: targets[0] });
+            if (LATIN_NAME.test(spelled)) candidates.push({ form: spelled, lower: spelled.toLowerCase(), dst: targets[0], exact: entry.exact === true });
         }
     }
     const latinForms = (entries || []).flatMap(entry => glossaryAlternatives(entry?.src)).map(form => String(form).trim()).filter(form => /[A-Za-z]/.test(form));
@@ -309,21 +328,21 @@ export function enforceGlossaryNames(entries, source, output, { names = [], prep
     const lower = out.toLowerCase();
     const { candidates, latinForms } = prepared ?? prepareGlossaryNames(entries, names);
     const swaps = [];
-    for (const { form, lower: formLower, dst } of candidates) if (lower.includes(formLower)) swaps.push({ form, dst });
+    for (const { form, lower: formLower, dst, exact } of candidates) if (lower.includes(formLower)) swaps.push({ form, dst, exact });
     if (!swaps.length) return out;
     const haystack = glossaryFold(withoutTags(source));
-    const live = swaps.filter(({ form }) => glossaryOccursIn(haystack, form));
+    const live = swaps.filter(({ form, exact }) => (exact ? glossaryOccursIn(glossaryFold(withoutTags(source), true), form, true) : glossaryOccursIn(haystack, form)));
     if (!live.length) return out;
     live.sort((a, b) => b.form.length - a.form.length);
     // 더 긴 용어집 표기(그 이름을 품은 것) — 그 자리는 그대로 둔다
     const longer = latinForms
         .filter(form => live.some(swap => form.length > swap.form.length && form.toLowerCase().includes(swap.form.toLowerCase())))
         .sort((a, b) => b.length - a.length);
-    const patterns = live.map(({ form, dst }) => ({
+    const patterns = live.map(({ form, dst, exact }) => ({
         dst,
         // 's 뒤에 영어 낱말이 이어지면(Mina's Notebook) 소유격이 아니라 영어로 둔 말 — 이름만 잡는 쪽으로 되돌아가도 뒤의 ' + 라틴 글자에서 막힌다
         // 6.4.1 뒤의 ' 는 라틴 글자나 「공백 + 영어 낱말」이 이어질 때만 막는다 — 작은따옴표로 감싼 이름(‘Mina’라고)은 바꾸고, ‘Mina’ Diaries 는 그대로
-        pattern: new RegExp(`(?<![A-Za-z0-9_./\\\\-])${escapePattern(form).replace(/[ -]+/g, '[ \\t\\-]+')}(?:(['’]s(?![ \\t]+[A-Za-z]))|([\\uac00-\\ud7a3]+))?(?![A-Za-z0-9_/\\\\-]|\\.[A-Za-z0-9]|[ \\t]+[A-Za-z]|['’](?=[A-Za-z]|[ \\t]+[A-Za-z]))`, 'gi'),
+        pattern: new RegExp(`(?<![A-Za-z0-9_./\\\\-])${escapePattern(form).replace(/[ -]+/g, '[ \\t\\-]+')}(?:(['’]s(?![ \\t]+[A-Za-z]))|([\\uac00-\\ud7a3]+))?(?![A-Za-z0-9_/\\\\-]|\\.[A-Za-z0-9]|[ \\t]+[A-Za-z]|['’](?=[A-Za-z]|[ \\t]+[A-Za-z]))`, exact ? 'g' : 'gi'),
     }));
     const guards = longer.map(form => new RegExp(escapePattern(form).replace(/[ -]+/g, '[ \\t\\-]+'), 'gi'));
     return out.split('\n').map((line) => {
