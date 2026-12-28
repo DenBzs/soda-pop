@@ -197,6 +197,13 @@ export function glossaryLines(entries, text, { reverse = false, maxLines = 60 } 
             return !glossaryOccursIn(rest, form, exact);
         });
         if (covered) continue;
+        if (identityWord(hit.entry)) {
+            const forms = [...new Set(spellings(text, hit.entry))];
+            if (forms.length) {
+                rows.push({line: forms.map(word => word+' → '+word).join(', ')+' (preserve capitalization)', choice:false, reach:hit.entry.src.length});
+                continue;
+            }
+        }
         const from = hit.matched.join(' / ');
         const to = (reverse ? hit.sources : hit.targets);
         rows.push({ line: `${from} → ${to.join(' / ')}`, choice: to.length > 1, reach: Math.max(...hit.matched.map(form => form.length)) });
@@ -388,4 +395,32 @@ export function dropDanglingOpenQuote(output, source) {
     const lone = [...out.matchAll(lineEnd)];
     if (lone.length !== 1) return out;
     return out.slice(0, lone[0].index) + out.slice(lone[0].index + 1);
+}
+
+// Only literal English passthrough terms. Skip markup, URLs and code.
+const identityWord = e => e.src === e.dst && /^[a-z]+$/i.test(e.src);
+const proseTokens = /```[\s\S]*?```|`[^`\n]*`|<[^>]*>|https?:\/\/\S+|[a-zA-Z0-9_]+/g;
+function spellings(text, entry) {
+    const key = entry.src.toLowerCase();
+    return (String(text).match(proseTokens) || []).filter(word => entry.exact ? word === entry.src : word.toLowerCase() === key);
+}
+export function preserveCase(entries, source, output) {
+    const words = new Map();
+    for (const entry of entries) {
+        if (!identityWord(entry) || entry.exact) continue;
+        const list = spellings(source, entry);
+        if (list.length) words.set(entry.src.toLowerCase(),list);
+    }
+    if (!words.size) return output;
+    const counts = new Map();
+    for (const word of output.match(proseTokens)||[]) {
+        const key=word.toLowerCase();
+        if(words.has(key)) counts.set(key,(counts.get(key)||0)+1);
+    }
+    return output.replace(proseTokens, word => {
+        const key=word.toLowerCase(), list=words.get(key);
+        if(!list || counts.get(key)!==list.length)return word;
+        counts.set(key,list.length-1);
+        return list.shift();
+    });
 }

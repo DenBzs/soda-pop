@@ -619,6 +619,26 @@
 
             <!-- ───────────── 프롬프트 탭 ───────────── -->
             <div class="llmt-panel" role="tabpanel" data-llmt-panel="prompt">
+                <section class="llmt-card" id="llmt_glossary_card">
+                    <header class="llmt-card-head">
+                        <i class="fa-solid fa-book"></i><span>서책 세 권</span>
+                        <label class="checkbox_label llmt-check llmt-gl-enable" for="llm_glossary_enabled">
+                            <input type="checkbox" id="llm_glossary_enabled" checked><span>낱말 사용</span>
+                        </label>
+                    </header>
+                    <div class="llmt-card-body">
+                        <small class="llmt-desc">공통 낱말과 캐릭터별 표기를 서책에서 함께 관리해요.</small>
+                        <div class="llmt-gl-suggest" hidden></div>
+                        <div class="llmt-gl-actions">
+                            <button type="button" class="menu_button llmt-gl-extract" id="llm_glossary_extract"><i class="fa-solid fa-wand-magic-sparkles"></i><span>번역문에서 뽑기</span></button>
+                            <button type="button" class="menu_button llmt-gl-extract" id="llm_glossary_from_wi"><i class="fa-solid fa-book-atlas"></i><span>월드인포에서 뽑기</span></button>
+                            <label class="checkbox_label llmt-check" for="llm_glossary_apply_send">
+                                <input type="checkbox" id="llm_glossary_apply_send" checked><span>보내기 번역에도 (거꾸로)</span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
                 <section class="llmt-card">
                     <header class="llmt-card-head"><i class="fa-solid fa-pen-nib"></i><span>프롬프트</span></header>
                     <div class="llmt-card-body">
@@ -655,39 +675,6 @@
                         </div>
                         <!-- 통합 프롬프트 편집 영역 -->
                         <textarea id="llm_prompt_editor" class="text_pole" placeholder="프롬프트를 입력하세요." rows="6"></textarea>
-                    </div>
-                </section>
-
-                <section class="llmt-card">
-                    <header class="llmt-card-head">
-                        <i class="fa-solid fa-scroll"></i><span>규칙 프롬프트 (채팅별)</span>
-                        <i class="fas fa-edit rule-prompt-editor-button llmt-head-action interactable" role="button" aria-label="규칙 프롬프트 편집" data-target-textarea="llm_rule_prompt"
-                            data-modal-title="규칙 프롬프트 편집" data-for="llm_rule_prompt" title="규칙 프롬프트 편집"></i>
-                    </header>
-                    <div class="llmt-card-body">
-                        <small class="llmt-desc">현재 채팅에만 적용되는 번역 규칙이에요. 다른 채팅으로 옮기면 그 채팅의 규칙으로 바뀌어요.</small>
-                        <textarea id="llm_rule_prompt" class="text_pole" placeholder="이 채팅에만 적용될 번역 규칙을 입력하세요." rows="3"></textarea>
-                    </div>
-                </section>
-
-                <!-- [1.8.0] 용어집 -->
-                <section class="llmt-card" id="llmt_glossary_card">
-                    <header class="llmt-card-head">
-                        <i class="fa-solid fa-book"></i><span>서책 세 권</span>
-                        <label class="checkbox_label llmt-check llmt-gl-enable" for="llm_glossary_enabled">
-                            <input type="checkbox" id="llm_glossary_enabled" checked><span>낱말 사용</span>
-                        </label>
-                    </header>
-                    <div class="llmt-card-body">
-                        <small class="llmt-desc">공통 낱말과 캐릭터별 표기를 서책에서 함께 관리해요.</small>
-                        <div class="llmt-gl-suggest" hidden></div>
-                        <div class="llmt-gl-actions">
-                            <button type="button" class="menu_button llmt-gl-extract" id="llm_glossary_extract"><i class="fa-solid fa-wand-magic-sparkles"></i><span>번역문에서 뽑기</span></button>
-                            <button type="button" class="menu_button llmt-gl-extract" id="llm_glossary_from_wi"><i class="fa-solid fa-book-atlas"></i><span>월드인포에서 뽑기</span></button>
-                            <label class="checkbox_label llmt-check" for="llm_glossary_apply_send">
-                                <input type="checkbox" id="llm_glossary_apply_send" checked><span>보내기 번역에도 (거꾸로)</span>
-                            </label>
-                        </div>
                     </div>
                 </section>
 

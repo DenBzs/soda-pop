@@ -98,3 +98,12 @@ assert.match(
   /정답/,
 );
 console.log('OK');
+import { preserveCase, glossaryLines } from '../src/addons/translator/glossary-match.js';
+const terms = [{ src: 'hey', dst: 'hey' }];
+assert.equal(preserveCase(terms, 'hey Hey HEY', 'hey hey hey'), 'hey Hey HEY');
+assert.equal(preserveCase(terms, 'Hey', '<i title="hey">hey</i>'), ' <i title="hey">Hey</i>'.trim());
+assert.match(glossaryLines(terms, 'Hey!').lines[0], /Hey → Hey/);
+assert.deepEqual(glossaryLines([{ ...terms[0], exact: true }], 'Hey!').lines, []);
+import {chatBook} from '../src/addons/translator/notebooks.js';
+assert.equal(chatBook({llmRulePrompt:'A',sodaBooksV1:{instruction:'A'}}).instruction,'A');
+assert.equal(chatBook({llmRulePrompt:'A',sodaBooksV1:{instruction:'B'}}).instruction,'A\n\nB');

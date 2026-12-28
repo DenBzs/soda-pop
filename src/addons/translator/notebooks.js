@@ -47,9 +47,14 @@ function members(c) {
   if (!c.groupId) return [c.characters?.[c.characterId]?.avatar].filter(Boolean);
   return c.groups?.find((g) => String(g.id) === String(c.groupId))?.members || [];
 }
+export function chatBook(meta) {
+  const b=meta?.[key]||{};
+  const instruction=[...new Set([clean(meta?.llmRulePrompt),clean(b.instruction)].filter(Boolean))].join('\n\n');
+  return {...b,instruction};
+}
 export function books(s, c) {
   const all = s[key] || {},
-    chat = c.chatId != null && c.chatMetadata?.[key];
+    chat = c.chatId != null && chatBook(c.chatMetadata);
   return [
     all.global,
     ...(chat && !chat.off && chat.skip
@@ -75,7 +80,7 @@ export function rules(list, source, out = false, user = '') {
         dest.set(glossaryFold(a), { a, v });
       }
     const note = clean(out ? b.outInstruction : b.instruction);
-    if (note) notes.push(note);
+    if (note && !notes.includes(note)) notes.push(note);
     for (const item of lines(b.banned)) avoid.add(item);
     if (!out) fixes.push(...(b.fixes || []));
   }
@@ -163,7 +168,27 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
   const d = document.createElement('dialog');
   d.style.cssText =
     'width:min(94vw,560px);max-height:88dvh;overflow:auto;box-sizing:border-box;padding:16px;border:1px solid #8995a5;border-radius:16px;background:var(--SmartThemeBlurTintColor,#222);color:var(--SmartThemeBodyColor,#eee);backdrop-filter:blur(28px);text-align:left';
+  d.className = 'soda-shelf';
+  d.setAttribute('aria-label', '서책 세 권');
   document.body.append(d);
+  const style = document.createElement('style');
+  style.textContent = `
+  dialog.soda-shelf[open]{display:flex;flex-direction:column;gap:10px;height:min(760px,88dvh);overflow:hidden!important; background:var(--SmartThemeBlurTintColor,#222)}
+  .soda-shelf .shelf-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 3px 8px}
+  .soda-shelf .shelf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+  .soda-shelf .shelf-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #8995a566}
+  .soda-shelf button.menu_button{box-sizing:border-box;display:flex;justify-content:center;align-items:center;min-width:0;width:100%;margin:0;min-height:42px;white-space:normal;font-size:14px;line-height:1.35;padding:7px 4px}
+  .soda-shelf .shelf-nav button.menu_button{border:0;background:none;box-shadow:none;border-radius:0;color:inherit;opacity:.72}
+  .soda-shelf .shelf-nav button[aria-pressed=true]{color:var(--salty-accent,currentColor);border-bottom:3px solid currentColor;font-weight:700;opacity:1}
+  .soda-shelf small{display:block;font-size:13px;line-height:1.55;opacity:.82;margin:6px 0}
+  .soda-shelf summary{padding:9px 0;cursor:pointer}
+  .soda-shelf [hidden]{display:none!important}
+  .soda-shelf .shelf-save button.menu_button{background:var(--salty-accent,#79541c);color:var(--salty-on-accent,white);font-weight:700}
+  .soda-shelf .shelf-scroll textarea{margin-bottom:8px}
+  .soda-shelf .shelf-grid button:only-child{grid-column:1/-1}
+  .soda-shelf .shelf-head button.menu_button{width:auto;padding-inline:12px}
+  `;
+  d.append(style);
   function add(tag, t = '', parent = d) {
     const el = document.createElement(tag);
     el.textContent = t;
@@ -174,8 +199,6 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
     const b = add('button', title, parent);
     b.type = 'button';
     b.className = 'menu_button';
-    b.style.cssText =
-      'display:inline-flex;width:auto;min-height:36px;padding:7px;margin:3px;align-items:center';
     b.onclick = async () => {
       try {
         b.disabled = true;
@@ -190,6 +213,7 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
   }
   const header = add('div');
   header.style.cssText = 'display:flex;justify-content:space-between;align-items:center';
+  header.className = 'shelf-head';
   add('strong', '서책 세 권', header);
   const selector = add('select');
   selector.className = 'text_pole';
@@ -201,13 +225,38 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
       new Option('이 캐릭터 · ' + (c.characters.find((x) => x.avatar === id)?.name || id), '@' + id),
     );
   if (meta && c.chatId != null) selector.add(new Option('이 채팅 · ' + c.chatId, 'chat'));
-  add(
-    'small',
-    '이 채팅 > 이 캐릭터 > 모든 채팅 순으로 우선해요.  [Aa]는 대소문자를 구별해요. 낱말과 말씨는 한 줄에 하나씩 적어 주세요.',
-  );
+  const tabs = add('div');
+  tabs.className = 'shelf-nav';
+  const scroll = add('div');
+  scroll.className = 'shelf-scroll';
+  const pages = ['낱말', '말투', '지시문', '관리'].map((name, i) => {
+    const page = add('div', '', scroll);
+    btn(name, () => activate(i), tabs);
+    return page;
+  });
+  function activate(i) {
+    pages.forEach((p, n) => {
+      p.hidden = i !== n;
+      tabs.children[n].setAttribute('aria-pressed', String(i === n));
+    });
+    scroll.scrollTop = 0;
+  }
+  function grid(parent) {
+    const g = add('div', '', parent);
+    g.className = 'shelf-grid';
+    return g;
+  }
+  const [words, speech, guide, manage] = pages;
+  add('small', '이 채팅 → 이 캐릭터 → 모든 채팅 순으로 우선해요.', words);
+  const prefs = add('div', '', manage);
+  const voiceOptions = add('div', '', speech);
+  const voiceButtons = grid(speech);
+  const imports = grid(manage);
+  const section = (k) => (k === 'voices' ? speech : pairs.includes(k) ? words : guide);
+  activate(0);
   selector.value = initial || (c.groupId ? '@group:' + c.groupId : ids.length ? '@' + ids[0] : 'global');
-  const snapshot = JSON.stringify([s.glossary_entries, s[key], meta?.[key]]);
-  const form = add('div'),
+  const snapshot = JSON.stringify([s.glossary_entries, s[key], meta?.[key], meta?.llmRulePrompt]);
+  const form = add('div', '', words),
     drafts = new Map(),
     inputs = {};
   let current = selector.value,
@@ -215,7 +264,7 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
     rev = 0;
   function draft() {
     if (!drafts.has(current)) {
-      const b = { ...(current === 'chat' ? meta[key] : all[current]) };
+      const b = { ...(current === 'chat' ? chatBook(meta) : all[current]) };
       if (current !== 'chat') b.words = listing(s, current).map(wordLine).join('\n');
       drafts.set(current, b);
     }
@@ -227,9 +276,12 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
   }
   function render() {
     form.replaceChildren();
+    prefs.replaceChildren();
+    voiceOptions.replaceChildren();
+    for (const p of pages) p.querySelectorAll('[data-field]').forEach((el) => el.remove());
     const b = draft();
     function check(k, title) {
-      const l = add('label', '', form);
+      const l = add('label', '', k === 'learn' ? voiceOptions : prefs);
       l.style.cssText = 'display:flex;gap:8px;margin:10px 0';
       const box = add('input', '', l);
       box.type = 'checkbox';
@@ -250,6 +302,8 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
       add('small', '수정한 줄은 아래 낱말 칸에 생겨요. 그 줄을 지우면 공통값을 다시 써요.', inherited);
       for (const e of common) {
         const row = add('div', '', inherited);
+        row.style.cssText =
+          'display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:10px;margin:6px 0;overflow-wrap:anywhere';
         btn(
           '수정',
           () => {
@@ -271,7 +325,7 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
     if (current.startsWith('@') && !current.startsWith('@group:')) {
       check('learn', '고친 번역 기억 · 최근 12개 중 6개를 다음 번역에 전송');
       if (b.fixes?.length) {
-        const view = add('details', '', form);
+        const view = add('details', '', voiceOptions);
         add('summary', '교정 기록 ' + b.fixes.length + '개', view);
         for (const f of b.fixes) add('p', f.before + ' → ' + f.after, view);
         btn(
@@ -286,7 +340,9 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
       }
     }
     for (const [k, title] of Object.entries(fields)) {
-      const label = add('label', title, form);
+      const wrap = add('div', '', section(k));
+      wrap.dataset.field = k;
+      const label = add('label', k==='instruction' && current==='chat'?'받는 번역 지시문 · 채팅 규칙':title, wrap);
       label.style.cssText = 'display:block;margin:12px 0 4px;font-size:.92em';
       const x = (inputs[k] = add('textarea', '', label));
       x.className = 'text_pole';
@@ -304,7 +360,28 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
         b[k] = x.value;
         changed();
       };
-      if (k === 'words')
+      if (k === 'words') {
+        x.rows = 5;
+        const controls = grid(wrap);
+        btn(
+          'Aa · 대소문자 구분',
+          () => {
+            const start = x.value.lastIndexOf('\n', x.selectionStart - 1) + 1;
+            let end = x.value.indexOf('\n', x.selectionStart);
+            if (end < 0) end = x.value.length;
+            const line = x.value.slice(start, end);
+            const value = line.startsWith('[Aa] ') ? line.slice(5) : '[Aa] ' + line;
+            x.setRangeText(value, start, end, 'end');
+            x.oninput();
+            x.focus();
+          },
+          controls,
+        );
+        add(
+          'small',
+          'hey = hey는 Hey와 HEY도 원문 그대로 유지해요. 한 줄을 누르고 Aa를 켜면 그 표기만 번역해요.',
+          wrap,
+        );
         btn(
           '가나다순 정렬',
           () => {
@@ -313,11 +390,13 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
               .join('\n');
             x.oninput();
           },
-          form,
+          controls,
         );
+      }
     }
   }
   selector.onchange = () => {
+    scroll.scrollTop = 0;
     current = selector.value;
     rev++;
     render();
@@ -336,7 +415,10 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
     'small',
     'AI 초안은 현재 실리태번 주 모델에 캐릭터 설명, 활성 로어북 일부와 최근 대화 12개를 보냅니다. 결과를 검토한 뒤 저장하세요.',
   );
-  info.style.display = 'block';
+  const ai = add('details', '', manage);
+  add('summary', 'AI 초안과 뜻풀이', ai);
+  ai.append(info);
+  const aiButtons = grid(ai);
   async function suggest(mode) {
     valid();
     const b = draft(),
@@ -390,13 +472,22 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
         inputs[k].value = b[k];
       }
   }
-  for (const mode of ['낱말·말씨', '지시문', '내 말씨', '뜻']) btn('AI ' + mode, () => suggest(mode));
-  add('hr');
+  for (const mode of ['낱말·말씨', '지시문', '내 말씨', '뜻'])
+    btn(
+      'AI ' + mode,
+      async () => {
+        await suggest(mode);
+        activate(mode === '지시문' ? 2 : mode === '내 말씨' ? 1 : 0);
+      },
+      aiButtons,
+    );
+  add('strong', '서책 파일', manage);
+  const files = grid(manage);
   const file = add('input');
   file.type = 'file';
   file.accept = '.json';
   file.hidden = true;
-  btn('서책 불러오기', () => file.click());
+  btn('서책 불러오기', () => file.click(), files);
   file.onchange = async () => {
     const stamp = rev;
     try {
@@ -416,28 +507,40 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
       file.value = '';
     }
   };
-  btn('파일 받기', () => {
-    const book = Object.fromEntries(Object.keys(fields).map((k) => [k, clean(draft()[k])]));
-    book.voices = lines(book.voices)
-      .filter((l) => !l.includes('{{user}}'))
-      .join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(
-      new Blob([JSON.stringify({ app: 'soda-book', version: 1, book }, null, 2)], {
-        type: 'application/json',
-      }),
-    );
-    a.download = 'soda-book.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  });
+  btn(
+    '파일 받기',
+    () => {
+      const book = Object.fromEntries(Object.keys(fields).map((k) => [k, clean(draft()[k])]));
+      book.voices = lines(book.voices)
+        .filter((l) => !l.includes('{{user}}'))
+        .join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify({ app: 'soda-book', version: 1, book }, null, 2)], {
+          type: 'application/json',
+        }),
+      );
+      a.download = 'soda-book.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    },
+    files,
+  );
   const close = () => {
     if (!dirty || confirm('저장하지 않은 변경을 버릴까요?')) d.close();
   };
   btn('닫기', close, header);
   const bar = add('div');
-  bar.style.cssText =
-    'position:sticky;bottom:0;text-align:right;background:var(--SmartThemeBlurTintColor,#222);backdrop-filter:blur(16px)';
+  bar.className = 'shelf-save';
+  function launch(fn) {
+    valid();
+    if (dirty) throw Error('먼저 모두 저장한 뒤 열어 주세요.');
+    d.close();
+    return fn();
+  }
+  btn('인물별 말투·호칭', () => launch(actions.speech), voiceButtons);
+  add('small', '인물별 말투·호칭은 현재 채팅에 저장돼요. 아래 말씨는 위에서 선택한 범위에 적용돼요.', speech);
+  btn('용어·말투 옮기기', () => launch(actions.transfer), imports);
   btn(
     '모두 저장',
     () => {
@@ -460,10 +563,11 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
           } catch (e) {
             selector.value = current = id;
             render();
+            activate(pages.indexOf(section(k)));
             inputs[k].focus();
             throw e;
           }
-      if (snapshot !== JSON.stringify([s.glossary_entries, s[key], meta?.[key]]))
+      if (snapshot !== JSON.stringify([s.glossary_entries, s[key], meta?.[key], meta?.llmRulePrompt]))
         throw Error('다른 곳에서 용어집이 변경됐어요. 다시 열어 주세요.');
       const next = { ...all };
       for (const [id, b] of drafts) {
@@ -485,7 +589,7 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
       s[key] = next;
       save();
       if (drafts.has('chat')) {
-        meta[key] = drafts.get('chat');
+        const {instruction,...rest}=drafts.get('chat');meta.llmRulePrompt=instruction||'';meta[key]=rest;
         saveChat();
       }
       actions.refresh();

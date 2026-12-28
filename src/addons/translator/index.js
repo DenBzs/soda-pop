@@ -1,8 +1,9 @@
+import { preserveCase } from "./glossary-match.js";
 import { books, rules, learn, openBooks } from './notebooks.js';
 import { generateRaw as bookAI } from '../../../../../../../script.js';
 function showBooks(selected='',initial=''){
  openBooks(extensionSettings,getContext,saveSettingsDebounced,saveMetadataDebounced,bookAI,getSortedEntries,
- {put:upsertGlossaryEntry,remove:removeGlossaryEntry,refresh:renderGlossary},selected,initial);
+ {speech:openCharacterSpeechPreferences,transfer:openTranslationBookTransfer,put:upsertGlossaryEntry,remove:removeGlossaryEntry,refresh:renderGlossary},selected,initial);
 }
 function activeBooks(){return books(extensionSettings,getContext())}
 function bookStamp(){
@@ -122,7 +123,6 @@ import { DB_QR_LABEL, applyDbQrVisibility, dbQrSets } from './db-tool-qr.js';   
 const DB_NAME = 'LLMtranslatorDB';
 const STORE_NAME = 'translations';
 const METADATA_BACKUP_KEY = 'llmTranslationCacheBackup'; // 메타데이터 백업 키
-const RULE_PROMPT_KEY = 'llmRulePrompt'; // 규칙 프롬프트 메타데이터 키
 const extensionName = "llm-translator-custom";
 const extensionFolderPath = new URL('./', import.meta.url).href.replace(/\/$/, '');
 const DEBUG_MODE = false; // 디버그 로그 활성화 플래그
@@ -653,7 +653,6 @@ function loadSettings() {
     $('#translation_display_mode').val(displayMode);
 
     // 규칙 프롬프트 로드
-    loadRulePrompt();
 
     // 사용자 정의 정규식 로드
     const userRegexes = extensionSettings.user_defined_regexes || [];
@@ -685,27 +684,6 @@ function loadSettings() {
     }
 
     // [2.2.8] 페이지를 열 때는 목록을 받지 않는다 — 설정에서 모델 칸이 보이게 될 때 받는다 (watchModelPicker)
-}
-
-// 규칙 프롬프트 관리 함수
-function loadRulePrompt() {
-    const context = getContext();
-    if (context && context.chatMetadata) {
-        const rulePrompt = context.chatMetadata[RULE_PROMPT_KEY] || '';
-        $('#llm_rule_prompt').val(rulePrompt);
-    }
-}
-
-function saveRulePrompt() {
-    const context = getContext();
-    if (context) {
-        if (!context.chatMetadata) {
-            context.chatMetadata = {};
-        }
-        const rulePrompt = $('#llm_rule_prompt').val();
-        context.chatMetadata[RULE_PROMPT_KEY] = rulePrompt;
-        saveMetadataDebounced();
-    }
 }
 
 // 프롬프트 관리는 이제 PromptManager 클래스에서 처리됩니다
@@ -2136,7 +2114,8 @@ async function translate(text, options = {}) {
             isInputTranslation = false,
             isRetranslation = false
         } = options;
-        const notebookText=rules(activeBooks(),options.checkSource??text,isInputTranslation,getContext().name1);
+        const shelf=activeBooks();
+        const notebookText=rules(shelf.map(b=>({...b,instruction:''})),options.checkSource??text,isInputTranslation,getContext().name1);
         const additionalGuidance=[notebookText,originalGuidance].filter(Boolean).join('\n\n');
         const suggestPairs = [];   // 6.4.5 남김 다시 보내기로 고쳐 온 이름 짝 (새 이름 용어집 제안 — 유료 호출 없음)
         // AI 답 번역 참고 정보 (기본 끔): 켠 사람만, 메시지 번호를 아는 번역에서 한 번 만들어 이 메시지의 모든 문단 요청이 같이 써요
@@ -2158,14 +2137,7 @@ async function translate(text, options = {}) {
         finalPrompt = substituteCustomPlaceholders(finalPrompt, isInputTranslation, options.contextAt);
         if (hasAutoContext(finalPrompt)) autoContextGuard = captureAutoContextGuard(getContext, () => extensionSettings, autoRequestSignature);
 
-        // 규칙 프롬프트 로드 (채팅별 메타데이터)
-        let rulePrompt = '';
-        if (!isInputTranslation) {
-            const context = getContext();
-            if (context && context.chatMetadata) {
-                rulePrompt = context.chatMetadata[RULE_PROMPT_KEY] || '';
-            }
-        }
+        const rulePrompt = isInputTranslation ? '' : [...new Set(shelf.map(b=>b.instruction?.trim()).filter(Boolean))].join('\n\n');
 
         if (!autoContextGuard && extensionSettings.context_message_auto === true && /\{\{llmContext\}\}/.test(rulePrompt + additionalGuidance)) {
             autoContextGuard = captureAutoContextGuard(getContext, () => extensionSettings, autoRequestSignature);
@@ -3286,7 +3258,7 @@ function tidyGlossaryOutput(source, output) {
         const cleaned = dropDanglingOpenQuote(dropWrapQuotes(output, source), source);   // 6.4.5 원문 줄엔 꺾쇠가 없는데 번역문 줄만 통째로 감싼 「」
         if (extensionSettings.glossary_enabled === false) return cleaned;
         const { entries, names, prepared } = tidyContext ?? glossaryTidyContext();
-        return enforceGlossaryNames(entries, source, cleaned, { names, prepared });
+        return preserveCase(entries, source, enforceGlossaryNames(entries, source, cleaned, { names, prepared }));
     });
 }
 // Once restored, card keys, code and values must not enter later prose cleanup or cache repair.
@@ -6575,14 +6547,6 @@ function initializeEventHandlers() {
         const group = checkGroup();
         if (group) { const button = document.createElement('button'); button.id = 'llm_check_board'; button.type = 'button'; button.className = 'menu_button'; button.textContent = '의심 번역 모아보기'; button.addEventListener('click', () => { void openTranslationCheckBoard().catch(error => toastr.error(error.message, '번역 점검')); }); group.append(button); }
     }
-    if (!document.getElementById('llm_style_profiles')) {
-        const group = checkGroup();
-        if (group) { const button=document.createElement('button');button.id='llm_style_profiles';button.type='button';button.className='menu_button';button.textContent='인물별 말투·호칭';button.addEventListener('click',async()=>{try{await openCharacterSpeechPreferences();}catch(error){toastr.error(error.message);}});group.append(button); }
-    }
-    if (!document.getElementById('llm_book_transfer')) {
-        const group = checkGroup();
-        if (group) { const button=document.createElement('button');button.id='llm_book_transfer';button.type='button';button.className='menu_button';button.textContent='용어·말투 옮기기';button.addEventListener('click',()=>{void openTranslationBookTransfer().catch(error=>toastr.error(error.message));});group.append(button); }
-    }
     // 2.6.0 번역 점검 표시 · 생각 블록 번역 단추 — 바꾸면 그려진 메시지를 다시 그린다 (표시 · 단추를 달거나 뗀다)
     $('#llm_translation_autofix').on('change', function () { extensionSettings.translation_autofix = $(this).is(':checked'); saveSettingsDebounced(); });   // 7.2.6 표시는 그대로라 다시 그리지 않는다
     $('#llm_translation_check, #llm_reasoning_translate').on('change', function () {
@@ -6771,7 +6735,6 @@ function initializeEventHandlers() {
             repairShownTranslations(); // 6.2.1 저장된 번역문의 빠진 닫는 태그 · 못 풀린 자리표시자 (그려진 것만 다시 그린다)
             addButtonsToExistingMessages();
             updateButtonVisibility(); // 설정에 따라 버튼 가시성 업데이트
-            loadRulePrompt(); // 채팅이 바뀔 때마다 해당 채팅의 규칙 프롬프트 로드
             renderGlossary(); // [1.8.0] 캐릭터가 바뀌면 그 캐릭터의 용어집으로
         }, 100);
     });
@@ -6794,8 +6757,6 @@ function initializeEventHandlers() {
         $(this).toggleClass('fa-eye-slash fa-eye');
     });
 
-    // 규칙 프롬프트 이벤트 핸들러
-    $('#llm_rule_prompt').on('input change', saveRulePrompt);
     initGlossaryUI();
 
 
@@ -6814,59 +6775,7 @@ function initializeEventHandlers() {
         saveSettingsDebounced();
     });
 	
-    // 규칙 프롬프트 편집 버튼 클릭 리스너 추가
-    $(document).off('click', '.rule-prompt-editor-button').on('click', '.rule-prompt-editor-button', async function () {
-        // 규칙 프롬프트 textarea 가져오기
-        const rulePromptTextarea = $('#llm_rule_prompt');
 
-        // textarea를 찾았는지 확인
-        if (!rulePromptTextarea.length) {
-            console.error('[LLM Translator] Could not find rule prompt textarea');
-            toastr.error('규칙 프롬프트 텍스트 영역을 찾을 수 없어요.');
-            return;
-        }
-
-        // 팝업에 표시할 요소들 생성
-        const wrapper = document.createElement('div');
-        wrapper.classList.add('height100p', 'wide100p', 'flex-container', 'flexFlowColumn');
-
-        const popupTextarea = document.createElement('textarea');
-        popupTextarea.value = rulePromptTextarea.val(); // 현재 규칙 프롬프트 내용 복사
-        popupTextarea.classList.add('height100p', 'wide100p');
-
-        // 팝업 textarea 변경 시 원본 textarea 및 메타데이터 실시간 업데이트
-        popupTextarea.addEventListener('input', function () {
-            // 원본 textarea 값 변경
-            rulePromptTextarea.val(popupTextarea.value).trigger('input');
-
-            // 규칙 프롬프트를 채팅 메타데이터에 저장
-            const context = getContext();
-            if (context) {
-                if (!context.chatMetadata) {
-                    context.chatMetadata = {};
-                }
-                context.chatMetadata[RULE_PROMPT_KEY] = popupTextarea.value;
-                saveMetadataDebounced();
-            }
-        });
-
-        wrapper.appendChild(popupTextarea);
-
-        // SillyTavern의 callGenericPopup 호출
-        try {
-            if (typeof callGenericPopup === 'function' && typeof POPUP_TYPE !== 'undefined' && POPUP_TYPE.TEXT) {
-                const popupTitle = '규칙 프롬프트 편집';
-                await callGenericPopup(wrapper, POPUP_TYPE.TEXT, popupTitle, { wide: true, large: true });
-                $(this).focus();
-            } else {
-                console.error('[LLM Translator] callGenericPopup or POPUP_TYPE.TEXT is not available.');
-                toastr.error('SillyTavern의 팝업 기능을 사용할 수 없어요.');
-            }
-        } catch (error) {
-            console.error('[LLM Translator] Error calling callGenericPopup:', error);
-            toastr.error('팝업을 여는 중 오류가 발생했어요.');
-        }
-    });
 
 
 }
@@ -9540,7 +9449,7 @@ class PromptManager {
     // 지금 채팅 번역에 쓰는 프롬프트에 {{llmContext}} 가 없으면 「참고할 최근 대화」가 쓰이지 않아요 — 카드에 알리고 넣기 단추를 보여요
     syncContextSlotNotice() {
         const notice = document.getElementById('llm_context_unused');
-        if (notice) notice.hidden = usesContextSlot(liveChatPrompt()) || usesContextSlot(document.getElementById('llm_rule_prompt')?.value);   // 채팅별 규칙 프롬프트의 자리도 치환돼요
+        if (notice) notice.hidden = usesContextSlot(liveChatPrompt()) || activeBooks().some(b=>usesContextSlot(b.instruction||''));   // 채팅별 규칙 프롬프트의 자리도 치환돼요
     }
 
     insertContextSlot() {
