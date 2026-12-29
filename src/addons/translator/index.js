@@ -2054,9 +2054,11 @@ async function translate(text, options = {}) {
             });
         });
 
+        const sodaKept = new Set();
         const protectWords = keepWords(activeBooks());
         if (protectWords) maskedText = protectWords(maskedText, word => {
             const token = createPlaceholder(protectedBlocks.length);
+            sodaKept.add(word);
             protectedBlocks.push(word);
             return token;
         });
@@ -2124,7 +2126,7 @@ async function translate(text, options = {}) {
         } = options;
         const shelf=activeBooks();
         const notebookText=rules(shelf.map(b=>({...b,instruction:''})),options.checkSource??text,isInputTranslation,getContext().name1);
-        const additionalGuidance=[notebookText,originalGuidance].filter(Boolean).join('\n\n');
+        const additionalGuidance=[notebookText,sodaKept.size?'Keep every [[__VAR_n__]] placeholder exactly as written in its sentence, including repeated words. Do not translate, omit or renumber placeholders.':'',originalGuidance].filter(Boolean).join('\n\n');
         const suggestPairs = [];   // 6.4.5 남김 다시 보내기로 고쳐 온 이름 짝 (새 이름 용어집 제안 — 유료 호출 없음)
         // AI 답 번역 참고 정보 (기본 끔): 켠 사람만, 메시지 번호를 아는 번역에서 한 번 만들어 이 메시지의 모든 문단 요청이 같이 써요
         const replyRefAt = typeof replyReferenceIndex === 'function' ? replyReferenceIndex(options, text) : -1;   // typeof: translate 만 잘라 도는 시험
@@ -2636,7 +2638,7 @@ async function translate(text, options = {}) {
             translatedText = fenceFix.text;
             const lostCards = displayCards.lost?.(translatedText) ?? [];
             if (lostCards.length) translatedText = restoreDroppedPlaceholders(displayCards.lostLayout(layoutSource, lostCards), translatedText, lostCards);
-            const dropped = droppedPlaceholders(protectedBlocks, layoutSource, translatedText, block => keptKorean.has(block) || isProtectedBlock(block, keepRules) || /^<!--[\s\S]*-->$/.test(block) || displayCards.wholeBlocks?.has(block) || isHiddenBlock(block) || !!fences?.lines.has(block));   // 3.1.7 울타리 줄도 · 2.5.1 숨긴 주석도 · 2.7.9 가려 둔 한국어도 · 8.0.6 다 채운 카드 · 숨는 블록도 잃지 않는다
+            const dropped = droppedPlaceholders(protectedBlocks, layoutSource, translatedText, block => sodaKept.has(block) || keptKorean.has(block) || isProtectedBlock(block, keepRules) || /^<!--[\s\S]*-->$/.test(block) || displayCards.wholeBlocks?.has(block) || isHiddenBlock(block) || !!fences?.lines.has(block));   // 3.1.7 울타리 줄도 · 2.5.1 숨긴 주석도 · 2.7.9 가려 둔 한국어도 · 8.0.6 다 채운 카드 · 숨는 블록도 잃지 않는다
             if (dropped.length) translatedText = restoreDroppedPlaceholders(layoutSource, translatedText, dropped);
             if (dropped.length || lostCards.length || fenceFix.restored) {
                 if (report) report.restoredBlocks = dropped.length + lostCards.length + fenceFix.restored;
@@ -2646,6 +2648,7 @@ async function translate(text, options = {}) {
 
         // Validate every display field before restoring exact original card structure.
         // A malformed card reply fails before anything is persisted or shown.
+        translatedText = sodaOutputRules(translatedText, shelf, sodaKept);
         translatedText = displayCards.restore(translatedText);
         // 1.0.0 모델 답에서 빠지거나 읽을 수 없던 칸은 그 칸만 원문으로 뒀다 — 알리고 캐시하지 않는다 (다시 번역하면 그 칸도 다시 받는다)
         const cardFallback = displayCards.fallbackCount?.() ?? 0;
@@ -10232,3 +10235,32 @@ if (!duplicate) globalThis[Symbol.for('st.llm-translator.persona.v1')] = makePer
 
 // Module API: callers receive the same guarded jobs as the UI.
 export { translate, translateMessage, retranslateMessage, onTranslateInputMessageClick, onTranslateChatClick, onMessageSentTranslate };
+
+function sodaOutputRules(text, books, protectedWords) {
+    const rules = new Map();
+    for (const book of books) {
+        for (const line of String(book.banned || '').split(/\r?\n/)) {
+            const row = line.trim();
+            if (!row) continue;
+            const pair = row.match(/^(.+?)\s*(?:=|＝|→|->)\s*(.+)$/);
+            rules.set((pair ? pair[1] : row).trim().toLowerCase(), pair ? pair[2].trim() : '');
+        }
+    }
+    if (!rules.size) return text;
+    const escaped = [...rules.keys()].sort((a,b)=>b.length-a.length)
+        .map(t=>t.replace(/[.*+?^$\u007b\u007d()|[\]\\]/g,'\\$&'));
+    const pattern = new RegExp('\\[\\[__VAR_\\d+__\\]\\]|<[^>\\n]+>|https?://\\S+|'+
+        '\u0060\u0060\u0060[\\s\\S]*?\u0060\u0060\u0060|\u0060[^\u0060\\n]*\u0060|(?<![a-z0-9_])('+escaped.join('|')+')(?![a-z0-9_])([은는이가을를과와](?![가-힣]))?','gi');
+    let missed=false;
+    const result=text.replace(pattern,(match,term,particle)=>{
+        if (!term || protectedWords.has(term)) return match;
+        const value=rules.get(term.toLowerCase());
+        if (!value) { missed=true; return match; }
+        if (!particle) return value;
+        if (!/[가-힣]$/.test(value) || !/[가-힣]$/.test(term)) return value+particle;
+        const pair=['은는','이가','을를','과와'].find(p=>p.includes(particle));
+        return value+pair[(value.charCodeAt(value.length-1)-0xac00)%28 ? 0 : 1];
+    });
+    if(missed) globalThis.toastr?.warning?.('번역에 금지어가 남았어요. 서책에 금지어 = 대체 표현으로 적으면 자동으로 바꿔요.','번역 점검');
+    return result;
+}
