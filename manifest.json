@@ -8,7 +8,7 @@
   "css": "style.css",
   "generate_interceptor": "blueLemonadeGenerate",
   "author": "",
-  "version": "2.0.12",
+  "version": "2.0.13",
   "bl_series": 2,
   "auto_update": false
 }
