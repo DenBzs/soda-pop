@@ -1,4 +1,6 @@
-import { syncMesToSwipe, updateMessageBlock } from '../../../../../script.js';
+import { recordedSource, rememberSource, translationFromShown } from './addons/translator/translation-source.js';
+import { getStringHash } from '../../../../utils.js';
+import { substituteParams, syncMesToSwipe, updateMessageBlock } from '../../../../../script.js';
 
 const context = () => globalThis.SillyTavern.getContext();
 const modes = [
@@ -78,6 +80,89 @@ function guard(s) {
     const c=context();
     if((typeof c.isGenerating==='function'?c.isGenerating():c.isGenerating) || document.querySelector('#chat .edit_textarea')) throw Error('생성이나 메시지 편집이 끝난 뒤 시도해 주세요.');
 }
+const translator=()=>globalThis[Symbol.for('blue-lemonade.translator')];
+function paragraphs(text) {
+    const lines=ranges(text),groups=[];
+    for(const line of lines) {
+        const last=groups.at(-1);
+        if(last && !/\n\s*\n/.test(text.slice(last.end,line.start)))last.end=line.end;
+        else groups.push({...line});
+    }
+    return groups;
+}
+function translationJobs(snap,raw,spans,values) {
+    const source=snap.text;
+    let a=ranges(source),b=ranges(raw);
+    if(a.length!==b.length) {
+        a=paragraphs(source);b=paragraphs(raw);
+        if(a.length!==b.length || a.length<2) throw Error('원문과 번역 문단을 맞출 수 없어요. 기존 번역을 보존하려고 적용을 멈췄어요.');
+    }
+    const jobs=[];
+    for(let i=0;i<spans.length;i++) {
+        const span=spans[i];
+        if(part(source,span)===values[i]) continue;
+        const first=a.findIndex(r=>r.end>span.start),last=a.findLastIndex(r=>r.start<span.end);
+        if(first<0||last<first)throw Error('선택 범위를 확인해 주세요.');
+        let job=jobs.at(-1);
+        if(!job||job.last<first) {
+            job={first,last,edits:[],values:[]};jobs.push(job);
+        }
+        job.last=last;job.edits.push(span);job.values.push(values[i]);
+    }
+    for(const job of jobs) {
+        const start=Math.min(a[job.first].start,job.edits[0].start);
+        const end=Math.max(a[job.last].end,job.edits.at(-1).end);
+        job.text=patch(source.slice(start,end),job.edits.map(r=>({start:r.start-start,end:r.end-start})),job.values);
+        job.range={start:b[job.first].start,end:b[job.last].end};
+    }
+    return jobs;
+}
+async function prepareTranslation(snap,spans,values,memo,signal,progress) {
+    const shown=snap.extra.original_translation_backup || snap.extra.display_text;
+    if(!shown)return {extra:{},jobs:[]};
+    const c=context(),expand=text=>substituteParams(text,c.name1,snap.m.name);
+    const original=expand(snap.text), next=expand(patch(snap.text,spans,values));
+    if(snap.extra.original_text_hash && snap.extra.original_text_hash!==String(getStringHash(original)))
+        throw Error('기존 번역이 현재 원문과 달라요. 원문과 번역을 확인해 주세요.');
+    const api=translator();
+    if(!api?.translateText)throw Error('소다팝 번역기를 켠 뒤 적용을 다시 눌러 주세요.');
+    let raw=recordedSource(snap.extra,{original,hash:getStringHash}) ?? translationFromShown(shown);
+    if(!raw && /llm-translator-details|mode-unfolded/.test(shown)) {
+        const cached=await api.readCachedTranslation?.(original);
+        if(cached && translator()?.processTranslationText?.(original,cached)===shown) raw=cached;
+        else throw Error('기존 병기 번역을 분리할 수 없어 원문을 그대로 뒀어요.');
+    }
+    raw ||= shown;
+    const jobs=translationJobs(snap,raw,spans,values);
+    if(!jobs.length)return {extra:snap.extra,jobs};
+    for(const [i,job] of jobs.entries()) {
+        guard(snap);
+        if(signal.aborted)throw Error('번역 취소');
+        const input=expand(job.text);
+        const key=JSON.stringify([job.first,job.last,input]);
+        if(!memo.has(key)) {
+            progress(i+1,jobs.length);
+            const result=await translator().translateText(input,{signal});
+            if(typeof result!=='string'||!result.trim()||result.includes(' — 원문 그대로]'))
+                throw Error('일부 문단 번역에 실패했어요. 적용을 누르면 다시 시도해요.');
+            memo.set(key,result.trim());
+        }
+        job.translated=memo.get(key);
+    }
+    guard(snap);
+    const merged=patch(raw,jobs.map(j=>j.range),jobs.map(j=>j.translated));
+    const display=translator().processTranslationText(next,merged);
+    if(!display?.trim())throw Error('번역을 표시할 수 없어요.');
+    const hash=String(getStringHash(next));
+    const extra={original_text_hash:hash,translation_edited:hash,display_text:display};
+    if(snap.extra.original_translation_backup) {
+        extra.original_translation_backup=display;
+        extra.display_text=next;
+    }
+    rememberSource(extra,{original:next,raw:merged,display,hash:getStringHash});
+    return {extra,jobs};
+}
+
 async function commit(s,text,extra={}) {
     guard(s);
     const c=context(),m=s.m;
@@ -160,7 +245,8 @@ function open(i,quote='',translated=false) {
     const old=history.get(snap.m);
     const close=button(head,'닫기',()=>modal.close());
     modal.oncancel=e=>{if(saving)e.preventDefault();};
-    modal.onclose=()=>modal.remove();
+    const abort=new AbortController(),memo=new Map();
+    modal.onclose=()=>{abort.abort();modal.remove();};
     const switcher=node(body,'div','','row');
     if(exact) {
         button(switcher,'드래그한 부분',()=>{drag=true;draw();});
@@ -171,8 +257,11 @@ function open(i,quote='',translated=false) {
     const modesBar=node(body,'div','','row');
     const desc=node(body,'small');
     const wish=node(body,'textarea');wish.rows=3;wish.placeholder='원하는 변경 사항 (선택)\n예: 스티브는 아직 비밀을 몰라. 대사만 고쳐 줘.';wish.setAttribute('aria-label','원하는 변경 사항');
-    if(snap.extra.display_text||snap.extra.original_translation_backup) node(body,'small','원문을 바꾸면 기존 번역은 해제돼요. 필요하면 적용 후 다시 번역해 주세요.');
+    if(snap.extra.display_text||snap.extra.original_translation_backup) node(body,'small','바뀐 문단만 자동 번역해요. 나머지 번역은 그대로 유지해요.');
     const preview=node(body,'div'),status=node(body,'small');status.setAttribute('role','status');
+    const prepare=values=>prepareTranslation(snap,spans,values,memo,abort.signal,(n,total)=>{
+        status.textContent='수정한 문단 번역 중 · '+n+' / '+total;
+    });
     function invalidate(){preview.replaceChildren();outputs=[];apply.hidden=true;status.textContent='';}
     function draw() {
         invalidate();
@@ -219,13 +308,27 @@ function open(i,quote='',translated=false) {
             const area=node(preview,'textarea');area.value=v;area.rows=4;area.setAttribute('aria-label','수정 후 '+(k+1));return area;
         });
         generate.textContent='다시 뽑기';apply.hidden=false;preview.scrollIntoView?.({block:'start'});
+        const {jobs}=await prepare(values);
+        status.textContent='';
+        if(jobs.length) {
+            const translated=node(preview,'div');
+            for(const job of jobs) {
+                node(translated,'strong','수정 후 번역 · '+(job.first+1)+'문단');
+                node(translated,'small',job.translated);
+            }
+            for(const area of outputs)area.oninput=()=>{
+                translated.hidden=true;
+                status.textContent='직접 고친 문단은 적용할 때 다시 번역해요.';
+            };
+        }
     }),'main');
     const apply=button(foot,'적용',()=>task(async()=>{
         const values=outputs.map(a=>a.value);
         if(!values.length||values.some(v=>!v.trim())) throw Error('비어 있는 구간을 확인해 주세요.');
         const next=patch(text,spans,values);
         if(next===text)throw Error('원문과 같아요. 변경 사항을 입력하고 다시 뽑아 주세요.');
-        await commit(snap,next);
+        const {extra}=await prepare(values);
+        await commit(snap,next,extra);
         if(context().chat[i]===snap.m && snap.m.mes===next) history.set(snap.m,{before:snap,after:snapshot(i)});
         modal.close();
     },true),'main');

@@ -1,5 +1,5 @@
 // Generated: installed runtime integrity, excluding this manifest itself.
-export const BUILD_VERSION = "2.0.13";
+export const BUILD_VERSION = "2.0.14";
 export const FILE_HASHES = {
   "dist/c--1GajsRW.js": "10012:393229a6:c8e7a571",
   "dist/c-0XCJ3kOq.js": "25033:635491ae:1b535d83",
@@ -349,7 +349,7 @@ export const FILE_HASHES = {
   "dist/titles/fruit.gen.js": "80636:f1e750de:1c592e00",
   "dist/titles/sola.gen.js": "47756:6f5d99b6:89288ca3",
   "index.js": "44018:27acd53a:90e4e9c4",
-  "manifest.json": "439:5d67a6f5:0bc9df1f",
+  "manifest.json": "439:3086842c:43bbbc09",
   "server-plugin/README.md": "6633:9108a3d8:1ebc4cba",
   "src/addon-credits.js": "2241:8c12255d:258ffaa4",
   "src/addon-files-check.js": "5188:a2791d8e:3a509190",
@@ -993,7 +993,7 @@ export const FILE_HASHES = {
   "src/palettes.js": "11218:18174b10:6a797c39",
   "src/panel.gen.css": "43748:e764f64c:255f6a59",
   "src/panel.js": "327658:0e5695c3:1d29cae9",
-  "src/partial-regenerate.js": "15507:5da1aa8c:e50e607b",
+  "src/partial-regenerate.js": "20746:c136bed4:d65c4af8",
   "src/people.js": "10009:65458295:e6dd5ba8",
   "src/persona-defer.js": "14545:0ca9c5b4:46e2eb68",
   "src/popup-guard.js": "5517:f6cad50c:3a811259",
