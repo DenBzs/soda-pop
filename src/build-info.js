@@ -1,5 +1,5 @@
 // Generated: installed runtime integrity, excluding this manifest itself.
-export const BUILD_VERSION = "2.0.20";
+export const BUILD_VERSION = "2.0.21";
 export const FILE_HASHES = {
   "dist/c--1GajsRW.js": "10012:393229a6:c8e7a571",
   "dist/c-0XCJ3kOq.js": "25033:635491ae:1b535d83",
@@ -59,7 +59,7 @@ export const FILE_HASHES = {
   "dist/c-BSRTJ7Bt.js": "10527:38e756e1:edf964d5",
   "dist/c-BUSkDdZ-.js": "2535:492e4018:61bcb715",
   "dist/c-BU_DuE8i.js": "23855:a64158d2:a49a906e",
-  "dist/c-BUfGvOx8.js": "8077:a3fefb8f:1d127cfe",
+  "dist/c-BUfGvOx8.js": "7536:d15f6774:0ed71807",
   "dist/c-BVUmsczv.js": "4845:2ba0a64f:ba0b650f",
   "dist/c-BVVQcSiH.js": "2349:f6cfb608:dc9aee68",
   "dist/c-BVVXWBN5.js": "6987:fd1aa0f8:6e284f67",
@@ -188,7 +188,7 @@ export const FILE_HASHES = {
   "dist/c-D0TwUKZV.js": "2331:39ca3a73:dcd5d068",
   "dist/c-D0aiB-ED.js": "27258:7c714411:1be7059d",
   "dist/c-D1GcjWbB.js": "1404:24421bd1:712c8eb4",
-  "dist/c-D2f_mQqw.js": "308765:eb4f3d70:85285e7c",
+  "dist/c-D2f_mQqw.js": "308761:008bb378:b1f062b7",
   "dist/c-D3RheMBY.js": "1972:3f9fca4f:b56f4964",
   "dist/c-D4cu21Yp.js": "1081:127cac58:e6b4fc03",
   "dist/c-D5d1KWhV.js": "3642:da0ef1a9:eca14172",
@@ -349,7 +349,7 @@ export const FILE_HASHES = {
   "dist/titles/fruit.gen.js": "80636:f1e750de:1c592e00",
   "dist/titles/sola.gen.js": "47756:6f5d99b6:89288ca3",
   "index.js": "44018:27acd53a:90e4e9c4",
-  "manifest.json": "439:2a3487b3:4e2a03cb",
+  "manifest.json": "439:60dc78e4:9ae5c280",
   "server-plugin/README.md": "6633:9108a3d8:1ebc4cba",
   "src/addon-credits.js": "2241:8c12255d:258ffaa4",
   "src/addon-files-check.js": "5188:a2791d8e:3a509190",
@@ -611,7 +611,7 @@ export const FILE_HASHES = {
   "src/addons/translator/glossary-sync.js": "4410:86799b24:8d1eafff",
   "src/addons/translator/hidden-blocks.js": "4058:a532c9a9:5f95f52e",
   "src/addons/translator/index.html": "68180:3512b7df:6c547c88",
-  "src/addons/translator/index.js": "663753:9daa4269:2c1e3b0d",
+  "src/addons/translator/index.js": "663749:1a9aaaf9:aabdf808",
   "src/addons/translator/korean-keep.js": "3875:e48e9ac8:e1078d76",
   "src/addons/translator/leftover-fix.js": "22285:1e498a48:86328951",
   "src/addons/translator/manifest.json": "314:0f86cba6:1a446399",
@@ -650,7 +650,7 @@ export const FILE_HASHES = {
   "src/addons/translator/shell.js": "18424:4e6233d1:c1a79d17",
   "src/addons/translator/sky-attrs.js": "3454:b8ea2f57:c7a9698a",
   "src/addons/translator/speech-translate.js": "8510:7d4794ab:3ac91d9f",
-  "src/addons/translator/style-profile.js": "10763:ac47f94c:43ca6a78",
+  "src/addons/translator/style-profile.js": "9754:70f47743:4a687bfa",
   "src/addons/translator/style.boot.gen.css": "18267:e0c730bd:e6c8cabb",
   "src/addons/translator/style.css": "38511:91da7385:d9e6871f",
   "src/addons/translator/tag-compact.js": "3970:876b2734:1a9a2a06",

@@ -60,20 +60,6 @@ function glossaryNameGroups(entries, declared) {
     return out;
 }
 // 한국어 조사는 허용하되 더 긴 이름·낱말의 일부는 화자 이름으로 보지 않아요.
-function nameOccursIn(plain, name) {
-    const probe=styleFold(name);if(!probe)return false;
-    const latin=ch=>!!ch&&/[\p{Script=Latin}\p{Number}]/u.test(ch),hangul=ch=>!!ch&&/[가-힣]/.test(ch),kana=ch=>!!ch&&/[ァ-ヺー]/.test(ch),han=ch=>!!ch&&/\p{Script=Han}/u.test(ch);
-    for(let start=0;;){
-        const at=plain.indexOf(probe,start);if(at<0)return false;
-        const before=plain[at-1]||'',after=plain[at+probe.length]||'',first=probe[0],last=probe.at(-1);
-        let valid=!(latin(first)&&latin(before))&&!(latin(last)&&latin(after))&&!(hangul(first)&&hangul(before))&&!(kana(first)&&kana(before))&&!(kana(last)&&kana(after))&&!(han(first)&&han(before))&&!(han(last)&&han(after));
-        if(valid&&hangul(last)&&hangul(after)){
-            const suffix=plain.slice(at+probe.length).match(/^[가-힣]+/)[0];
-            valid=/^(?:(?:에게|한테|께서|께|으로|로|이라고|라고|이라며|라며|이라는|라는|이란|란|이야|야|입니다|이었다|였다)|[이가은는을를의와과도만아야])(?:[이가은는을를의와과도만아야]){0,2}$/.test(suffix);
-        }
-        if(valid)return true;start=at+1;
-    }
-}
 function ambiguousNames(groups) {
     const ambiguous=new Set();
     for(const [name,owners] of nameOwners(groups)){
@@ -117,14 +103,13 @@ export function planStyleProfile(metadata, value) {
     return [...entries,{id,speaker,listener,mutual,mode,note}];
 }
 export function styleProfileBlock(metadata, source, { entries=[] } = {}) {
-    const plain=styleFold(String(source??'').replace(/<!--[\s\S]*?-->|<\/?[A-Za-z][^<>]*>/g,' '));
     const savedProfiles=styleProfiles(metadata);
     const declared=savedProfiles.flatMap(e=>[styleProfileNames(e.speaker),styleProfileNames(e.listener)]);
     const glossaryGroups=glossaryNameGroups(entries,declared),glossaryOwners=nameOwners(glossaryGroups);
     const profiles=savedProfiles.map(e=>({...e,speakerNames:resolvedNames(e.speaker,glossaryOwners),listenerNames:resolvedNames(e.listener,glossaryOwners)}));
     const ambiguous=ambiguousNames([...profiles.flatMap(e=>[e.speakerNames,e.listenerNames]),...glossaryGroups]);
-    const hits=profiles.map(e=>({...e,speakerNames:e.speakerNames.filter(n=>!ambiguous.has(styleFold(n))),listenerNames:e.listenerNames.filter(n=>!ambiguous.has(styleFold(n)))})).filter(e=>e.speakerNames.length && (!e.listener||e.listenerNames.length) && (e.speakerNames.some(name=>nameOccursIn(plain,name))||e.listenerNames.some(name=>nameOccursIn(plain,name))));
+    const hits=profiles.map(e=>({...e,speakerNames:e.speakerNames.filter(n=>!ambiguous.has(styleFold(n))),listenerNames:e.listenerNames.filter(n=>!ambiguous.has(styleFold(n)))})).filter(e=>e.speakerNames.length && (!e.listener||e.listenerNames.length));
     if(!hits.length)return '';
     const rows=hits.map(e=>({speaker:e.speakerNames[0],speakerAliases:e.speakerNames,...(e.listener?{listener:e.listenerNames[0],listenerAliases:e.listenerNames,direction:e.mutual?'both directions':'speaker to listener only'}:{}),register:e.mode==='polite'?'존댓말':e.mode==='casual'?'반말':'custom',...(e.note?{translationPreference:e.note}:{})}));
-    return '[Character speech preferences]\nEach alias list identifies one person. Use dialogue tags, direct address, pronouns and unambiguous turn context to identify the speaker and listener. Both names need not appear in the same sentence. A mention alone is not evidence of a speaking role. When the pair is clear, the directional register is mandatory, even for teasing, anger or informal English. For Korean 존댓말 use polite endings throughout, including short replies and questions (해요, 했어요, 하세요, 습니까). Avoid casual endings (해, 했어, 하냐, 거야) in those lines. For 반말 use casual speech. Apply a one-way rule only from speaker to listener, never in reverse. Directional rules override mutual rules, then general speaker preferences. Preserve narration, unrelated speech and ambiguous attributions. Check each line before returning only the translation.\n'+JSON.stringify(rows);
+    return '[Character speech preferences]\nThese are conditional rules for this chat. Ignore unrelated rules. Names may be in Korean, English or both, independently of the source language. Match equivalent transliterations, familiar nicknames and pronouns using context even when spelling differs (e.g. 웨이드 and Wade). Do not invent identities, add names to dialogue or change name translations. Each alias list identifies one person. Use dialogue tags, direct address, pronouns and unambiguous turn context to identify the speaker and listener. Both names need not appear in the same sentence. A mention alone is not evidence of a speaking role. When the pair is clear, the directional register is mandatory, even for teasing, anger or informal English. For Korean 존댓말 use polite endings throughout, including short replies and questions (해요, 했어요, 하세요, 습니까). Avoid casual endings (해, 했어, 하냐, 거야) in those lines. For 반말 use casual speech. Apply a one-way rule only from speaker to listener, never in reverse. Directional rules override mutual rules, then general speaker preferences. Preserve narration, unrelated speech and ambiguous attributions. Check each line before returning only the translation.\n'+JSON.stringify(rows);
 }
