@@ -2054,16 +2054,8 @@ async function translate(text, options = {}) {
             });
         });
 
-        const sodaKept = new Set(), sodaIds = new Set();
-        const inlineWords = sodaWordGuard(protectedBlocks, sodaIds);
-        const protectWords = keepWords(activeBooks());
-        if (protectWords) maskedText = protectWords(maskedText, word => {
-            const token = createPlaceholder(protectedBlocks.length);
-            sodaKept.add(word);
-            sodaIds.add(protectedBlocks.length);
-            protectedBlocks.push(word);
-            return token;
-        });
+        const sodaKept = new Set();
+        keepWords(activeBooks())?.(maskedText, word => { sodaKept.add(word); return word; });
 
         // 2.7.9 이미 한국어인 문단 · 대사는 보내지 않고 글자 그대로 되돌린다 (korean-keep.js). 한국어로 옮기는 메시지 번역만 —
         //       다시 번역(기존 번역문을 함께 보낸다) · 입력 번역 · 점검 원문 견주기는 예전처럼. 보호 블록 뒤 번호라 앞 번호는 그대로이고,
@@ -2112,7 +2104,6 @@ async function translate(text, options = {}) {
         if (options.checkSource !== undefined) {
             let index = 0;
             for (const regex of regexes) compareText = compareText.replace(regex, () => createPlaceholder(index++));
-            if (protectWords) compareText = protectWords(compareText, () => createPlaceholder(index++));
             compareText = displayCards.compare(compareText);
         }
 
@@ -2206,7 +2197,6 @@ async function translate(text, options = {}) {
             // 마스킹된 텍스트를 AI에게 전달
             // 참고 글이 붙은 요청에만: 어디부터가 옮길 글인지 한 줄 (다시 번역은 원문 · 번역문 묶음이라 지시문이 이미 갈라 줘요)
             if (ref && !isRetranslation) built += `\n\n${REPLY_TEXT_MARK}`;
-            if (sodaIds.size) body = inlineWords.encode(body);
             built += `\n\n${body}`;
             // 8.0.6 보이는 본문의 태그 속성(대사색 style · class …)은 보내지 않고 짧은 이름(<span a1>)으로 — 답을 받자마자 request 가 되돌린다 (tag-compact.js)
             //       잘라 돌리는 시험은 compactTransport 없이 예전 그대로. 용어집 · 말투 지침은 위에서 원래 본문으로 이미 골랐다
@@ -2298,7 +2288,7 @@ async function translate(text, options = {}) {
             // [1.9.0] 거절문은 번역문이 아니다 — 여기서 던지면 붙이지도 캐시에 넣지도 않는다 (마스킹된 원문끼리 길이를 견준다)
             // 5.2.9: 묶음 머리말은 원문이 아니다 — 머리말을 뺀 길이로 견준다 (머리말 탓에 짧은 묶음의 정상 번역이 거절로 오인됐다)
             if (looksLikeRefusal(isRetranslation ? compareText : (body.startsWith(BATCH_HEADER) ? body.slice(BATCH_HEADER.length) : body), out)) throw refusalError(out);
-            return inlineWords.check(body,out);
+            return out;
         };
         // 6.2.9 검열되면 다른 모델로 (모델 전환 「번역 (검열되면)」 — 켜고 고른 때만): 배치를 바꿔도 끝내 막힌 묶음만 그 모델로 한 번 더.
         //       해내면 차단 표시 대신 그 번역 (캐시 규칙은 그대로). 다른 모델도 막히거나 실패하면 이 번역 안에서는 더 보내지 않는다
@@ -2327,7 +2317,7 @@ async function translate(text, options = {}) {
                     throw error;
                 }
                 console.info(`[LLM Translator] 막힌 묶음을 다른 모델(${fallbackTo.model})로 번역했어요`);
-                return inlineWords.check(body,out);
+                return out;
             }
         };
 
@@ -2385,7 +2375,7 @@ async function translate(text, options = {}) {
                 signature: glossarySegmentSignature(setupDigest), protection: n => protectedBlocks[n], keyParts, check: watcher.check, progress, blockedMarker: (body, error) => failMarkOf(failReasons.get(body) ?? error), // 5.4.1: 원문 되풀이 = 형식 오류 · 3.0.1 protection = 열쇠에 드는 보호 글
                 partial: showPreview,   // 2.5.1
                 // 1.5.3 편집 전 번역 문단 (저장된 줄이 없는 문단만 · 자리표시자는 지금 번호로 · typeof: 잘라 도는 시험)
-                prior: options.prior && typeof priorParagraph === 'function' ? body => priorParagraph(options.prior, body, protectedBlocks) : null,
+                prior: options.prior && typeof priorParagraph === 'function' ? body => sodaPrior(priorParagraph(options.prior, body, protectedBlocks),body) : null,
                 cacheable: (body, out) => {
                     const marks = value => JSON.stringify(value.match(/\[\[__VAR_\d+__\]\]/g) || []);
                     // 5.3.4: 묶음 중 한 문단만 거절문으로 온 경우도 30일 캐시에 넣지 않는다
@@ -2424,7 +2414,7 @@ async function translate(text, options = {}) {
                             batchStream = watch ? () => watch.follow(group, at) : null;   // 2.6.2
                             rideArmed = group === rideGroup && !retried && !lean;   // 1.9.7 한 묶음뿐인 번역의 첫 요청만 (다시 보내는 요청은 openRide 가 한 번만 열어 안 얹혀요)
                             try { answer = await callWithLayouts(batchPayload(group), layouts); } finally { batchStream = null; rideArmed = false; }
-                            const out = sodaParseOnce(answer,group,meta,parseBatchResult,stripReplyWrapping,restoreParagraphBreaks,sodaIds).map(tidyKana); // 5.3.7: 원문 문단과 견줘 꼬리 메모를 걷는다
+                            const out = sodaParseOnce(answer,group,meta,parseBatchResult,stripReplyWrapping,restoreParagraphBreaks).map(tidyKana); // 5.3.7: 원문 문단과 견줘 꼬리 메모를 걷는다
                             // 2026-10-06: 묶음 중 한 문단만 거절문으로 와도 거절로 — 통짜 재시도 · 반 나누기를 거쳐 끝내 막히면 차단 표시.
                             //             전엔 거절문이 그 문단 번역으로 붙고 메시지 캐시에 들어가 다시 번역해도 거절문이 돌아왔다 (문단 캐시만 막았다)
                             const refusedAt = out.findIndex((body, i) => paragraphRefused(group[i], body));
@@ -2637,7 +2627,6 @@ async function translate(text, options = {}) {
             translatedText = fenceFix.text;
             const lostCards = displayCards.lost?.(translatedText) ?? [];
             if (lostCards.length) translatedText = restoreDroppedPlaceholders(displayCards.lostLayout(layoutSource, lostCards), translatedText, lostCards);
-            translatedText = inlineWords.check(layoutSource,translatedText,true);
             const dropped = droppedPlaceholders(protectedBlocks, layoutSource, translatedText, block => keptKorean.has(block) || isProtectedBlock(block, keepRules) || /^<!--[\s\S]*-->$/.test(block) || displayCards.wholeBlocks?.has(block) || isHiddenBlock(block) || !!fences?.lines.has(block));   // 3.1.7 울타리 줄도 · 2.5.1 숨긴 주석도 · 2.7.9 가려 둔 한국어도 · 8.0.6 다 채운 카드 · 숨는 블록도 잃지 않는다
             if (dropped.length) translatedText = restoreDroppedPlaceholders(layoutSource, translatedText, dropped);
             if (dropped.length || lostCards.length || fenceFix.restored) {
@@ -2648,7 +2637,6 @@ async function translate(text, options = {}) {
 
         // Validate every display field before restoring exact original card structure.
         // A malformed card reply fails before anything is persisted or shown.
-        translatedText = sodaOutputRules(translatedText, shelf, sodaKept);
         translatedText = displayCards.restore(translatedText);
         // 1.0.0 모델 답에서 빠지거나 읽을 수 없던 칸은 그 칸만 원문으로 뒀다 — 알리고 캐시하지 않는다 (다시 번역하면 그 칸도 다시 받는다)
         const cardFallback = displayCards.fallbackCount?.() ?? 0;
@@ -3107,7 +3095,7 @@ async function retranslateMessage(messageId, promptType, forceRetranslate = fals
         const sourceMes = message.mes;          // [1.9.2] 끝났을 때 같은 글인지 보려고
         const chatId = context.chatId;
         const originalText = substituteParams(message.mes, context.name1, message.name);
-        const existingTranslation = await localOrDisplayedTranslation(message, originalText);
+        const existingTranslation = sodaPrior(await localOrDisplayedTranslation(message, originalText),originalText);
 
         let textToRetranslate, prompt;
 
@@ -3966,7 +3954,7 @@ async function askRetranslate(messageId) {
     if (await popup.show() !== context.POPUP_RESULT.AFFIRMATIVE) return;
     const { wishGuidance } = await import('./selection/core.js');
     const wish=box.querySelector('textarea').value.trim();
-    const previous=wish&&display&&!message.extra?.original_translation_backup?await localOrDisplayedTranslation(message,substituteParams(source,context.name1,message.name)):'';
+    const previous=wish&&display&&!message.extra?.original_translation_backup?sodaPrior(await localOrDisplayedTranslation(message,substituteParams(source,context.name1,message.name)),source):'';
     if(message.mes!==source||message.swipe_id!==swipe||message.extra?.display_text!==display||getContext().chatId!==context.chatId){toastr.info('메시지가 바뀌어 취소했어요.');return}
     const id = getContext().chat.indexOf(message);   // 창을 띄운 사이 채팅이 바뀌었거나 앞 메시지가 지워졌으면 지금 자리로
     if (id < 0) { toastr.info('메시지가 바뀌어서 다시 번역하지 않았어요.'); return; }
@@ -7016,7 +7004,7 @@ async function restoreDB(file) {
 // IndexedDB에서 번역 데이터 가져오는 함수
 // 메시지 번역 경로용: 사생활 모드 · 용량 초과 · 깨진 DB 로 IndexedDB 가 실패해도 번역은 새로 하고, 받은 번역문은 붙인다 (예전엔 저장 실패가 유료 번역을 버렸다)
 async function readCachedTranslation(originalText) {
-    try { return await getTranslationFromDB(originalText); }
+    try { return sodaPrior(await getTranslationFromDB(originalText),originalText); }
     catch (error) { console.warn('[LLM Translator] 번역 캐시 읽기 실패 — 새로 번역해요:', error?.message || error); return null; }
 }
 // 5.4.2: 사용자가 번역문을 지우면(휴지통 · 수정 창에서 비우기 · 삭제 명령) 그 글의 문단 캐시도 지운다 — 메시지 캐시만 지워서
@@ -10236,84 +10224,12 @@ if (!duplicate) globalThis[Symbol.for('st.llm-translator.persona.v1')] = makePer
 // Module API: callers receive the same guarded jobs as the UI.
 export { translate, translateMessage, retranslateMessage, onTranslateInputMessageClick, onTranslateChatClick, onMessageSentTranslate };
 
-function sodaOutputRules(text, books, protectedWords) {
-    const rules = new Map();
-    for (const book of books) {
-        for (const line of String(book.banned || '').split(/\r?\n/)) {
-            const row = line.trim();
-            if (!row) continue;
-            const pair = row.match(/^(.+?)\s*(?:=|＝|→|->)\s*(.+)$/);
-            rules.set((pair ? pair[1] : row).trim().toLowerCase(), pair ? pair[2].trim() : '');
-        }
-    }
-    if (!rules.size) return text;
-    const escaped = [...rules.keys()].sort((a,b)=>b.length-a.length)
-        .map(t=>t.replace(/[.*+?^$\u007b\u007d()|[\]\\]/g,'\\$&'));
-    const pattern = new RegExp('\\[\\[__VAR_\\d+__\\]\\]|<[^>\\n]+>|https?://\\S+|'+
-        '\u0060\u0060\u0060[\\s\\S]*?\u0060\u0060\u0060|\u0060[^\u0060\\n]*\u0060|(?<![a-z0-9_])('+escaped.join('|')+')(?![a-z0-9_])([은는이가을를과와](?![가-힣]))?','gi');
-    let missed=false;
-    const result=text.replace(pattern,(match,term,particle)=>{
-        if (!term || protectedWords.has(term)) return match;
-        const value=rules.get(term.toLowerCase());
-        if (!value) { missed=true; return match; }
-        if (!particle) return value;
-        if (!/[가-힣]$/.test(value) || !/[가-힣]$/.test(term)) return value+particle;
-        const pair=['은는','이가','을를','과와'].find(p=>p.includes(particle));
-        return value+pair[(value.charCodeAt(value.length-1)-0xac00)%28 ? 0 : 1];
-    });
-    if(missed) globalThis.toastr?.warning?.('번역에 금지어가 남았어요. 서책에 금지어 = 대체 표현으로 적으면 자동으로 바꿔요.','번역 점검');
-    return result;
+// 이전 버전의 임시 표식이 포함된 번역은 새 요청의 초안으로 사용하지 않는다.
+function sodaPrior(value,source) {
+    return /ZXQKEEP\d+QXZ/i.test(value||'') && !/ZXQKEEP\d+QXZ/i.test(source||'') ? null : value;
 }
 
-function sodaWordGuard(blocks, ids) {
-    const scan=/\[\[__VAR_(\d+)__\]\]/g;
-    const token=n=>'[[__VAR_'+n+'__]]';
-    function encode(text) {
-        return text.replace(scan,(s,n)=>ids.has(+n)?blocks[n]:s);
-    }
-    function check(body,answer,final=false) {
-        if(!ids.size || typeof answer!=='string')return answer;
-        const source=body.startsWith('[Original Text]:\n')?body.split('\n\n[Translated Text]:\n')[0]:body;
-        const queue=new Map(), locations=new Map(), issues=new Set();
-        const fold=w=>w.toLowerCase();
-        for(const [index,paragraph] of source.split(/\r?\n\s*\r?\n/).entries()){
-            for(const [,n] of paragraph.matchAll(scan)){
-                if(!ids.has(+n))continue;
-                const key=fold(blocks[n]);
-                if(!queue.has(key))queue.set(key,[]);
-                queue.get(key).push(+n);
-                locations.set(+n,index+1);
-            }
-        }
-        if(!queue.size)return answer;
-        const terms=[...queue.keys()].sort((a,b)=>b.length-a.length)
-            .map(t=>t.replace(/[.*+?^{}()|[\]\\]/g,'\\$&'));
-        const pattern=new RegExp('\\[\\[__VAR_(\\d+)__\\]\\]|<[^>\\n]+>|https?://\\S+|(?<![a-z0-9_])('+terms.join('|')+')(?![a-z0-9_])','gi');
-        const seen=new Set();
-        const result=answer.replace(pattern,(match,id,word)=>{
-            if(!word && !ids.has(+id))return match;
-            const key=fold(word||blocks[id]);
-            const pending=queue.get(key);
-            if(!pending?.length){
-                if(pending)issues.add('중복 · '+(word||blocks[id]));
-                if(!word && seen.has(+id))return '';
-                return match;
-            }
-            const exact=pending.findIndex(n=>word?blocks[n]===word:n===+id);
-            const n=pending.splice(exact<0?0:exact,1)[0];
-            seen.add(n);
-            return token(n);
-        });
-        if(final){
-            for(const list of queue.values())for(const n of list)issues.add(locations.get(n)+'문단 · '+blocks[n]);
-            if(issues.size)globalThis.toastr?.warning?.('번역은 유지했어요. 원문 표기 확인 — '+[...issues].slice(0,5).join(', '),'번역 점검',{escapeHtml:true});
-        }
-        return result;
-    }
-    return {encode,check};
-}
-
-function sodaParseOnce(answer,group,meta,parse,strip,restore,wordIds) {
+function sodaParseOnce(answer,group,meta,parse,strip,restore) {
     try { return parse(answer,group.length,meta,group); }
     catch(error) {
         if (!error?.format || typeof answer!=='string') throw error;
@@ -10325,7 +10241,7 @@ function sodaParseOnce(answer,group,meta,parse,strip,restore,wordIds) {
         const parts=text.split(/\n[\t ]*\n(?:[\t ]*\n)*/).map(p=>p.trim());
         if(parts.length!==group.length || parts.some(p=>!p || marked.test(p))) throw error;
         for(let i=0;i<parts.length;i++) {
-            const tags=s=>(s.match(/\[\[__VAR_\d+__\]\]/g)||[]).filter(tag=>!wordIds?.has(Number(tag.slice(8,-4)))).sort().join('|');
+            const tags=s=>(s.match(/\[\[__VAR_\d+__\]\]/g)||[]).sort().join('|');
             if(tags(group[i])!==tags(parts[i])) throw error;
         }
         meta.renumbered=true;

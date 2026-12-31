@@ -368,8 +368,8 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
         b[k] = x.value;
         changed();
       };
-      if(k==='keep') add('small','hey만 적으면 hey, Hey, HEY 모두 원문 그대로 남아요. 낱말에 따로 등록할 필요가 없어요.',wrap);
-      if(k==='banned') add('small','한 줄에 하나씩 적으세요. ‘당신 = 너’는 번역 결과에서 자동으로 바꿔요. 금지어만 적으면 모델에 사용을 피하도록 요청하고, 남은 경우 알려줘요.',wrap);
+      if(k==='keep') add('small','hey만 적으면 hey, Hey, HEY의 원래 표기를 유지하도록 요청해요. 번역 결과는 그대로 둬요.',wrap);
+      if(k==='banned') add('small','한 줄에 하나씩 적으세요. ‘당신 = 너’는 모델에 대체 표현을 요청해요. 결과를 강제로 바꾸거나 경고하지 않아요.',wrap);
       if (k === 'words') {
         x.rows = 5;
         const controls = grid(wrap);
