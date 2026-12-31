@@ -154,9 +154,7 @@ ${B}`:`${B}
 
 ${O}`),L===2&&(O=`[Fiction translation request]
 
-${O}`);const Ce=V?"":ci(k().chatMetadata,t.checkSource??e,{entries:u.glossary_enabled===!1||!tn(k().chatMetadata).length?[]:Pe()});Ce&&(O+=`
-
-${Ce}`),Mt&&Mt.trim()&&(O+=`
+${O}`);const Ce=V?"":ci(k().chatMetadata,t.checkSource??e,{entries:u.glossary_enabled===!1||!tn(k().chatMetadata).length?[]:Pe()});Mt&&Mt.trim()&&(O+=`
 
 [Additional Guidance]:
 ${Mt}`),/[「『]/.test(P)&&!/「」|『』/.test(`${ze}
@@ -169,11 +167,11 @@ ${Kd}`),typeof se<"u"&&se?.tokens.some(tt=>P.includes(tt))&&(O+=`
 
 ${Lp}`),/\b[a-z]+\s+hundred-(?:and-)?[a-z]+(?:-[a-z]+)*-(?:centimet|millimet|met(?:er|re)|kilo|gram|pound|foot|feet|inch|mile|year|ton)/i.test(P)&&(O+=`
 
-[Numbers: copy every number from the source exactly. A spelled-out number joined by hyphens to a unit is one compound adjective, and a word right before it is a separate count. "two hundred-and-ninety-centimeter guards" means two guards who are 190 cm tall, not 290 cm. If a height, age or similar number would be implausible for the character, re-read the hyphenation before translating.]`),G&&!ue&&(O+=`
+[Numbers: copy every number from the source exactly. A spelled-out number joined by hyphens to a unit is one compound adjective, and a word right before it is a separate count. "two hundred-and-ninety-centimeter guards" means two guards who are 190 cm tall, not 290 cm. If a height, age or similar number would be implausible for the character, re-read the hyphenation before translating.]`),Ce&&(O+="\n\n"+sodaSpeechPrompt(Ce,k(),t.contextAt)),G&&!ue&&(O+=`
 
 ${jh}`),O+=`
 
-${P}`;const Re=typeof c<"u"&&c?Gu(P):null;Re?.changed&&(O=O.slice(0,O.length-P.length)+Re.text),O=zr(O,V,t.contextAt);const ht=K(O);if(z!==null){const tt=K(zr(z,V,t.contextAt));ht.startsWith(tt)&&a.set(ht,tt)}return Re?.changed&&i.set(ht,Re.restore),ht},He=pt||wa?xa?[1,0,2]:[0,1,2]:[0,2],Jt=!V&&!ue&&!t.noChunks?fh(x):[],bs=new Map,Sa={get(L){return bs.has(L)||(f.check(),bs.set(L,He.map(P=>xn(P,L)))),bs.get(L)}},Ct=k(),cu=[Fr(),s,ze,Pt,Mt,...tn(Ct?.chatMetadata).length?["speech-context-v4",tn(Ct?.chatMetadata)]:[],u.glossary_enabled===!1?null:[Ct?.groupId??null,Ct?.characters?.[Ct?.characterId]?.avatar??null,Ks(u.glossary_entries),...Rs(Ct?.chatMetadata)],...te.count?["display-cards-v1"]:[],...o?["auto-context-v1",o.stamp]:[],...R.size?["korean-keep-v1"]:[]],ba=L=>vs(JSON.stringify([...cu,...wn>=0?["reply-ref-v2",L||""]:[]])),ka=async L=>Jt.length>1?await vs(JSON.stringify([L,e,.../<!--[\s\S]*?-->/.test(e)?["comments-v1"]:[]])):"",tr=await ba(Nt?.hash),Ea=mt===u.llm_prompt_chat&&typeof Qo=="function"?Qo():ya,uu=Ea===ya?ze:zr(Ea,V,t.contextAt),fu=L=>{const P=new Set;for(const O of String(L).matchAll(/\[\[__VAR_(\d+)__\]\]/g)){const I=Number(O[1]);I>=v&&I<b?P.add("korean"):I>=b&&I<Te&&P.add("cards")}return[...P].sort().join(",")},Ta=pt&&typeof Rc=="function"?Rc({connection:Zr(!0),prompt:uu,rulePrompt:Pt,additionalGuidance:Mt,autoStamp:o?o.stamp:null,reference:wn>=0?typeof Ic=="function"?Ic():"on":null,chat:Ct,flagOf:fu}):null,nr=await ka(tr);if(f.check(),t.forget){let L=pt;if(L&&Array.isArray(t.forget)){const P=L.filter((O,I)=>I%2===0&&O.trim());L=t.forget.map(O=>P[O]).filter(O=>O!==void 0).flatMap(O=>[O,""])}L?.length&&await Ua(L,ea(tr),P=>w[P],{bodyKeys:!!Ta}),nr&&!Array.isArray(t.forget)&&await En(nr);for(const P of Nt?.forgetHashes||[]){const O=await ba(P);if(L?.length&&await Ua(L,ea(O),I=>w[I]),!Array.isArray(t.forget)){const I=await ka(O);I&&await En(I)}}return""}const{onProgress:ks=null,report:le=null}=t,Sn=L=>{try{ks?.(L)}catch{}};let Yt=null;const du=async(L,P)=>{let O="";const I=F=>Sa.get(L)?.[He.indexOf(F)]??xn(F,L),G=new Set,B=P.filter(F=>{const z=I(F);return G.has(z)?!1:(G.add(z),!0)});for(const F of B){const z=F===B.at(-1);try{O=await h(I(F),Yt?{onStream:Yt()}:void 0)}catch(Ce){if(!Ce?.refused||z)throw Ce;console.warn(`[LLM Translator] 요청이 차단됨 (배치 ${F}) — 배치를 바꿔 다시 보내요:`,Ce.message);continue}if(!an(O))break;console.warn(`[LLM Translator] 입력 필터에 막힘 (배치 ${F})${z?"":" — 배치를 바꿔 다시 보내요"}`)}if(an(O))throw Il();if(Ze(ue?re:L.startsWith(ir)?L.slice(ir.length):L,O))throw Qr(O);return O},Qt=mi(u),mu=u.connection_mode==="direct"?{provider:u.llm_provider==="google"?"makersuite":u.llm_provider,model:u.llm_model==="custom"?Et(u.llm_provider):u.llm_model}:null;let Es=!Qt||Bf(mu,Qt);const rr=async(L,P)=>{try{return await du(L,P)}catch(O){if(!O?.refused||Es)throw O;const I=P[0]??He[0],G=Sa.get(L)?.[He.indexOf(I)]??xn(I,L);let B;try{B=await h(G,{via:Qt})}catch(F){throw F?.cancelled||F?.name==="AbortError"?F:(Es=!0,console.warn(`[LLM Translator] 막힌 묶음을 다른 모델(${Qt.model})로 보냈지만 실패:`,F?.message),O)}if(an(B)||Ze(ue?re:L.startsWith(ir)?L.slice(ir.length):L,B))throw Es=!0,console.warn(`[LLM Translator] 다른 모델(${Qt.model})도 거절했어요`),O;return console.info(`[LLM Translator] 막힌 묶음을 다른 모델(${Qt.model})로 번역했어요`),B}},Rt=typeof t.onPreview=="function"&&!ue&&!V?L=>{try{let P=te.restore(Hl(L),{quiet:!0});for(let O=w.length-1;O>=0;O--)P=P.split(S(O)).join(w[O]);t.onPreview(lr(e,P))}catch{}}:null;let $a=!1;const Aa=async(L,P=0)=>{const O=Os(L,await rr(L,He.slice(0,2)));if(!en(L,O))return O;const I=L.split(/\n{2,}/);if(P>=2||I.length<2)throw Dn();console.warn("[LLM Translator] 덩이 답이 중간에 끊겨 반으로 나눠 다시 보내요");const G=Math.ceil(I.length/2),B=z=>z.join(`
+${P}`;const Re=typeof c<"u"&&c?Gu(P):null;Re?.changed&&(O=O.slice(0,O.length-P.length)+Re.text),O=zr(O,V,t.contextAt);const ht=K(O);if(z!==null){const tt=K(zr(z,V,t.contextAt));ht.startsWith(tt)&&a.set(ht,tt)}return Re?.changed&&i.set(ht,Re.restore),ht},He=pt||wa?xa?[1,0,2]:[0,1,2]:[0,2],Jt=!V&&!ue&&!t.noChunks?fh(x):[],bs=new Map,Sa={get(L){return bs.has(L)||(f.check(),bs.set(L,He.map(P=>xn(P,L)))),bs.get(L)}},Ct=k(),cu=[Fr(),s,ze,Pt,Mt,...tn(Ct?.chatMetadata).length?["speech-context-v5",tn(Ct?.chatMetadata),sodaSpeechContext(Ct,t.contextAt)]:[],u.glossary_enabled===!1?null:[Ct?.groupId??null,Ct?.characters?.[Ct?.characterId]?.avatar??null,Ks(u.glossary_entries),...Rs(Ct?.chatMetadata)],...te.count?["display-cards-v1"]:[],...o?["auto-context-v1",o.stamp]:[],...R.size?["korean-keep-v1"]:[]],ba=L=>vs(JSON.stringify([...cu,...wn>=0?["reply-ref-v2",L||""]:[]])),ka=async L=>Jt.length>1?await vs(JSON.stringify([L,e,.../<!--[\s\S]*?-->/.test(e)?["comments-v1"]:[]])):"",tr=await ba(Nt?.hash),Ea=mt===u.llm_prompt_chat&&typeof Qo=="function"?Qo():ya,uu=Ea===ya?ze:zr(Ea,V,t.contextAt),fu=L=>{const P=new Set;for(const O of String(L).matchAll(/\[\[__VAR_(\d+)__\]\]/g)){const I=Number(O[1]);I>=v&&I<b?P.add("korean"):I>=b&&I<Te&&P.add("cards")}return[...P].sort().join(",")},Ta=pt&&typeof Rc=="function"?Rc({connection:Zr(!0),prompt:uu,rulePrompt:Pt,additionalGuidance:Mt,autoStamp:o?o.stamp:null,reference:wn>=0?typeof Ic=="function"?Ic():"on":null,chat:Ct,flagOf:fu}):null,nr=await ka(tr);if(f.check(),t.forget){let L=pt;if(L&&Array.isArray(t.forget)){const P=L.filter((O,I)=>I%2===0&&O.trim());L=t.forget.map(O=>P[O]).filter(O=>O!==void 0).flatMap(O=>[O,""])}L?.length&&await Ua(L,ea(tr),P=>w[P],{bodyKeys:!!Ta}),nr&&!Array.isArray(t.forget)&&await En(nr);for(const P of Nt?.forgetHashes||[]){const O=await ba(P);if(L?.length&&await Ua(L,ea(O),I=>w[I]),!Array.isArray(t.forget)){const I=await ka(O);I&&await En(I)}}return""}const{onProgress:ks=null,report:le=null}=t,Sn=L=>{try{ks?.(L)}catch{}};let Yt=null;const du=async(L,P)=>{let O="";const I=F=>Sa.get(L)?.[He.indexOf(F)]??xn(F,L),G=new Set,B=P.filter(F=>{const z=I(F);return G.has(z)?!1:(G.add(z),!0)});for(const F of B){const z=F===B.at(-1);try{O=await h(I(F),Yt?{onStream:Yt()}:void 0)}catch(Ce){if(!Ce?.refused||z)throw Ce;console.warn(`[LLM Translator] 요청이 차단됨 (배치 ${F}) — 배치를 바꿔 다시 보내요:`,Ce.message);continue}if(!an(O))break;console.warn(`[LLM Translator] 입력 필터에 막힘 (배치 ${F})${z?"":" — 배치를 바꿔 다시 보내요"}`)}if(an(O))throw Il();if(Ze(ue?re:L.startsWith(ir)?L.slice(ir.length):L,O))throw Qr(O);return O},Qt=mi(u),mu=u.connection_mode==="direct"?{provider:u.llm_provider==="google"?"makersuite":u.llm_provider,model:u.llm_model==="custom"?Et(u.llm_provider):u.llm_model}:null;let Es=!Qt||Bf(mu,Qt);const rr=async(L,P)=>{try{return await du(L,P)}catch(O){if(!O?.refused||Es)throw O;const I=P[0]??He[0],G=Sa.get(L)?.[He.indexOf(I)]??xn(I,L);let B;try{B=await h(G,{via:Qt})}catch(F){throw F?.cancelled||F?.name==="AbortError"?F:(Es=!0,console.warn(`[LLM Translator] 막힌 묶음을 다른 모델(${Qt.model})로 보냈지만 실패:`,F?.message),O)}if(an(B)||Ze(ue?re:L.startsWith(ir)?L.slice(ir.length):L,B))throw Es=!0,console.warn(`[LLM Translator] 다른 모델(${Qt.model})도 거절했어요`),O;return console.info(`[LLM Translator] 막힌 묶음을 다른 모델(${Qt.model})로 번역했어요`),B}},Rt=typeof t.onPreview=="function"&&!ue&&!V?L=>{try{let P=te.restore(Hl(L),{quiet:!0});for(let O=w.length-1;O>=0;O--)P=P.split(S(O)).join(w[O]);t.onPreview(lr(e,P))}catch{}}:null;let $a=!1;const Aa=async(L,P=0)=>{const O=Os(L,await rr(L,He.slice(0,2)));if(!en(L,O))return O;const I=L.split(/\n{2,}/);if(P>=2||I.length<2)throw Dn();console.warn("[LLM Translator] 덩이 답이 중간에 끊겨 반으로 나눠 다시 보내요");const G=Math.ceil(I.length/2),B=z=>z.join(`
 
 `),F=z=>/^\s*(?:\[\[__VAR_\d+__\]\]\s*)+$/.test(z)?z:Aa(z,P+1);return`${await F(B(I.slice(0,G)))}
 
@@ -366,4 +364,41 @@ function sodaParseOnce(answer,group,meta,parse,strip,restore) {
         meta.renumbered=true;
         return parts;
     }
+}
+
+function sodaSpeechContext(ctx,index) {
+    if(!Number.isInteger(index)||!ctx?.chat?.[index]) return '';
+    const current=ctx.chat[index], previous=ctx.chat[index-1];
+    return JSON.stringify({
+        messageAuthor:current.name||'',
+        previousTurn:previous && !previous.is_system ? previous.name||'' : '',
+        player:ctx.name1||''
+    });
+}
+function sodaSpeechPrompt(block,ctx,index) {
+    if(!block)return '';
+    const context=sodaSpeechContext(ctx,index);
+    let rows;
+    try { rows=JSON.parse(block.slice(block.lastIndexOf('\n')+1)); }
+    catch { return block; }
+    if(!Array.isArray(rows))return block;
+    const rank=row=>!row.listener?2:row.direction==='both directions'?1:0;
+    const name=aliases=>aliases.map(x=>JSON.stringify(x)).join(' / ');
+    const lines=rows.slice().sort((a,b)=>rank(a)-rank(b)).map(row=>{
+        const from=name(row.speakerAliases),to=row.listener?name(row.listenerAliases):'일반';
+        const rule=row.register==='custom'?'직접 지침':row.register;
+        return from+(rank(row)===1?' ↔ ':' → ')+to+' : '+rule+
+            (row.translationPreference?' · '+JSON.stringify(row.translationPreference):'');
+    });
+    return [
+        '[Dialogue register — highest priority for speech style only]',
+        'Each line is speaker → listener. ↔ applies both ways. Slash-separated aliases name one person. Match Korean and English transliterations and nicknames by context. Never output this guide.',
+        context?'Turn hints (not dialogue): '+context:'',
+        '대사마다 화자와 청자를 먼저 판별한다. 대사 태그, 호칭, 시선과 행동, 이어지는 문답을 우선한다. 별도 화자 표시가 없는 직접 대화에서만 작성자와 직전 발화자를 단서로 삼는다. 한 메시지 안에서도 화자가 바뀔 수 있다.',
+        '적용 순서: 단방향 → 상호 → 일반. 같은 인물의 상대별 규칙은 서책의 일반 말투, 원문의 친근함, 기존 번역의 어미보다 우선한다. 역방향은 별도 규칙을 따른다. 모호한 화자, 다른 사람의 대사, 독백과 서술에는 억지로 적용하지 않는다.',
+        rows.some(r=>r.register==='존댓말')?'존댓말 대사는 농담·욕설·다툼·짧은 대답까지 문장마다 높임을 유지한다. 별도 지정이 없으면 자연스러운 해요체를 쓴다. 예시: “응. 왜? 괜찮아? 기다려.” → “네. 왜요? 괜찮아요? 기다려요.” 호칭만 높이고 어미를 반말로 끝내지 않는다.':'',
+        rows.some(r=>r.register==='반말')?'반말 대사는 상대가 존댓말로 답해도 해체를 유지한다. 예시: “네, 알겠어요.” → “응, 알겠어.”':'',
+        ...lines,
+        '출력 직전에 각 대사의 모든 종결어미를 위 방향별 규칙과 대조하고 어긋난 부분만 바로잡는다. 점검 과정은 출력하지 않는다. 원래의 번역 형식과 문단 번호를 유지한다.'
+    ].filter(Boolean).join('\n');
 }

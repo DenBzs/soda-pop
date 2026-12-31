@@ -2176,7 +2176,7 @@ async function translate(text, options = {}) {
             if (layout === 2) built = `[Fiction translation request]\n\n${built}`;
 
             const speechPreferences = !isInputTranslation ? styleProfileBlock(getContext().chatMetadata, options.checkSource ?? text, { entries: extensionSettings.glossary_enabled === false || !styleProfileSignature(getContext().chatMetadata).length ? [] : activeGlossaryEntries() }) : '';
-            if (speechPreferences) built += `\n\n${speechPreferences}`;
+
 
             // 추가 지침(가이던스) 추가
             if (additionalGuidance && additionalGuidance.trim()) {
@@ -2194,6 +2194,7 @@ async function translate(text, options = {}) {
                 built += '\n\n[Numbers: copy every number from the source exactly. A spelled-out number joined by hyphens to a unit is one compound adjective, and a word right before it is a separate count. "two hundred-and-ninety-centimeter guards" means two guards who are 190 cm tall, not 290 cm. If a height, age or similar number would be implausible for the character, re-read the hyphenation before translating.]';
             }
 
+            if (speechPreferences) built += '\n\n' + sodaSpeechPrompt(speechPreferences,getContext(),options.contextAt);
             // 마스킹된 텍스트를 AI에게 전달
             // 참고 글이 붙은 요청에만: 어디부터가 옮길 글인지 한 줄 (다시 번역은 원문 · 번역문 묶음이라 지시문이 이미 갈라 줘요)
             if (ref && !isRetranslation) built += `\n\n${REPLY_TEXT_MARK}`;
@@ -2218,7 +2219,7 @@ async function translate(text, options = {}) {
         const prepared = { get(body) { if (!built.has(body)) { watcher.check(); built.set(body, PROMPT_LAYOUTS.map(layout => buildFullPrompt(layout, body))); } return built.get(body); } };
         // 문단 캐시 · 이어하기 키의 서명: 준비된 프롬프트 전체 대신 연결 · 프롬프트 · 지침 · 용어집(범위 + 항목) 요약 하나 (paragraph-v2)
         const chatCtx = getContext();
-        const digestParts = [bookStamp(),connection, finalPrompt, rulePrompt, additionalGuidance, ...(styleProfileSignature(chatCtx?.chatMetadata).length ? ['speech-context-v4',styleProfileSignature(chatCtx?.chatMetadata)] : []), extensionSettings.glossary_enabled === false ? null
+        const digestParts = [bookStamp(),connection, finalPrompt, rulePrompt, additionalGuidance, ...(styleProfileSignature(chatCtx?.chatMetadata).length ? ['speech-context-v5',styleProfileSignature(chatCtx?.chatMetadata),sodaSpeechContext(chatCtx,options.contextAt)] : []), extensionSettings.glossary_enabled === false ? null
             : [chatCtx?.groupId ?? null, chatCtx?.characters?.[chatCtx?.characterId]?.avatar ?? null, glossarySignature(extensionSettings.glossary_entries), ...chatGlossarySignature(chatCtx?.chatMetadata)], ...(displayCards.count ? ['display-cards-v1'] : []), ...(autoContextGuard ? ['auto-context-v1', autoContextGuard.stamp] : []), ...(keptKorean.size ? ['korean-keep-v1'] : [])];
         // 참고 정보를 켠 번역만 열쇠가 달라요 (끄면 예전 열쇠 그대로). refHash = 참고 정보 몫 — 번역문 삭제는 아래에서 다른 몫으로도 한 번씩 더 불러요
         const digestOf = refHash => checkpointKey(JSON.stringify([...digestParts, ...(replyRefAt >= 0 ? ['reply-ref-v2', refHash || ''] : [])]));
@@ -10247,4 +10248,41 @@ function sodaParseOnce(answer,group,meta,parse,strip,restore) {
         meta.renumbered=true;
         return parts;
     }
+}
+
+function sodaSpeechContext(ctx,index) {
+    if(!Number.isInteger(index)||!ctx?.chat?.[index]) return '';
+    const current=ctx.chat[index], previous=ctx.chat[index-1];
+    return JSON.stringify({
+        messageAuthor:current.name||'',
+        previousTurn:previous && !previous.is_system ? previous.name||'' : '',
+        player:ctx.name1||''
+    });
+}
+function sodaSpeechPrompt(block,ctx,index) {
+    if(!block)return '';
+    const context=sodaSpeechContext(ctx,index);
+    let rows;
+    try { rows=JSON.parse(block.slice(block.lastIndexOf('\n')+1)); }
+    catch { return block; }
+    if(!Array.isArray(rows))return block;
+    const rank=row=>!row.listener?2:row.direction==='both directions'?1:0;
+    const name=aliases=>aliases.map(x=>JSON.stringify(x)).join(' / ');
+    const lines=rows.slice().sort((a,b)=>rank(a)-rank(b)).map(row=>{
+        const from=name(row.speakerAliases),to=row.listener?name(row.listenerAliases):'일반';
+        const rule=row.register==='custom'?'직접 지침':row.register;
+        return from+(rank(row)===1?' ↔ ':' → ')+to+' : '+rule+
+            (row.translationPreference?' · '+JSON.stringify(row.translationPreference):'');
+    });
+    return [
+        '[Dialogue register — highest priority for speech style only]',
+        'Each line is speaker → listener. ↔ applies both ways. Slash-separated aliases name one person. Match Korean and English transliterations and nicknames by context. Never output this guide.',
+        context?'Turn hints (not dialogue): '+context:'',
+        '대사마다 화자와 청자를 먼저 판별한다. 대사 태그, 호칭, 시선과 행동, 이어지는 문답을 우선한다. 별도 화자 표시가 없는 직접 대화에서만 작성자와 직전 발화자를 단서로 삼는다. 한 메시지 안에서도 화자가 바뀔 수 있다.',
+        '적용 순서: 단방향 → 상호 → 일반. 같은 인물의 상대별 규칙은 서책의 일반 말투, 원문의 친근함, 기존 번역의 어미보다 우선한다. 역방향은 별도 규칙을 따른다. 모호한 화자, 다른 사람의 대사, 독백과 서술에는 억지로 적용하지 않는다.',
+        rows.some(r=>r.register==='존댓말')?'존댓말 대사는 농담·욕설·다툼·짧은 대답까지 문장마다 높임을 유지한다. 별도 지정이 없으면 자연스러운 해요체를 쓴다. 예시: “응. 왜? 괜찮아? 기다려.” → “네. 왜요? 괜찮아요? 기다려요.” 호칭만 높이고 어미를 반말로 끝내지 않는다.':'',
+        rows.some(r=>r.register==='반말')?'반말 대사는 상대가 존댓말로 답해도 해체를 유지한다. 예시: “네, 알겠어요.” → “응, 알겠어.”':'',
+        ...lines,
+        '출력 직전에 각 대사의 모든 종결어미를 위 방향별 규칙과 대조하고 어긋난 부분만 바로잡는다. 점검 과정은 출력하지 않는다. 원래의 번역 형식과 문단 번호를 유지한다.'
+    ].filter(Boolean).join('\n');
 }
