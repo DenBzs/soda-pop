@@ -7034,6 +7034,14 @@ async function translateText(text, { target = '', signal = null, onProgress = nu
 }
 function publishTranslatorAPI() {
     if (!duplicate) globalThis[Symbol.for('blue-lemonade.translator')] = {
+        revisionHints(source,index) {
+            const ctx=getContext(), list=activeBooks(), kept=new Set();
+            keepWords(list)?.(source,word=>{kept.add(word);return word;});
+            const speech=styleProfileBlock(ctx.chatMetadata,source,{entries:extensionSettings.glossary_enabled===false?[]:activeGlossaryEntries()});
+            return [buildGlossaryBlock(source),rules(list,source,false,ctx.name1),
+                kept.size?'Keep verbatim: '+JSON.stringify([...kept]):'',
+                sodaSpeechPrompt(speech,ctx,index)].filter(Boolean).join('\n');
+        },
         processTranslationText, readCachedTranslation, storeTranslationQuietly, deleteCachedTranslation,
         dropStrayWords: (text, source) => tidyGlossaryOutput(source, dropStrayWords(text, source)), // 6.4.0 용어집 이름 · 홀로 남은 「 도 · 6.2.5 저장된 번역을 보여 줄 때 걷는 것(원문에 없는 낱말 한 줄 · 문단 번호 찌꺼기) — 북마크 창이 캐시 번역을 같은 모양으로 보이게
         translateForSpeech, speechReady, speechModelTag, // [2.3.0] TTS 듣는 언어

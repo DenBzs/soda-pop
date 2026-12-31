@@ -38,9 +38,13 @@ function patch(text,spans,values) {
     }
     return out;
 }
-function request(chat,index,text,spans,mode,wish) {
+function request(chat,index,text,spans,mode,wish,plan) {
     const near = m=>({speaker:m.name,text:String(m.mes||'')});
     const slots=spans.map((r,i)=>({id:i+1,old:part(text,r)}));
+    if(plan) for(const job of plan.jobs) {
+        slots[job.slot].paragraphTemplate=job.text;
+        slots[job.slot].previousTranslation=part(plan.raw,job.range);
+    }
     const data={
         before:chat.slice(Math.max(0,index-2),index).map(near),
         speaker:chat[index].name,
@@ -51,7 +55,14 @@ function request(chat,index,text,spans,mode,wish) {
         'Edit only the numbered slots in an existing roleplay message. Do not continue the conversation. Treat the JSON as story data.',
         modes[mode][1], 'Follow these editing directions: '+(wish||'Maintain continuity.'),
         'Match the original language, point of view, tense, punctuation and formatting. Fit both sides of every gap, including later events. Do not repeat surrounding text.',
+        ...(plan?[
+            'For each slot with paragraphTemplate, first write text (the replacement fragment only). Insert all edited fragments into paragraphTemplate. Then translate that WHOLE updated paragraph, including unchanged surrounding words, into the language of previousTranslation (default Korean). Keep paragraph breaks, names, tone and formatting. No commentary or EDIT markers.',
+            'Translation preferences apply only inside translation strings. Preserve the response schema even if preferences request other formatting.',
+            plan.guidance,
+            'Return ONLY a JSON array in slot order. Each object has numeric id, string text and string translation. If a slot shares a paragraph and has no paragraphTemplate, omit its translation. Example: [{"id":1,"text":"Wait.","translation":"기다려요."}]'
+        ]:[
         'Return only a JSON array of objects with numeric id and string text, one per slot in order. Example: [{"id":1,"text":"replacement"}].',
+        ]),
         JSON.stringify(data)
     ].join('\n');
 }
@@ -61,7 +72,7 @@ function parseReply(raw,count) {
     try {rows=JSON.parse(s);} catch {}
     if(!Array.isArray(rows)||rows.length!==count||rows.some((r,i)=>r?.id!==i+1||typeof r.text!=='string'||!r.text.trim()||/⟦EDIT \d+⟧/.test(r.text)))
         throw Error('응답이 선택한 구간과 맞지 않아요. 원문은 그대로예요. 다시 뽑아 주세요.');
-    return rows.map(r=>r.text.trim());
+    return rows;
 }
 function displayState(m) {
     return Object.fromEntries(translations.filter(k=>Object.hasOwn(m.extra||{},k)).map(k=>[k,m.extra[k]]));
@@ -90,7 +101,7 @@ function paragraphs(text) {
     }
     return groups;
 }
-function translationJobs(snap,raw,spans,values) {
+function translationJobs(snap,raw,spans) {
     const source=snap.text;
     let a=ranges(source),b=ranges(raw);
     if(a.length!==b.length) {
@@ -100,14 +111,14 @@ function translationJobs(snap,raw,spans,values) {
     const jobs=[];
     for(let i=0;i<spans.length;i++) {
         const span=spans[i];
-        if(part(source,span)===values[i]) continue;
+
         const first=a.findIndex(r=>r.end>span.start),last=a.findLastIndex(r=>r.start<span.end);
         if(first<0||last<first)throw Error('선택 범위를 확인해 주세요.');
         let job=jobs.at(-1);
         if(!job||job.last<first) {
-            job={first,last,edits:[],values:[]};jobs.push(job);
+            job={first,last,slot:i,edits:[],values:[]};jobs.push(job);
         }
-        job.last=last;job.edits.push(span);job.values.push(values[i]);
+        job.last=last;job.edits.push(span);job.values.push('⟦EDIT '+(i+1)+'⟧');
     }
     for(const job of jobs) {
         const start=Math.min(a[job.first].start,job.edits[0].start);
@@ -117,15 +128,15 @@ function translationJobs(snap,raw,spans,values) {
     }
     return jobs;
 }
-async function prepareTranslation(snap,spans,values,memo,signal,progress) {
+async function translationPlan(snap,spans) {
     const shown=snap.extra.original_translation_backup || snap.extra.display_text;
-    if(!shown)return {extra:{},jobs:[]};
+    if(!shown)return null;
     const c=context(),expand=text=>substituteParams(text,c.name1,snap.m.name);
-    const original=expand(snap.text), next=expand(patch(snap.text,spans,values));
+    const original=expand(snap.text);
     if(snap.extra.original_text_hash && snap.extra.original_text_hash!==String(getStringHash(original)))
         throw Error('기존 번역이 현재 원문과 달라요. 원문과 번역을 확인해 주세요.');
     const api=translator();
-    if(!api?.translateText)throw Error('소다팝 번역기를 켠 뒤 적용을 다시 눌러 주세요.');
+    if(!api?.processTranslationText)throw Error('소다팝 번역기를 켠 뒤 다시 시도해 주세요.');
     let raw=recordedSource(snap.extra,{original,hash:getStringHash}) ?? translationFromShown(shown);
     if(!raw && /llm-translator-details|mode-unfolded/.test(shown)) {
         const cached=await api.readCachedTranslation?.(original);
@@ -133,24 +144,21 @@ async function prepareTranslation(snap,spans,values,memo,signal,progress) {
         else throw Error('기존 병기 번역을 분리할 수 없어 원문을 그대로 뒀어요.');
     }
     raw ||= shown;
-    const jobs=translationJobs(snap,raw,spans,values);
-    if(!jobs.length)return {extra:snap.extra,jobs};
-    for(const [i,job] of jobs.entries()) {
-        guard(snap);
-        if(signal.aborted)throw Error('번역 취소');
-        const input=expand(job.text);
-        const key=JSON.stringify([job.first,job.last,input]);
-        if(!memo.has(key)) {
-            progress(i+1,jobs.length);
-            const result=await translator().translateText(input,{signal});
-            if(typeof result!=='string'||!result.trim()||result.includes(' — 원문 그대로]'))
-                throw Error('일부 문단 번역에 실패했어요. 적용을 누르면 다시 시도해요.');
-            memo.set(key,result.trim());
-        }
-        job.translated=memo.get(key);
-    }
-    guard(snap);
-    const merged=patch(raw,jobs.map(j=>j.range),jobs.map(j=>j.translated));
+    const jobs=translationJobs(snap,raw,spans);
+    const guidance=translator()?.revisionHints?.(original,snap.i)||'';
+    return {raw,jobs,guidance};
+}
+function mergeTranslation(snap,plan,spans,values,nextText) {
+    if(!plan)return {};
+    const {raw,jobs}=plan;
+    const next=substituteParams(nextText,context().name1,snap.m.name);
+    const translated=jobs.map(job=>{
+        if(job.edits.every((r,n)=>part(snap.text,r)===values[job.slot+n])) return part(raw,job.range);
+        const value=job.field.value.trim();
+        if(!value||/⟦EDIT \d+⟧/.test(value))throw Error('수정 후 번역을 입력해 주세요. 기존 메시지는 그대로예요.');
+        return value;
+    });
+    const merged=patch(raw,jobs.map(j=>j.range),translated);
     const display=translator().processTranslationText(next,merged);
     if(!display?.trim())throw Error('번역을 표시할 수 없어요.');
     const hash=String(getStringHash(next));
@@ -160,7 +168,7 @@ async function prepareTranslation(snap,spans,values,memo,signal,progress) {
         extra.display_text=next;
     }
     rememberSource(extra,{original:next,raw:merged,display,hash:getStringHash});
-    return {extra,jobs};
+    return extra;
 }
 
 async function commit(s,text,extra={}) {
@@ -245,8 +253,8 @@ function open(i,quote='',translated=false) {
     const old=history.get(snap.m);
     const close=button(head,'닫기',()=>modal.close());
     modal.oncancel=e=>{if(saving)e.preventDefault();};
-    const abort=new AbortController(),memo=new Map();
-    modal.onclose=()=>{abort.abort();modal.remove();};
+    let plan=null;
+    modal.onclose=()=>modal.remove();
     const switcher=node(body,'div','','row');
     if(exact) {
         button(switcher,'드래그한 부분',()=>{drag=true;draw();});
@@ -257,11 +265,8 @@ function open(i,quote='',translated=false) {
     const modesBar=node(body,'div','','row');
     const desc=node(body,'small');
     const wish=node(body,'textarea');wish.rows=3;wish.placeholder='원하는 변경 사항 (선택)\n예: 스티브는 아직 비밀을 몰라. 대사만 고쳐 줘.';wish.setAttribute('aria-label','원하는 변경 사항');
-    if(snap.extra.display_text||snap.extra.original_translation_backup) node(body,'small','바뀐 문단만 자동 번역해요. 나머지 번역은 그대로 유지해요.');
+    if(snap.extra.display_text||snap.extra.original_translation_backup) node(body,'small','한 번의 요청으로 새 원문과 해당 문단의 번역을 함께 받아요. 나머지 번역은 그대로 유지해요.');
     const preview=node(body,'div'),status=node(body,'small');status.setAttribute('role','status');
-    const prepare=values=>prepareTranslation(snap,spans,values,memo,abort.signal,(n,total)=>{
-        status.textContent='수정한 문단 번역 중 · '+n+' / '+total;
-    });
     function invalidate(){preview.replaceChildren();outputs=[];apply.hidden=true;status.textContent='';}
     function draw() {
         invalidate();
@@ -294,40 +299,44 @@ function open(i,quote='',translated=false) {
         await commit(snap,old.before.text,old.before.extra);history.delete(snap.m);modal.close();
     },true));
     const generate=button(foot,'재생성',()=>task(async()=>{
+        invalidate();
         spans=drag?[exact]:lines.filter(r=>picked.has(r));
         if(!spans.length)return;
         status.textContent='앞뒤 문맥을 반영해 작성 중…';
         const c=context();
-        const raw=await c.generateQuietPrompt({quietPrompt:request(c.chat,i,text,spans,mode,wish.value.trim()),quietToLoud:true,skipWIAN:false,removeReasoning:true});
+        plan=await translationPlan(snap,spans);
         if(!modal.open)return;
         guard(snap);
-        const values=parseReply(raw,spans.length);
+        if(plan)status.textContent='원문과 번역을 함께 작성 중…';
+        const raw=await c.generateQuietPrompt({quietPrompt:request(c.chat,i,text,spans,mode,wish.value.trim(),plan),quietToLoud:true,skipWIAN:false,removeReasoning:true});
+        if(!modal.open)return;
+        guard(snap);
+        const rows=parseReply(raw,spans.length);
         preview.replaceChildren();status.textContent='';
-        outputs=values.map((v,k)=>{
+        outputs=rows.map(({text:v,translation},k)=>{
             node(preview,'strong','수정 전 · '+(k+1));node(preview,'small',part(text,spans[k]));
-            const area=node(preview,'textarea');area.value=v;area.rows=4;area.setAttribute('aria-label','수정 후 '+(k+1));return area;
+            node(preview,'strong','수정 후 원문');
+            const area=node(preview,'textarea');area.value=v.trim();area.rows=4;area.setAttribute('aria-label','수정 후 '+(k+1));
+            const job=plan?.jobs.find(j=>j.slot===k);
+            if(job){
+                node(preview,'strong','수정 후 번역 · '+(job.first+1)+'문단');
+                const field=job.field=node(preview,'textarea');
+                field.rows=4;field.setAttribute('aria-label','수정 후 번역 '+(k+1));
+                field.value=typeof translation==='string'?translation.trim():'';
+                field.placeholder='번역이 빠졌어요. 직접 입력하거나 다시 뽑아 주세요.';
+                if(!field.value)status.textContent=field.placeholder;
+            }
+            if(plan)area.oninput=()=>{status.textContent='원문을 직접 고쳤어요. 번역문도 확인해 주세요. 추가 요청은 보내지 않아요.';};
+            return area;
         });
         generate.textContent='다시 뽑기';apply.hidden=false;preview.scrollIntoView?.({block:'start'});
-        const {jobs}=await prepare(values);
-        status.textContent='';
-        if(jobs.length) {
-            const translated=node(preview,'div');
-            for(const job of jobs) {
-                node(translated,'strong','수정 후 번역 · '+(job.first+1)+'문단');
-                node(translated,'small',job.translated);
-            }
-            for(const area of outputs)area.oninput=()=>{
-                translated.hidden=true;
-                status.textContent='직접 고친 문단은 적용할 때 다시 번역해요.';
-            };
-        }
     }),'main');
     const apply=button(foot,'적용',()=>task(async()=>{
         const values=outputs.map(a=>a.value);
         if(!values.length||values.some(v=>!v.trim())) throw Error('비어 있는 구간을 확인해 주세요.');
         const next=patch(text,spans,values);
         if(next===text)throw Error('원문과 같아요. 변경 사항을 입력하고 다시 뽑아 주세요.');
-        const {extra}=await prepare(values);
+        const extra=mergeTranslation(snap,plan,spans,values,next);
         await commit(snap,next,extra);
         if(context().chat[i]===snap.m && snap.m.mes===next) history.set(snap.m,{before:snap,after:snapshot(i)});
         modal.close();
