@@ -237,7 +237,7 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
   scroll.className = 'shelf-scroll';
   const pages = ['지시문', '낱말', '말투', '관리'].map((name, i) => {
     const page = add('div', '', scroll);
-    btn(name, () => activate(i), tabs);
+    btn(name, () => { activate(i); viewState.remember({page:i}); }, tabs);
     return page;
   });
   function activate(i) {
@@ -259,8 +259,8 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
   const voiceButtons = grid(speech);
   const imports = grid(manage);
   const section = (k) => (k === 'voices' ? speech : (pairs.includes(k) || k==='keep') ? words : guide);
-  activate(selection?1:0);
-  selector.value = initial || (c.groupId ? '@group:' + c.groupId : ids.length ? '@' + ids[0] : 'global');
+  const viewState = bookView(s, save, selector, initial, selection, c.groupId ? '@group:' + c.groupId : ids.length ? '@' + ids[0] : 'global');
+  activate(viewState.page);
   const snapshot = JSON.stringify([s.glossary_entries, s[key], meta?.[key], meta?.llmRulePrompt]);
   const form = add('div', '', words),
     drafts = new Map(),
@@ -408,6 +408,7 @@ export function openBooks(s, get, save, saveChat, ask, lore, actions, selection 
   selector.onchange = () => {
     scroll.scrollTop = 0;
     current = selector.value;
+    viewState.remember({scope:current});
     rev++;
     render();
   };
@@ -628,4 +629,21 @@ export function keepWords(list) {
   const escaped=terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
   const pattern=new RegExp('\\[\\[__VAR_\\d+__\\]\\]|<[^>\\n]+>|https?://\\S+|\\[(?:Original|Translated) Text\\]:|(?<![a-z0-9_])('+escaped.join('|')+')(?![a-z0-9_])','gi');
   return (text,token)=>text.replace(pattern,(match,word)=>word?token(match):match);
+}
+
+function bookView(settings, save, select, initial, selected, fallback) {
+  const previous = settings.sodaBookView || {};
+  const available = value => Array.from(select.options).some(o => o.value === value);
+  const scope = initial || previous.scope;
+  select.value = available(scope) ? scope : (typeof scope === 'string' && scope.startsWith('@') && !scope.startsWith('@group:')
+    ? Array.from(select.options).find(o => o.value.startsWith('@') && !o.value.startsWith('@group:'))?.value || fallback
+    : fallback);
+  const page = selected ? 1 : Number.isInteger(previous.page) && previous.page >= 0 && previous.page < 4 ? previous.page : 0;
+  return {
+    page,
+    remember(change) {
+      settings.sodaBookView = { ...settings.sodaBookView, ...change };
+      save();
+    }
+  };
 }
