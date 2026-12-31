@@ -4,7 +4,7 @@ import { showThemeModal } from '../../../modal.js';
 import { termHooks,context,chatKey } from './state.js';
 export function attachStyleProfiles(body,selection,closed){
  const box=document.createElement('details');box.className='llmt-term-memory';
- box.innerHTML='<summary>인물별 말투·호칭</summary><p>이 채팅의 다음 번역에만 적용해요. 같은 인물의 이름·별칭은 쉼표로 나눠 적어요. 켜진 용어집의 다국어 표기도 함께 찾아요. 화자나 상대가 불분명하면 말투를 추측해서 바꾸지 않도록 안내해요.</p><section class="llmt-style-saved"><h4 data-style-count>이 채팅에 저장한 말투</h4><div data-style-list></div></section><h4 data-style-title>새로 추가</h4><label>말하는 인물<input data-style-speaker maxlength="80" placeholder="예: 린, 린델, 에버린"></label><label>듣는 상대 (선택)<input data-style-listener maxlength="80" placeholder="상대가 정해진 대사에만"></label><label>듣는 상대 구분<select data-style-multiple><option value="one">한 사람 · 쉼표는 별칭</option><option value="many">여러 사람 · 쉼표로 구분</option></select></label><button type="button" role="switch" aria-label="서로 같은 말투" aria-checked="false" data-style-mutual style="display:flex!important;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:54px;height:auto;padding:10px 12px;border-radius:12px;text-align:left"><span>서로 같은 말투</span><strong>꺼짐</strong></button><small data-direction style="display:block;overflow-wrap:anywhere;line-height:1.5"></small><label>말투<select data-style-mode><option value="polite">존댓말</option><option value="casual">반말</option><option value="custom">직접 적기</option></select></label><label>호칭·말투 메모 (선택)<textarea data-style-note maxlength="300" rows="2" placeholder="예: 상대를 선배라고 부르기"></textarea></label><button type="button" data-style-save data-primary>저장</button><button type="button" data-style-cancel hidden>수정 취소</button><button type="button" data-style-undo hidden>방금 변경 되돌리기</button><p data-style-status role="status"></p><p>적용 순서: 특정 상대에게 하는 말 → 두 사람의 상호 지침 → 인물의 일반 말투. 이름만 나온 서술이나 화자가 모호한 대사는 바꾸도록 지시하지 않아요.</p>';
+ box.innerHTML='<summary>인물별 말투·호칭</summary><p>이 채팅의 다음 번역에만 적용해요. 같은 인물의 이름·별칭은 쉼표로 나눠 적어요. 켜진 용어집의 다국어 표기도 함께 찾아요. 화자나 상대가 불분명하면 말투를 추측해서 바꾸지 않도록 안내해요.</p><section class="llmt-style-saved"><h4 data-style-count>이 채팅에 저장한 말투</h4><div data-style-list></div></section><h4 data-style-title>새로 추가</h4><label>말하는 인물<input data-style-speaker maxlength="80" placeholder="예: 린, 린델, 에버린"></label><label>듣는 상대 (선택)<textarea data-style-listener rows="3" placeholder="웨이드, 데드풀, 윌슨&#10;로건"></textarea></label><small>한 줄에 한 사람씩 적고, 같은 사람의 별칭은 쉼표로 구분해 주세요.</small><button type="button" role="switch" aria-label="서로 같은 말투" aria-checked="false" data-style-mutual style="display:flex!important;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:54px;height:auto;padding:10px 12px;border-radius:12px;text-align:left"><span>서로 같은 말투</span><strong>꺼짐</strong></button><small data-direction style="display:block;overflow-wrap:anywhere;line-height:1.5"></small><label>말투<select data-style-mode><option value="polite">존댓말</option><option value="casual">반말</option><option value="custom">직접 적기</option></select></label><label>호칭·말투 메모 (선택)<textarea data-style-note maxlength="300" rows="2" placeholder="예: 상대를 선배라고 부르기"></textarea></label><button type="button" data-style-save data-primary>저장</button><button type="button" data-style-cancel hidden>수정 취소</button><button type="button" data-style-undo hidden>방금 변경 되돌리기</button><p data-style-status role="status"></p><p>적용 순서: 특정 상대에게 하는 말 → 두 사람의 상호 지침 → 인물의 일반 말투. 이름만 나온 서술이나 화자가 모호한 대사는 바꾸도록 지시하지 않아요.</p>';
  body.append(box);setupSpeechDirection(box);const editor=speechEditor(box);let job=null,undo=null,busy=false;
  const status=text=>{if(box.isConnected)box.querySelector('[data-style-status]').textContent=text;};
  const render=()=>{
@@ -16,7 +16,7 @@ export function attachStyleProfiles(body,selection,closed){
  };
  const act=async (run,done='바꿨어요.')=>{if(busy)return;busy=true;box.querySelectorAll('button,input,select,textarea').forEach(e=>e.disabled=true);status('저장 확인 중…');try{const result=await run();if(closed()||!box.isConnected)return;job=result;undo=result;editor.clear();render();box.querySelector('[data-style-undo]').hidden=false;status(result.saved?.confirmed?done:'현재 지침은 바꿨어요. 서버 저장은 확인하지 못했으니 연결을 확인해 주세요.');}catch(e){status(e.message||'지침을 저장하지 못했어요.');}finally{busy=false;box.querySelectorAll('button,input,select,textarea').forEach(e=>e.disabled=false);}};
  box.addEventListener('toggle',()=>{if(!box.open||busy)return;try{job=prepareStyleProfiles(selection,closed);render();}catch(e){status(e.message);const note=document.createElement('p');note.textContent=e.message;box.querySelector('[data-style-list]').replaceChildren(note);}});
- box.querySelector('[data-style-save]').onclick=()=>act(()=>{job??=prepareStyleProfiles(selection,closed);return saveStyleProfile(job,{editId:editor.id,multiple:editor.multiple,speaker:box.querySelector('[data-style-speaker]').value,listener:box.querySelector('[data-style-listener]').value,mutual:box.querySelector('[data-style-mutual]').getAttribute("aria-checked")==="true",mode:box.querySelector('[data-style-mode]').value,note:box.querySelector('[data-style-note]').value});},'저장했어요. 맨 위 「이 채팅에 저장한 말투」에서 볼 수 있어요.');
+ box.querySelector('[data-style-save]').onclick=()=>act(()=>{job??=prepareStyleProfiles(selection,closed);return saveStyleProfile(job,{editId:editor.id,speaker:box.querySelector('[data-style-speaker]').value,listener:box.querySelector('[data-style-listener]').value,mutual:box.querySelector('[data-style-mutual]').getAttribute("aria-checked")==="true",mode:box.querySelector('[data-style-mode]').value,note:box.querySelector('[data-style-note]').value});},'저장했어요. 맨 위 「이 채팅에 저장한 말투」에서 볼 수 있어요.');
  box.querySelector('[data-style-undo]').onclick=()=>act(async()=>{const previous=undo;const result=await undoStyleProfile(previous);return result;});
  const glossary=document.createElement('details');glossary.dataset.glossaryPriority='';glossary.innerHTML='<summary>용어집 표기 우선순위·겹침 확인</summary><div></div>';box.append(glossary);
  glossary.addEventListener('toggle',()=>{if(!glossary.open)return;const target=glossary.querySelector('div');target.replaceChildren();if(!job||closed()||context().chatMetadata!==job.metadata||chatKey()!==job.chatKey){target.textContent='채팅이 바뀌었거나 아직 열리지 않았어요. 창을 다시 열어 주세요.';return;}const review=termHooks()?.priority?.();if(!review){target.textContent='용어집을 준비하지 못했어요. 창을 다시 열어 주세요.';return;}const intro=document.createElement('p');intro.textContent=(review.enabled?'':'용어집이 꺼져 있어 현재 번역에는 적용하지 않아요. ')+'이 채팅 → 현재 캐릭터·그룹 → 그룹 멤버 순서 → 전체. 표기가 하나라도 겹치면 먼저 나온 범위의 항목을 써요. 예외 설정은 오류가 아니에요.';target.append(intro);for(const row of review.rows){const item=document.createElement('p');item.textContent=`${row.scope}: ${row.src} → ${row.dst}`+(row.overlap?` · ${row.overlap.scope}의 ${row.overlap.src} → ${row.overlap.dst} 우선 (${row.overlap.same?'같은 표기':'범위별 예외'})`:' · 이 범위 항목 사용');target.append(item);}if(review.total>review.shown){const note=document.createElement('p');note.textContent=`${review.total}개 중 앞 ${review.shown}개를 표시해요.`;target.append(note);}});
@@ -46,8 +46,7 @@ function setupSpeechDirection(box) {
   badge.textContent=on?'✓ 켜짐':'꺼짐';
   badge.style.cssText='flex:none;min-width:5em;padding:5px 8px;border-radius:999px;text-align:center;font-weight:700;font-size:.9em;background:'+(on?'#5343aa':'#e2e5ea')+'!important;color:'+(on?'#fff':'#38404a')+'!important';
   toggle.style.setProperty('border','1px solid '+(on?'#8675de':'#9096a080'),'important');
-  const many=box.querySelector('[data-style-multiple]').value==='many';
-  const names=many?listener.value.split(/[,，]/).map(v=>v.trim()).filter(Boolean):[];
+  const names=listener.value.split(/\r\n?|\n/).map(v=>v.split(/[,，]/)[0].trim()).filter(Boolean);
   preview.style.whiteSpace='pre-line';
   preview.textContent=(names.length?names:[name(listener,'듣는 상대')]).map(person=>name(speaker,'말하는 인물')+(on?' ↔ ':' → ')+person).join('\n');
  }
@@ -56,13 +55,12 @@ function setupSpeechDirection(box) {
  toggle.onclick=()=>draw(toggle.getAttribute('aria-checked')!=='true');
  speaker.addEventListener('input',refresh);
  listener.addEventListener('input',refresh);
- box.querySelector('[data-style-multiple]').onchange=refresh;
  draw(false);
 }
 
 function speechEditor(box){
  const get=k=>box.querySelector('[data-style-'+k+']');
- const title=get('title'),cancel=get('cancel'),save=get('save'),multi=get('multiple');
+ const title=get('title'),cancel=get('cancel'),save=get('save');
  let current=null;
  function load(entry){
   current=entry?.id??null;
@@ -70,7 +68,6 @@ function speechEditor(box){
   cancel.hidden=!entry;
   save.textContent=entry?'수정 저장':'저장';
   for(const field of ['speaker','listener','note','mode'])get(field).value=entry?.[field]??(field==='mode'?'polite':'');
-  multi.value='one';
   const toggle=get('mutual');
   toggle.setMutual(!!entry?.mutual);
   get('listener').dispatchEvent(new Event('input'));
@@ -79,7 +76,6 @@ function speechEditor(box){
  cancel.onclick=()=>load(null);
  return {
   get id(){return current;},
-  get multiple(){return multi.value==='many';},
   clear(){load(null);},
   row(row,label,remove,entry){
    const edit=document.createElement('button');

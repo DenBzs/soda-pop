@@ -25,7 +25,7 @@ export const undoStyleProfile=job=>exclusive(()=>write(job,job.before));
 function planSpeechEdit(job,value,key,plan) {
  const entries=job.entries.filter(row=>row.id!==value.editId);
  if(value.editId!=null && entries.length===job.entries.length)throw Error('수정할 항목이 바뀌었어요. 다시 선택해 주세요.');
- const listeners=value.multiple?value.listener.split(/[,，]/).map(v=>v.trim()).filter(Boolean):[value.listener];
+ const listeners=value.listener?.trim()?value.listener.split(/\r\n?|\n/).map(v=>v.trim()).filter(Boolean):[''];
  if(!listeners.length)throw Error('듣는 상대를 입력해 주세요.');
  let next=entries;
  for(const listener of listeners){
