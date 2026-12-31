@@ -2298,13 +2298,7 @@ async function translate(text, options = {}) {
             // [1.9.0] 거절문은 번역문이 아니다 — 여기서 던지면 붙이지도 캐시에 넣지도 않는다 (마스킹된 원문끼리 길이를 견준다)
             // 5.2.9: 묶음 머리말은 원문이 아니다 — 머리말을 뺀 길이로 견준다 (머리말 탓에 짧은 묶음의 정상 번역이 거절로 오인됐다)
             if (looksLikeRefusal(isRetranslation ? compareText : (body.startsWith(BATCH_HEADER) ? body.slice(BATCH_HEADER.length) : body), out)) throw refusalError(out);
-            try { return inlineWords.check(body, out); }
-            catch (err) {
-                if (!err.sodaMissing) throw err;
-                const retry = await request('[Required: preserve every ZXQKEEP number code inline. Do not replace codes with guessed words.]\n' + promptOf(tries[0]));
-                if (looksLikeInputBlock(retry) || looksLikeRefusal(body,retry)) throw refusalError(retry);
-                return inlineWords.check(body,retry);
-            }
+            return inlineWords.check(body,out);
         };
         // 6.2.9 검열되면 다른 모델로 (모델 전환 「번역 (검열되면)」 — 켜고 고른 때만): 배치를 바꿔도 끝내 막힌 묶음만 그 모델로 한 번 더.
         //       해내면 차단 표시 대신 그 번역 (캐시 규칙은 그대로). 다른 모델도 막히거나 실패하면 이 번역 안에서는 더 보내지 않는다
@@ -2430,7 +2424,7 @@ async function translate(text, options = {}) {
                             batchStream = watch ? () => watch.follow(group, at) : null;   // 2.6.2
                             rideArmed = group === rideGroup && !retried && !lean;   // 1.9.7 한 묶음뿐인 번역의 첫 요청만 (다시 보내는 요청은 openRide 가 한 번만 열어 안 얹혀요)
                             try { answer = await callWithLayouts(batchPayload(group), layouts); } finally { batchStream = null; rideArmed = false; }
-                            const out = parseBatchResult(answer, group.length, meta, group).map(tidyKana); // 5.3.7: 원문 문단과 견줘 꼬리 메모를 걷는다
+                            const out = sodaParseOnce(answer,group,meta,parseBatchResult,stripReplyWrapping,restoreParagraphBreaks).map(tidyKana); // 5.3.7: 원문 문단과 견줘 꼬리 메모를 걷는다
                             // 2026-10-06: 묶음 중 한 문단만 거절문으로 와도 거절로 — 통짜 재시도 · 반 나누기를 거쳐 끝내 막히면 차단 표시.
                             //             전엔 거절문이 그 문단 번역으로 붙고 메시지 캐시에 들어가 다시 번역해도 거절문이 돌아왔다 (문단 캐시만 막았다)
                             const refusedAt = out.findIndex((body, i) => paragraphRefused(group[i], body));
@@ -2449,17 +2443,14 @@ async function translate(text, options = {}) {
                                 await new Promise(resolve => setTimeout(resolve, 1500)); watcher.check();
                                 return translateGroup(group, layouts, true, at, lean);
                             }
-                            // 5.2.6: 답 형식이 안 맞으면(번호 표시를 빼먹음 · 문단을 합침) 거절이 아니다 — 번호 없이 통짜로 한 번 더 보낸다 (화살표 재번역과 같은 요청).
-                            //        문단 수가 같으면 자리별로 붙이고 캐시에 넣는다. 전엔 '차단된 문단' 으로 남아 SFW 글이 검열된 것처럼 보였다.
-                            // 5.3.0: 거절도 마찬가지로 통짜를 먼저 — 사용자가 화살표로 다시 번역하면 통과하던 것은 번호 표시 · 머리말이 없는 이 요청이다.
-                            //        (Gemini 입력 필터는 글 내용보다 요청 모양에 반응한다 — looksLikeInputBlock 주석) 통짜도 막히면 그때 반으로 나눈다.
-                            if (error?.format || (error?.refused && group.length > 0 && !lean)) {
+                            // 형식 오류로 같은 본문을 다시 요청하지 않는다.
+                            if (error?.refused && group.length > 0 && !lean) {
                                 console.warn(`[LLM Translator] 묶음이 ${error.format ? '형식 오류' : '거절'}라 번호 없이 통짜로 다시 보내요:`, error.message);
                                 streamNote?.({ phase: 'plain', reason: error.format ? '답의 문단 번호가 어긋나서' : '묶음이 거절돼서', since: Date.now() });   // 1.0.1 이 요청은 흘려받지 않는다 — 끝날 때까지 n/전체가 안 오르는 까닭을 보인다
                                 try {
                                     // 5.3.4: 머리말 · 꼬리 메모를 걷고, 줄 단위로 온 답은 빈 줄을 되살린 뒤 문단을 센다 (전엔 한 문단으로 보고 괜히 반으로 나눴다)
                                     const joinedGroup = group.join('\n\n');
-                                    const plain = restoreParagraphBreaks(joinedGroup, stripReplyWrapping(await callWithLayouts(joinedGroup, error.format ? PROMPT_LAYOUTS.slice(0, 1) : layouts), joinedGroup)); // 5.3.6: 원문과 견줘 걷는다
+                                    const plain = restoreParagraphBreaks(joinedGroup, stripReplyWrapping(await callWithLayouts(joinedGroup, layouts), joinedGroup)); // 5.3.6: 원문과 견줘 걷는다
                                     const paras = plain.split(/\n[\t ]*\n(?:[\t ]*\n)*/).map(p => p.trim()).filter(Boolean);
                                     // 2026-10-06: 통짜 답도 문단별로 거절문을 본다 — 거절이면 아래 반 나누기로 (catch 가 error 로 받는다)
                                     const plainRefusal = paras.length === group.length ? paras.findIndex((body, i) => paragraphRefused(group[i], body))
@@ -2469,7 +2460,6 @@ async function translate(text, options = {}) {
                                     if (paras.length === group.length) { succeeded++; return paras.map(tidyKana); }
                                     if (group.length === 1 && plain.trim()) { succeeded++; return [tidyKana(plain.trim())]; }
                                     console.warn(`[LLM Translator] 통짜 답의 문단 수(${paras.length})가 원문(${group.length})과 달라 ${group.length > 1 ? '나눠서 보내요' : '원문으로 남겨요'}`);
-                                    if (error.format) error = Object.assign(Error(`통짜 답의 문단 수(${paras.length})가 원문(${group.length})과 달라요`), { format: true });
                                 } catch (again) { if (again?.cancelled) throw again; error = again; }
                             }
                             if (group.length > 1 && error?.refused && splits < SPLIT_CAP && !lean) { // 형식 오류는 나눠도 안 낫고 요청만 는다 — 거절만
@@ -10325,4 +10315,24 @@ function sodaWordGuard(blocks, ids) {
         return fixed;
     }
     return {encode,check};
+}
+
+function sodaParseOnce(answer,group,meta,parse,strip,restore) {
+    try { return parse(answer,group.length,meta,group); }
+    catch(error) {
+        if (!error?.format || typeof answer!=='string') throw error;
+        // Never infer positions from incomplete or duplicated numbering.
+        const marked=/[⟦⟧]|【\s*\d+\s*】|^\s*(?:\[\s*\d+\s*\]|\d+[.)]\s)/m;
+        if(marked.test(answer)) throw error;
+        const source=group.join('\n\n');
+        const text=restore(source,strip(answer,source)).trim();
+        const parts=text.split(/\n[\t ]*\n(?:[\t ]*\n)*/).map(p=>p.trim());
+        if(parts.length!==group.length || parts.some(p=>!p || marked.test(p))) throw error;
+        for(let i=0;i<parts.length;i++) {
+            const tags=s=>(s.match(/\[\[__VAR_\d+__\]\]/g)||[]).sort().join('|');
+            if(tags(group[i])!==tags(parts[i])) throw error;
+        }
+        meta.renumbered=true;
+        return parts;
+    }
 }
