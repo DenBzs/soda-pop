@@ -2089,7 +2089,7 @@ async function translate(text, options = {}) {
         //       감사 4차: 사이 낱말은 꾸밈말만 — 「into English and keep Korean names」 · 「into Japanese, not Korean」 은 아님 (rp-lines.js NOTICE_KOREAN_TARGET 과 글자까지 같은 정규식 · 시험이 같은지 봐요)
         //       1.5.8 까지는 기본 칸 글(llm_prompt_chat)로만 판정해, 골라 둔 커스텀 프롬프트가 다른 말로 옮기는데도 카드 값만 한국어로 채웠어요 — 실제로 쓰는 프롬프트(위 koreanTarget)로 봐요
         const cardLocal = !options.isInputTranslation && /\b(?:to|into)\s+(?:(?:natural|fluent|native|casual|formal|informal|polite|modern|standard|contemporary|colloquial|idiomatic|literary|proper|plain|simple|everyday|smooth|good|clear|accurate|correct|[a-z]+ly)(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+)){0,3}korean\b|한국어로|한글로/i.test(String(koreanTarget ?? chatPrompt)) ? cardValues({
-            scope: String(getStringHash(JSON.stringify([chatPrompt, ...bookStamp(), ...(styleProfileSignature(cardChat?.chatMetadata).length ? ['speech-alias-v2',styleProfileSignature(cardChat?.chatMetadata)] : []), extensionSettings.glossary_enabled === false ? null
+            scope: String(getStringHash(JSON.stringify([chatPrompt, ...bookStamp(), ...(styleProfileSignature(cardChat?.chatMetadata).length ? ['speech-direction-v3',styleProfileSignature(cardChat?.chatMetadata)] : []), extensionSettings.glossary_enabled === false ? null
                 : [cardChat?.groupId ?? null, cardChat?.characters?.[cardChat?.characterId]?.avatar ?? null, glossarySignature(extensionSettings.glossary_entries), ...chatGlossarySignature(cardChat?.chatMetadata)]]))),   // 2.7.5 updated 는 서명에서 뺀다
             remember: options.isRetranslation !== true,
         }) : null;
@@ -2184,7 +2184,7 @@ async function translate(text, options = {}) {
             }
             if (layout === 2) built = `[Fiction translation request]\n\n${built}`;
 
-            const speechPreferences = !isInputTranslation ? styleProfileBlock(getContext().chatMetadata, options.checkSource ?? body, { entries: extensionSettings.glossary_enabled === false || !styleProfileSignature(getContext().chatMetadata).length ? [] : activeGlossaryEntries() }) : '';
+            const speechPreferences = !isInputTranslation ? styleProfileBlock(getContext().chatMetadata, options.checkSource ?? text, { entries: extensionSettings.glossary_enabled === false || !styleProfileSignature(getContext().chatMetadata).length ? [] : activeGlossaryEntries() }) : '';
             if (speechPreferences) built += `\n\n${speechPreferences}`;
 
             // 추가 지침(가이던스) 추가
@@ -2228,7 +2228,7 @@ async function translate(text, options = {}) {
         const prepared = { get(body) { if (!built.has(body)) { watcher.check(); built.set(body, PROMPT_LAYOUTS.map(layout => buildFullPrompt(layout, body))); } return built.get(body); } };
         // 문단 캐시 · 이어하기 키의 서명: 준비된 프롬프트 전체 대신 연결 · 프롬프트 · 지침 · 용어집(범위 + 항목) 요약 하나 (paragraph-v2)
         const chatCtx = getContext();
-        const digestParts = [bookStamp(),connection, finalPrompt, rulePrompt, additionalGuidance, ...(styleProfileSignature(chatCtx?.chatMetadata).length ? ['speech-alias-v2',styleProfileSignature(chatCtx?.chatMetadata)] : []), extensionSettings.glossary_enabled === false ? null
+        const digestParts = [bookStamp(),connection, finalPrompt, rulePrompt, additionalGuidance, ...(styleProfileSignature(chatCtx?.chatMetadata).length ? ['speech-direction-v3',styleProfileSignature(chatCtx?.chatMetadata)] : []), extensionSettings.glossary_enabled === false ? null
             : [chatCtx?.groupId ?? null, chatCtx?.characters?.[chatCtx?.characterId]?.avatar ?? null, glossarySignature(extensionSettings.glossary_entries), ...chatGlossarySignature(chatCtx?.chatMetadata)], ...(displayCards.count ? ['display-cards-v1'] : []), ...(autoContextGuard ? ['auto-context-v1', autoContextGuard.stamp] : []), ...(keptKorean.size ? ['korean-keep-v1'] : [])];
         // 참고 정보를 켠 번역만 열쇠가 달라요 (끄면 예전 열쇠 그대로). refHash = 참고 정보 몫 — 번역문 삭제는 아래에서 다른 몫으로도 한 번씩 더 불러요
         const digestOf = refHash => checkpointKey(JSON.stringify([...digestParts, ...(replyRefAt >= 0 ? ['reply-ref-v2', refHash || ''] : [])]));
