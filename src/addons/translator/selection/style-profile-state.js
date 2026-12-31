@@ -18,6 +18,20 @@ async function write(job,next){
  try{saved=await termHooks().save(job);}catch(error){if(stamp(job.metadata)===after){if(before===undefined)delete job.metadata[STYLE_PROFILE_KEY];else job.metadata[STYLE_PROFILE_KEY]=before;}throw error;}
  return {...job,stamp:after,entries:styleProfiles(job.metadata),before,saved};
 }
-export const saveStyleProfile=(job,value)=>exclusive(()=>write(job,planStyleProfile(job.metadata,value)));
+export const saveStyleProfile=(job,value)=>exclusive(()=>write(job,planSpeechEdit(job,value,STYLE_PROFILE_KEY,planStyleProfile)));
 export const removeStyleProfile=(job,id)=>exclusive(()=>{alive(job);const next=styleProfiles(job.metadata).filter(e=>e.id!==id);if(next.length===job.entries.length)throw Error('지침이 이미 바뀌었어요.');return write(job,next);});
 export const undoStyleProfile=job=>exclusive(()=>write(job,job.before));
+
+function planSpeechEdit(job,value,key,plan) {
+ const entries=job.entries.filter(row=>row.id!==value.editId);
+ if(value.editId!=null && entries.length===job.entries.length)throw Error('수정할 항목이 바뀌었어요. 다시 선택해 주세요.');
+ const listeners=value.multiple?value.listener.split(/[,，]/).map(v=>v.trim()).filter(Boolean):[value.listener];
+ if(!listeners.length)throw Error('듣는 상대를 입력해 주세요.');
+ let next=entries;
+ for(const listener of listeners){
+  const proposed=plan({[key]:next},{...value,listener});
+  if(proposed.length!==next.length+1)throw Error('같은 인물과 방향의 말투가 이미 있어요. 중복된 상대를 빼거나 기존 항목을 수정해 주세요.');
+  next=proposed;
+ }
+ return next;
+}
