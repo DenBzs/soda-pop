@@ -2128,7 +2128,7 @@ async function translate(text, options = {}) {
         } = options;
         const shelf=activeBooks();
         const notebookText=rules(shelf.map(b=>({...b,instruction:''})),options.checkSource??text,isInputTranslation,getContext().name1);
-        const additionalGuidance=[notebookText,sodaKept.size?'ZXQKEEP followed by digits and QXZ is an immutable inline name. Copy each code verbatim where its word belongs in the translated sentence. Never translate, duplicate, omit, or list codes at the end.':'',originalGuidance].filter(Boolean).join('\n\n');
+        const additionalGuidance=[notebookText,sodaKept.size?'Keep these words verbatim in their sentences, with source capitalization. Do not translate or append a word list: '+JSON.stringify([...sodaKept]):'',originalGuidance].filter(Boolean).join('\n\n');
         const suggestPairs = [];   // 6.4.5 남김 다시 보내기로 고쳐 온 이름 짝 (새 이름 용어집 제안 — 유료 호출 없음)
         // AI 답 번역 참고 정보 (기본 끔): 켠 사람만, 메시지 번호를 아는 번역에서 한 번 만들어 이 메시지의 모든 문단 요청이 같이 써요
         const replyRefAt = typeof replyReferenceIndex === 'function' ? replyReferenceIndex(options, text) : -1;   // typeof: translate 만 잘라 도는 시험
@@ -2424,7 +2424,7 @@ async function translate(text, options = {}) {
                             batchStream = watch ? () => watch.follow(group, at) : null;   // 2.6.2
                             rideArmed = group === rideGroup && !retried && !lean;   // 1.9.7 한 묶음뿐인 번역의 첫 요청만 (다시 보내는 요청은 openRide 가 한 번만 열어 안 얹혀요)
                             try { answer = await callWithLayouts(batchPayload(group), layouts); } finally { batchStream = null; rideArmed = false; }
-                            const out = sodaParseOnce(answer,group,meta,parseBatchResult,stripReplyWrapping,restoreParagraphBreaks).map(tidyKana); // 5.3.7: 원문 문단과 견줘 꼬리 메모를 걷는다
+                            const out = sodaParseOnce(answer,group,meta,parseBatchResult,stripReplyWrapping,restoreParagraphBreaks,sodaIds).map(tidyKana); // 5.3.7: 원문 문단과 견줘 꼬리 메모를 걷는다
                             // 2026-10-06: 묶음 중 한 문단만 거절문으로 와도 거절로 — 통짜 재시도 · 반 나누기를 거쳐 끝내 막히면 차단 표시.
                             //             전엔 거절문이 그 문단 번역으로 붙고 메시지 캐시에 들어가 다시 번역해도 거절문이 돌아왔다 (문단 캐시만 막았다)
                             const refusedAt = out.findIndex((body, i) => paragraphRefused(group[i], body));
@@ -2637,7 +2637,7 @@ async function translate(text, options = {}) {
             translatedText = fenceFix.text;
             const lostCards = displayCards.lost?.(translatedText) ?? [];
             if (lostCards.length) translatedText = restoreDroppedPlaceholders(displayCards.lostLayout(layoutSource, lostCards), translatedText, lostCards);
-            translatedText = inlineWords.check(layoutSource,translatedText);
+            translatedText = inlineWords.check(layoutSource,translatedText,true);
             const dropped = droppedPlaceholders(protectedBlocks, layoutSource, translatedText, block => keptKorean.has(block) || isProtectedBlock(block, keepRules) || /^<!--[\s\S]*-->$/.test(block) || displayCards.wholeBlocks?.has(block) || isHiddenBlock(block) || !!fences?.lines.has(block));   // 3.1.7 울타리 줄도 · 2.5.1 숨긴 주석도 · 2.7.9 가려 둔 한국어도 · 8.0.6 다 채운 카드 · 숨는 블록도 잃지 않는다
             if (dropped.length) translatedText = restoreDroppedPlaceholders(layoutSource, translatedText, dropped);
             if (dropped.length || lostCards.length || fenceFix.restored) {
@@ -10266,58 +10266,54 @@ function sodaOutputRules(text, books, protectedWords) {
 }
 
 function sodaWordGuard(blocks, ids) {
-    const token = n => '[[__VAR_'+n+'__]]';
-    const scan = /\[\[__VAR_(\d+)__\]\]/g;
-    function sourceOnly(body) {
-        return body.startsWith('[Original Text]:\n') ? body.split('\n\n[Translated Text]:\n')[0] : body;
+    const scan=/\[\[__VAR_(\d+)__\]\]/g;
+    const token=n=>'[[__VAR_'+n+'__]]';
+    function encode(text) {
+        return text.replace(scan,(s,n)=>ids.has(+n)?blocks[n]:s);
     }
-    function encode(body) {
-        return body.replace(scan,(s,n)=>ids.has(+n)?'ZXQKEEP'+n+'QXZ':s);
-    }
-    function check(body,answer) {
-        if (!ids.size || typeof answer!=='string') return answer;
-        const wanted=new Map();
-        for(const [,n] of sourceOnly(body).matchAll(scan)) {
-            if(!ids.has(+n)) continue;
-            const word=blocks[n];
-            if(!wanted.has(word))wanted.set(word,[]);
-            wanted.get(word).push(+n);
+    function check(body,answer,final=false) {
+        if(!ids.size || typeof answer!=='string')return answer;
+        const source=body.startsWith('[Original Text]:\n')?body.split('\n\n[Translated Text]:\n')[0]:body;
+        const queue=new Map(), locations=new Map(), issues=new Set();
+        const fold=w=>w.toLowerCase();
+        for(const [index,paragraph] of source.split(/\r?\n\s*\r?\n/).entries()){
+            for(const [,n] of paragraph.matchAll(scan)){
+                if(!ids.has(+n))continue;
+                const key=fold(blocks[n]);
+                if(!queue.has(key))queue.set(key,[]);
+                queue.get(key).push(+n);
+                locations.set(+n,index+1);
+            }
         }
-        const result=answer.replace(/ZXQKEEP(\d+)QXZ/gi,(s,n)=>ids.has(+n)?token(+n):s);
-        if(!wanted.size) return answer;
-        const pending=new Map([...wanted].map(([word,list])=>[word,list.slice()]));
-        const used=new Set();
-        let invalid=false;
-        for(const [,n] of result.matchAll(scan)) {
-            if(!ids.has(+n))continue;
-            const list=pending.get(blocks[n]);
-            if(!list?.length || used.has(+n)) {invalid=true;break;}
-            used.add(+n);
-            const at=list.indexOf(+n);
-            list.splice(at<0?0:at,1);
+        if(!queue.size)return answer;
+        const terms=[...queue.keys()].sort((a,b)=>b.length-a.length)
+            .map(t=>t.replace(/[.*+?^{}()|[\]\\]/g,'\\$&'));
+        const pattern=new RegExp('\\[\\[__VAR_(\\d+)__\\]\\]|<[^>\\n]+>|https?://\\S+|(?<![a-z0-9_])('+terms.join('|')+')(?![a-z0-9_])','gi');
+        const seen=new Set();
+        const result=answer.replace(pattern,(match,id,word)=>{
+            if(!word && !ids.has(+id))return match;
+            const key=fold(word||blocks[id]);
+            const pending=queue.get(key);
+            if(!pending?.length){
+                if(pending)issues.add('중복 · '+(word||blocks[id]));
+                if(!word && seen.has(+id))return '';
+                return match;
+            }
+            const exact=pending.findIndex(n=>word?blocks[n]===word:n===+id);
+            const n=pending.splice(exact<0?0:exact,1)[0];
+            seen.add(n);
+            return token(n);
+        });
+        if(final){
+            for(const list of queue.values())for(const n of list)issues.add(locations.get(n)+'문단 · '+blocks[n]);
+            if(issues.size)globalThis.toastr?.warning?.('번역은 유지했어요. 원문 표기 확인 — '+[...issues].slice(0,5).join(', '),'번역 점검',{escapeHtml:true});
         }
-        let fixed=result;
-        for(const [word,list] of pending) {
-            if(!list.length)continue;
-            const safe=word.replace(/[.*+?^\u007b\u007d()|[\]\\]/g,'\\$&');
-            const literal=new RegExp('(?<![a-z0-9_])'+safe+'(?![a-z0-9_])','gi');
-            const matches=[...fixed.matchAll(literal)];
-            if(matches.length!==list.length){invalid=true;break;}
-            fixed=fixed.replace(literal,()=>token(list.shift()));
-        }
-        // Reject detached trailing lists of terms that were embedded in prose.
-        const tail=/(?:\[\[__VAR_\d+__\]\][\s.!?…"'”’]*)+$/;
-        const trailing=s=>[...(s.match(tail)?.[0]||'').matchAll(scan)].filter(m=>ids.has(+m[1])).length;
-        if(trailing(fixed)>1 && trailing(sourceOnly(body))===0)invalid=true;
-        if(invalid || /ZXQKEEP\d+QXZ/i.test(fixed)) {
-            throw Object.assign(new Error('번역 금지 단어가 누락되거나 중복됐어요. 잘못된 번역을 적용하지 않았어요.'),{sodaMissing:true});
-        }
-        return fixed;
+        return result;
     }
     return {encode,check};
 }
 
-function sodaParseOnce(answer,group,meta,parse,strip,restore) {
+function sodaParseOnce(answer,group,meta,parse,strip,restore,wordIds) {
     try { return parse(answer,group.length,meta,group); }
     catch(error) {
         if (!error?.format || typeof answer!=='string') throw error;
@@ -10329,7 +10325,7 @@ function sodaParseOnce(answer,group,meta,parse,strip,restore) {
         const parts=text.split(/\n[\t ]*\n(?:[\t ]*\n)*/).map(p=>p.trim());
         if(parts.length!==group.length || parts.some(p=>!p || marked.test(p))) throw error;
         for(let i=0;i<parts.length;i++) {
-            const tags=s=>(s.match(/\[\[__VAR_\d+__\]\]/g)||[]).sort().join('|');
+            const tags=s=>(s.match(/\[\[__VAR_\d+__\]\]/g)||[]).filter(tag=>!wordIds?.has(Number(tag.slice(8,-4)))).sort().join('|');
             if(tags(group[i])!==tags(parts[i])) throw error;
         }
         meta.renumbered=true;
