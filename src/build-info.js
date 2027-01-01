@@ -1,5 +1,5 @@
 // Generated: installed runtime integrity, excluding this manifest itself.
-export const BUILD_VERSION = "2.0.26";
+export const BUILD_VERSION = "2.0.27";
 export const FILE_HASHES = {
   "dist/c--1GajsRW.js": "10012:393229a6:c8e7a571",
   "dist/c-0XCJ3kOq.js": "25033:635491ae:1b535d83",
@@ -188,7 +188,7 @@ export const FILE_HASHES = {
   "dist/c-D0TwUKZV.js": "2331:39ca3a73:dcd5d068",
   "dist/c-D0aiB-ED.js": "27258:7c714411:1be7059d",
   "dist/c-D1GcjWbB.js": "1404:24421bd1:712c8eb4",
-  "dist/c-D2f_mQqw.js": "308773:9478ec2a:4b97637e",
+  "dist/c-D2f_mQqw.js": "309445:46ef36ff:2f60de5a",
   "dist/c-D3RheMBY.js": "1972:3f9fca4f:b56f4964",
   "dist/c-D4cu21Yp.js": "1081:127cac58:e6b4fc03",
   "dist/c-D5d1KWhV.js": "3642:da0ef1a9:eca14172",
@@ -349,7 +349,7 @@ export const FILE_HASHES = {
   "dist/titles/fruit.gen.js": "80636:f1e750de:1c592e00",
   "dist/titles/sola.gen.js": "47756:6f5d99b6:89288ca3",
   "index.js": "44018:27acd53a:90e4e9c4",
-  "manifest.json": "439:8ca5ad4d:e06a594b",
+  "manifest.json": "439:0611a3ae:2783d61c",
   "server-plugin/README.md": "6633:9108a3d8:1ebc4cba",
   "src/addon-credits.js": "2241:8c12255d:258ffaa4",
   "src/addon-files-check.js": "5188:a2791d8e:3a509190",
@@ -611,7 +611,7 @@ export const FILE_HASHES = {
   "src/addons/translator/glossary-sync.js": "4410:86799b24:8d1eafff",
   "src/addons/translator/hidden-blocks.js": "4058:a532c9a9:5f95f52e",
   "src/addons/translator/index.html": "68180:3512b7df:6c547c88",
-  "src/addons/translator/index.js": "662530:e075d275:e9a8b0d8",
+  "src/addons/translator/index.js": "662864:e4a53830:2175d955",
   "src/addons/translator/korean-keep.js": "3875:e48e9ac8:e1078d76",
   "src/addons/translator/leftover-fix.js": "22285:1e498a48:86328951",
   "src/addons/translator/manifest.json": "314:0f86cba6:1a446399",

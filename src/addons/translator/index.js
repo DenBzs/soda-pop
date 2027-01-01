@@ -2363,7 +2363,7 @@ async function translate(text, options = {}) {
         const limitSettings = extensionSettings, limitLive = getContext();
         const outputTokens = limitSettings.connection_mode === 'direct' ? Number(limitSettings.parameters?.[limitSettings.llm_provider]?.max_length) || 0
             : Number(limitSettings.profile_max_tokens) || (limitLive?.mainApi === 'openai' ? Number(limitLive.chatCompletionSettings?.openai_max_tokens) : textOutputLimit()) || 0; // 2026-10-06: 텍스트 완성은 없는 max_length 대신 실제 한도
-        const groupLimit = outputTokens > 0 ? Math.max(400, Math.round(outputTokens * 1.2)) : CHUNK_TARGET * 2;
+        const groupLimit = sodaTranslationLimit(outputTokens, maskedText);
         // 2.7.9 가리고 나니 자리표시자뿐(문단이 모두 한국어)이면 요청하지 않는다
         if (koreanKept?.paragraphs && /^\s*(?:\[\[__VAR_\d+__\]\]\s*)*$/.test(maskedText)) {
             translatedText = maskedText;
@@ -2435,7 +2435,7 @@ async function translate(text, options = {}) {
                                 return translateGroup(group, layouts, true, at, lean);
                             }
                             // 형식 오류로 같은 본문을 다시 요청하지 않는다.
-                            if (error?.refused && group.length > 0 && !lean) {
+                            if (error?.refused && !error.cut && group.length > 0 && !lean) {
                                 console.warn(`[LLM Translator] 묶음이 ${error.format ? '형식 오류' : '거절'}라 번호 없이 통짜로 다시 보내요:`, error.message);
                                 streamNote?.({ phase: 'plain', reason: error.format ? '답의 문단 번호가 어긋나서' : '묶음이 거절돼서', since: Date.now() });   // 1.0.1 이 요청은 흘려받지 않는다 — 끝날 때까지 n/전체가 안 오르는 까닭을 보인다
                                 try {
@@ -2746,9 +2746,6 @@ function progressLabel(stage, started, note = null) {
 }
 /** 7.3.1 번역 시작 알림 문구 — 번역의 첫 진행 알림(stage)을 보고 고른다. null = 알리지 않음 (보낼 문단 없이 캐시로 끝남 — 뒤에 캐시 알림이 따로 뜬다) */
 /** 2.0.0 그 메시지 칸이 채팅에 그려져 있나 — 그러면 진행 줄(progressBadge)이 메시지 맨 위에 보여요(번역 중 알림 줄은 안 띄움) */
-function flowBadgeShown(messageId) {
-    try { return !!globalThis.document?.querySelector?.(`#chat .mes[mesid="${Number(messageId)}"] .mes_text`); } catch { return false; }
-}
 /** 1.9.8 한 장 알림의 번역 시작 글 — 메시지 번호 꼬리를 떼고 「번역하는 중…」 꼴로 */
 function flowStartText(text) {
     const s = String(text).replace(/\s*#\d+$/, '');   // blank-ok 테마 알림 글(채팅 글 아님)
@@ -2929,7 +2926,25 @@ async function settleGuard(guard, maxMs = 8000) {
 }
 const autoRetries = new WeakMap();   // 6.5.2 끊긴 자동 번역을 메시지마다 몇 번 다시 걸었나 (2번까지)
 const afterWorkEnds = new WeakMap();   // 2.7.4 번역 표 → 뒷일 다리의 끝 함수 (번역 · 재번역(교정) · 문단 다시 번역 모두 여기를 지난다)
+const sodaPendingNotices = new WeakMap();
+function sodaFinalNotice(message, token, show) {
+    const pending = { display: token.message?.extra?.display_text };
+    sodaPendingNotices.set(message, pending);
+    setTimeout(() => {
+        if (sodaPendingNotices.get(message) !== pending) return;
+        sodaPendingNotices.delete(message);
+        if (token.chatGuard.valid() && token.guard.valid() && token.message?.mes === token.source &&
+            token.message.swipe_id === token.swipe && token.message.extra?.display_text === pending.display) show();
+    }, 1500);
+}
+function sodaTranslationLimit(tokens, text) {
+    if (!(tokens > 0)) return 7200;
+    const ascii = (text.match(/[\x00-\x7f]/g) || []).length;
+    const ratio = ascii / Math.max(1, text.length);
+    return Math.max(400, Math.floor(tokens * (0.85 + 0.85 * ratio)));
+}
 function beginTranslation(messageId, message, guardOptions = {}) {
+    sodaPendingNotices.delete(message);
     const token = { guard: guards.capture(message, guardOptions), chatGuard: guards.capture(), source: message.mes, swipe: message.swipe_id, started: Date.now() };   // 2.9.0 started: 「몇 초째」
     let done;
     Object.defineProperties(token,{finished:{value:new Promise(r=>done=r)},resolve:{value:error=>done(error)}});
@@ -3612,9 +3627,8 @@ async function translateMessage(messageId, forceTranslate = false, source = 'man
         const flowing = source === 'auto' && !!flowApi;
         let startToast = showStartToast ? (text = `번역을 시작해요 #${messageId}`) => {
             startToast = null; if (!text) return;
-            // 2.0.0 그 답이 화면에 있으면 메시지 맨 위 진행 줄(「번역 중 · 문단 2/6」 · progressBadge)이 보이니 「번역하는 중」 줄은 알림에 안 띄워요
-            //   (사용자 11-21 「번역 중일 때는 알림 안 뜨는 게 맞지 않냐 · 채팅창 제일 위에 몇 문단인지 다 뜨잖아」) — 끝 · 실패 줄은 그대로 알림에(runToken.flow)
-            if (flowing) { runToken.flow = message; runToken.flowApi = flowApi; if (!(typeof flowBadgeShown === 'function' && flowBadgeShown(messageId))) flowApi.step(message, 'translate', { title: '번역', text: flowStartText(text) }); }
+            // 진행은 메시지 위에 표시하고 기존 다시 쓰기 알림만 이어 받는다.
+            if (flowing) { runToken.flow = message; runToken.flowApi = flowApi; if (flowApi.has(message)) flowApi.step(message, 'translate', { title: '번역', text: flowStartText(text) }); }
             else toastr.info(text);
         } : null;
         // 다시 쓰기가 이 답의 알림을 들고 기다리는 중이면 바로 이어 받아요(시작 알림이 늦게 뜨는 사이 「번역을 시작해요」에 머물지 않게)
@@ -3772,7 +3786,7 @@ async function translateMessage(messageId, forceTranslate = false, source = 'man
                 });
             } else if (runToken.flow) runToken.flowApi.end(runToken.flow, 'translate', { title: '번역', text: '번역을 멈췄어요', detail: error.message, kind: 'info' });   // 2.0.0 한 줄 + 누르면 까닭
             else toastr.info(error.message, '번역 중단', { timeOut: 4000 });
-            if (again && runToken.flow) runToken.flowApi.end(runToken.flow, 'translate', { title: '번역', text: '글이 바뀌어 번역을 다시 해요…', kind: 'info' });
+            if (again && runToken.flow) runToken.flowApi.drop(runToken.flow, 'translate');
             return;
         }
         (error?.refused ? console.warn : console.error)('Translation error:', error);
@@ -3786,11 +3800,13 @@ async function translateMessage(messageId, forceTranslate = false, source = 'man
         if (runToken.flow) {   // 1.9.8 그 한 장에서 까닭 · 다시
             // 2.0.0 한 줄 + 누르면 까닭(사용자 11-21 「왤케 커」) — 흘려받다 멈춘 것(idle)은 받은 문단을 남겨 두니(이어 하기) 그렇게 말해요
             const short = error?.idle || /더 오지 않아 끊었어요/.test(errorMessage) ? '번역이 멈췄어요 · 받은 문단은 남겨 뒀어요' : error?.refused ? '번역이 거절됐어요 · 원문 그대로예요' : '번역에 실패했어요 · 원문 그대로예요';
-            const el = runToken.flowApi.end(runToken.flow, 'translate', { title: '번역', text: short, detail: errorMessage, kind: 'error', sticky: true });
-            attachUndo(el, () => translateMessage(messageId, true, 'handleTranslateButtonClick'), { label: '다시 번역', icon: 'fa-rotate-right' });
+            sodaFinalNotice(message, runToken, () => {
+                const el = runToken.flowApi.end(runToken.flow, 'translate', { title: '번역', text: short, detail: errorMessage, kind: 'error', sticky: true });
+                attachUndo(el, () => translateMessage(messageId, true, 'handleTranslateButtonClick'), { label: '다시 번역', icon: 'fa-rotate-right' });
+            });
         } else toastr.error(`메시지 #${messageId} ${errorMessage}`, '번역 실패', { timeOut: 10000 });
     } finally {
-        if (runToken.flow) runToken.flowApi.settle(runToken.flow, 'translate', { title: '번역', text: '번역했어요.', kind: 'success' });   // 1.9.8 어느 길로 끝나도 「하는 중」에 남지 않게
+        if (runToken.flow && !runToken.error) runToken.flowApi.settle(runToken.flow, 'translate', { title: '번역', text: '번역했어요.', kind: 'success' });   // 1.9.8 어느 길로 끝나도 「하는 중」에 남지 않게
         endTranslation(messageId, runToken);
     }
 }
